@@ -61,9 +61,15 @@ window.renderFeedback = ({ el, link, heading, para, main, data, references, refe
   const comment = el('textarea', { rows: 4, maxlength: 10000 });
   const quote = el('textarea', { rows: 3, maxlength: 10000 });
   const message = el('p', { role: 'status' });
+  const count = el('p', { role: 'status', class: 'muted' });
   const warning = el('p', { role: 'alert' }, storageError);
   const reference = el('p');
   const rows = el('tbody');
+  const table = el('div', { class: 'table-scroll feedback-table', role: 'region',
+    'aria-label': 'Saved feedback', tabindex: 0 }, el('table', null, el('thead', null, el('tr', null,
+    ['Subject and location', 'Reviewer', 'Decision', 'Comment', 'Quote', 'Action']
+      .map(name => el('th', { scope: 'col' }, name)))), rows));
+  const empty = para('No saved feedback yet. Use Give Feedback on a page, Section or component in the Canvas.');
   const exportButton = el('button', { type: 'button' }, 'Export feedback JSON');
   const importer = el('input', { type: 'file', accept: '.json,application/json', multiple: true });
   const label = (labelText, control) => el('label', null, labelText, control);
@@ -126,8 +132,13 @@ window.renderFeedback = ({ el, link, heading, para, main, data, references, refe
 
   function render() {
     exportButton.disabled = entries.length === 0;
-    rows.replaceChildren(...entries.map(entry => el('tr', null,
-      el('td', null, entry.subject, el('div', { class: 'muted' }, referenceNode(entry.context, entry.snapshot))),
+    if (modal) return;
+    count.textContent = entries.length + (entries.length === 1 ? ' saved entry' : ' saved entries');
+    table.hidden = !entries.length;
+    empty.hidden = !!entries.length;
+    const latest = [...entries].sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
+    rows.replaceChildren(...latest.map(entry => el('tr', null,
+      el('th', { scope: 'row' }, entry.subject, el('div', { class: 'muted' }, referenceNode(entry.context, entry.snapshot))),
       el('td', null, entry.reviewer || 'Anonymous'), el('td', null, decisions.get(entry.decision)),
       el('td', null, entry.comment), el('td', null, entry.quote),
       el('td', null, el('button', { type: 'button', onClick: () => edit(entry) }, 'Edit')))));
@@ -201,12 +212,25 @@ window.renderFeedback = ({ el, link, heading, para, main, data, references, refe
     main.replaceChildren(message, warning, form);
     actions.replaceChildren(submit, exportButton);
     exportButton.hidden = true;
-  } else main.replaceChildren(heading(1, 'Feedback'),
-    para('Feedback stays in the browser until someone exports and shares the JSON. Approval records a review opinion.'),
-    message, warning, form, heading(2, 'Saved feedback'),
-    el('div', { class: 'actions' }, exportButton, label('Import feedback JSON', importer)),
-    el('div', { class: 'table-scroll', tabindex: 0 }, el('table', null, el('thead', null, el('tr', null,
-      ['Subject and reference', 'Reviewer', 'Decision', 'Comment', 'Quote', 'Action'].map(name => el('th', { scope: 'col' }, name)))), rows)));
+  } else {
+    main.replaceChildren(heading(1, 'Feedback'), para('Feedback is saved in this browser for this review.'),
+      warning, message, form, heading(2, 'Saved feedback'), count, empty, table,
+      el('div', { class: 'actions feedback-transfer' }, exportButton, label('Import feedback JSON', importer)));
+    window.addEventListener('storage', event => {
+      if ((event.key !== storageKey && event.key !== null) || editing || inMemory) return;
+      try {
+        const saved = localStorage.getItem(storageKey);
+        entries = saved === null ? [] : validate(JSON.parse(saved));
+        lastSaved = saved;
+        storageError = undefined;
+        warning.textContent = '';
+        render();
+      } catch {
+        storageError = 'Stored feedback could not be read. Existing storage is preserved.';
+        warning.textContent = storageError;
+      }
+    });
+  }
   reset();
   render();
   return () => {

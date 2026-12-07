@@ -15,10 +15,10 @@ Open `dist/trail-guide-scaffold/dashboard.html` in a browser. Keep the generated
 
 1. Open the Canvas and choose **Find a trail**. Select **Section 2**, then **Linked tiles**. The selected Section spans the capture width and stays highlighted across all three views. Under **Global**, select Header or Footer to inspect its components, see its other uses, or give feedback on that page's Section.
 2. Open the Component Catalog from the inspector. In **Components**, use **Show components** to choose **All components**, **Source site only**, or **Design system only**. Cards show a representative measured crop and link to its exact Canvas occurrence. Open the detail dialog and switch the evidence viewport to **tablet** to see the missing crop for the safety page. Browse the **Sections**, **Typography**, and **Tokens** views for Section composition, text specimens, and token values and usage.
-3. Open **Support secondary labels in tile lists** in the Build Plan. It is one shared change with evidence from both routes. The directory assembly has a separate feed blocker.
-4. Return to the Canvas. Select **Give Feedback** on the page overview, a numbered Section, or a Global Section. The modal displays the page or Section it belongs to and preserves the Canvas selection when closed. Use **Export Feedback** to download JSON, then import it in a clean session to reopen the same page or Section.
+3. Open **Support secondary labels in tile lists** from the Build Plan chart. It is one shared change with evidence from both routes. The chart places work by wave and prerequisite step, and arrows open required work. Filter by **Blocked** to find the directory assembly and its feed blocker.
+4. Return to the Canvas. Select **Give Feedback** on a page, a numbered or Global Section, or a component. Open **Feedback** to see saved reviews and jump directly to their locations. Export JSON and import it in a clean session to transfer the feedback.
 
-The same dashboard links to the independent **Design System**. Use the `catalog` command for a standalone catalogue generated without a source inventory.
+The dashboard links to the visual **Design System** reference, including token and typography specimens and capability diagrams. Use the `catalog` command for a standalone reference generated without a source inventory.
 
 ## Use with another project
 
