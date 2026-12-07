@@ -1,0 +1,233 @@
+{
+  "schemaVersion": 1,
+  "targetRevision": "trail-library-v1",
+  "sourceRevision": "trail-source-v1",
+  "decisions": [
+    {
+      "sourceId": "directory",
+      "disposition": "reuse",
+      "targets": [
+        {
+          "id": "landing"
+        }
+      ],
+      "reason": "The landing template supports this page.",
+      "transforms": [],
+      "gaps": [],
+      "changeIds": []
+    },
+    {
+      "sourceId": "directory-intro",
+      "disposition": "compose",
+      "targets": [
+        {
+          "id": "body"
+        }
+      ],
+      "reason": "Keep the introduction inside the main slot.",
+      "transforms": [],
+      "gaps": [],
+      "changeIds": []
+    },
+    {
+      "sourceId": "directory-results",
+      "disposition": "compose",
+      "targets": [
+        {
+          "id": "body"
+        }
+      ],
+      "reason": "Keep the ordered results inside the main slot.",
+      "transforms": [],
+      "gaps": [],
+      "changeIds": []
+    },
+    {
+      "sourceId": "directory-heading",
+      "disposition": "reuse",
+      "targets": [
+        {
+          "id": "heading"
+        }
+      ],
+      "reason": "Preserve the title and heading level.",
+      "transforms": [
+        {
+          "source": "title",
+          "target": "heading.text",
+          "rule": "Copy authored text verbatim."
+        }
+      ],
+      "gaps": [],
+      "changeIds": []
+    },
+    {
+      "sourceId": "directory-tiles",
+      "disposition": "extend",
+      "targets": [
+        {
+          "id": "tile-list",
+          "variant": "standard"
+        }
+      ],
+      "reason": "Preserve legacy secondary labels.",
+      "transforms": [],
+      "gaps": [
+        {
+          "kind": "authoring",
+          "description": "The target has no optional secondary label."
+        }
+      ],
+      "changeIds": [
+        "tile-label"
+      ]
+    },
+    {
+      "sourceId": "safety",
+      "disposition": "reuse",
+      "targets": [
+        {
+          "id": "landing"
+        }
+      ],
+      "reason": "The landing template supports this page.",
+      "transforms": [],
+      "gaps": [],
+      "changeIds": []
+    },
+    {
+      "sourceId": "safety-intro",
+      "disposition": "compose",
+      "targets": [
+        {
+          "id": "body"
+        }
+      ],
+      "reason": "Keep the introduction inside the main slot.",
+      "transforms": [],
+      "gaps": [],
+      "changeIds": []
+    },
+    {
+      "sourceId": "safety-results",
+      "disposition": "compose",
+      "targets": [
+        {
+          "id": "body"
+        }
+      ],
+      "reason": "Keep the ordered results inside the main slot.",
+      "transforms": [],
+      "gaps": [],
+      "changeIds": []
+    },
+    {
+      "sourceId": "safety-heading",
+      "disposition": "reuse",
+      "targets": [
+        {
+          "id": "heading"
+        }
+      ],
+      "reason": "Preserve the title and heading level.",
+      "transforms": [
+        {
+          "source": "title",
+          "target": "heading.text",
+          "rule": "Copy authored text verbatim."
+        }
+      ],
+      "gaps": [],
+      "changeIds": []
+    },
+    {
+      "sourceId": "safety-tiles",
+      "disposition": "extend",
+      "targets": [
+        {
+          "id": "tile-list",
+          "variant": "standard"
+        }
+      ],
+      "reason": "Preserve legacy secondary labels.",
+      "transforms": [],
+      "gaps": [
+        {
+          "kind": "authoring",
+          "description": "The target has no optional secondary label."
+        }
+      ],
+      "changeIds": [
+        "tile-label"
+      ]
+    },
+    {
+      "sourceId": "directory-filters",
+      "disposition": "new",
+      "targets": [
+        {
+          "id": "filter-bar"
+        }
+      ],
+      "reason": "The target has no difficulty controls.",
+      "transforms": [],
+      "gaps": [
+        {
+          "kind": "behavior",
+          "description": "Add accessible difficulty selection and a clear action."
+        }
+      ],
+      "changeIds": [
+        "difficulty-filter"
+      ]
+    },
+    {
+      "sourceId": "directory-feed",
+      "disposition": "investigate",
+      "targets": [],
+      "reason": "The trail feed contract is unavailable.",
+      "transforms": [],
+      "gaps": [
+        {
+          "kind": "data",
+          "description": "Confirm stable trail IDs and difficulty values."
+        }
+      ],
+      "changeIds": []
+    }
+  ],
+  "changes": [
+    {
+      "id": "tile-label",
+      "targetId": "tile-list",
+      "title": "Support secondary labels in tile lists",
+      "description": "Cover both source tile families with one optional text field.",
+      "requirements": [
+        "Given a tile with a secondary label, when it renders, then show both labels and keep a single link.",
+        "Given an omitted label, when the tile renders, then preserve the existing layout."
+      ],
+      "scenarios": [
+        "Exercise present and absent labels at all viewports.",
+        "Verify one keyboard stop per tile."
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "difficulty-filter",
+      "targetId": "filter-bar",
+      "title": "Build difficulty filters",
+      "description": "Provide accessible controls and preserve result ordering.",
+      "requirements": [
+        "Given mixed results, when a difficulty is selected, then show matching tiles in original order.",
+        "Given a selection, when Clear is activated, then restore all results."
+      ],
+      "scenarios": [
+        "Select and clear using a keyboard.",
+        "Exercise empty results and check the announcement."
+      ],
+      "dependsOn": [
+        "tile-label"
+      ]
+    }
+  ]
+}

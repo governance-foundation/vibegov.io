@@ -41,6 +41,12 @@ Then review the operational docs on the site:
 - `docs/blocker-escalation.md`
 - `docs/workflow-quality-rubric.md`
 
+## Portable skills
+
+- [Design System Discovery](skills/design-system-discovery/SKILL.md) inventories target capabilities and generates a browsable design system.
+- [Site Import Analysis](skills/site-import-analysis/SKILL.md) maps a source site to a target catalogue and generates an offline First Glance Canvas and Build Plan.
+- The [shared workflow](skills/first-glance/WORKFLOW.md) includes schemas and a synthetic walkthrough that connects both skills.
+
 ---
 
 ## What VibeGov is for
