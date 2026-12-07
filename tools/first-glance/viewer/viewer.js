@@ -389,14 +389,14 @@
     const usedBy = groups(data.target.flatMap(cap => (cap.dependencies || []).map(id => ({ id, cap }))), ref => ref.id);
     const search = el('input', { type: 'search', placeholder: 'Name, route, variant or gap' });
     const select = options => el('select', null, options.map(([value, label]) => el('option', { value }, label)));
-    const type = select([['all', 'Source and target'], ['family', 'Source only'], ['target', 'Target only']]);
+    const type = select([['all', 'All components'], ['family', 'Source site only'], ['target', 'Design system only']]);
     const filter = select([['', 'Any mapping'], ...['reuse', 'compose', 'extend', 'new', 'investigate', 'excluded'].map(v => [v, v])]);
     const viewport = select(data.viewports.map(v => [v.id, v.id]));
     const variant = select([['', 'Any variant'], ...[...new Set(occurrences.map(item => item.instance.variant || 'Default'))].sort().map(v => [v, v])]);
     const theme = select([['', 'Any theme'], ...[...new Set(occurrences.map(item => item.instance.theme || 'Default'))].sort().map(v => [v, v])]);
     const evidenceFilters = el('div', { class: 'filters' }, el('label', null, 'Evidence viewport', viewport),
       el('label', null, 'Source variant', variant), el('label', null, 'Source theme', theme));
-    const labels = ['Search', 'Component origin', 'Disposition'];
+    const labels = ['Search', 'Show components', 'Disposition'];
     [search, type, filter].forEach((input, i) => input.setAttribute('aria-label', labels[i]));
     const searchLabel = el('label', null, labels[0], search);
     const componentFilters = [el('label', null, labels[1], type), el('label', null, labels[2], filter)];
