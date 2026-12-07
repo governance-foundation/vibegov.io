@@ -115,6 +115,12 @@ Notes:
 
 [Download the First Glance bundle](https://github.com/governance-foundation/vibegov.io/releases/latest/download/vibegov-first-glance.zip). It contains Design System Discovery, Site Import Analysis, the offline reviewer, and the synthetic Trail Guide example. Adoption is opt-in. Agents can discover it through the [machine-readable skills index](/skills/index.json).
 
+### Try Trail Guide in your browser
+
+Open the [hosted Trail Guide dashboard](https://vibegov.io/examples/trail-guide/dashboard.html). Inspect **Find a trail** in the Canvas, compare the linked tiles with their target component, then open **Support secondary labels in tile lists** in the Build Plan to see which pages depend on that change. The Design System shows the colour and type specimens. Feedback is saved in your browser for this review and can be exported from the Feedback Console.
+
+The Pages workflow generates this example from the same synthetic catalog, inventory and mapping included in the download. To reproduce the hosted output, run `npm run build`, install the First Glance Python requirements, then run `npm run build:trail-guide`. The dashboard and its assets are generated under `build/examples/trail-guide/`.
+
 To pin a version, download the same named asset from a specific [VibeGov release](https://github.com/governance-foundation/vibegov.io/releases). The ZIP contains `VERSION.txt` with the release version and exact source commit.
 
 Extract the entire ZIP. From the extracted folder, use Python 3.10 or newer:
