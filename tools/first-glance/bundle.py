@@ -10,7 +10,7 @@ PAGES = {
     "index.html": "First Glance Canvas",
     "catalog.html": "Component Catalog",
     "build-plan.html": "Build Plan",
-    "feedback.html": "Feedback",
+    "feedback.html": "Feedback Console",
 }
 
 

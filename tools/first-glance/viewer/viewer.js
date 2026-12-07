@@ -67,12 +67,11 @@
       hide() { if (dialog.open) dialog.close(); },
       show(name, ...content) {
         const wasOpen = dialog.open;
+        const replacedFocus = body.contains(document.activeElement);
         title.textContent = name;
         body.replaceChildren(el('div', null, content));
-        if (!wasOpen) {
-          dialog.showModal();
-          close.focus();
-        }
+        if (!wasOpen) dialog.showModal();
+        if (!wasOpen || replacedFocus) close.focus();
       },
     };
   }
@@ -124,7 +123,7 @@
         card('First Glance Canvas', 'Inspect source evidence and composition across viewports.', 'index.html', 'Open Canvas'),
         card('Component Catalog', 'Compare occurrences, target capabilities and recorded gaps.', 'catalog.html', 'Open Catalog'),
         card('Build Plan', 'Inspect shared changes and the page assemblies they enable.', 'build-plan.html', 'Open Build Plan'),
-        card('Feedback', 'See saved reviews and jump to the page, Section or component they refer to.', 'feedback.html', 'Open Feedback')),
+        card('Feedback Console', 'Find saved reviews and jump to their exact locations.', 'feedback.html', 'Open Feedback Console')),
       heading(2, 'Review workflow'),
       el('ol', null, [
         'Check route scope, capture coverage, and representative experiences.',
@@ -179,17 +178,11 @@
     return page.sections;
   }
 
-  function canvas() {
-    main.classList.add('workspace');
-    const scroll = el('section', { class: 'viewport-scroll', 'aria-label': 'Responsive evidence', tabindex: 0 });
-    const frames = el('div', { class: 'frames' });
-    scroll.append(frames);
-    const navigation = el('nav', { class: 'page-list', 'aria-label': 'Source pages' });
-    const details = el('aside', { class: 'inspector', 'aria-label': 'Inspector' });
-    const zoom = el('output', { 'aria-live': 'polite' });
-    const button = (text, action, label) => el('button', { type: 'button', onClick: action, 'aria-label': label }, text);
+  function feedbackDialog() {
     let canCloseFeedback = () => true;
-    const closeFeedback = button('Close feedback', () => { if (canCloseFeedback()) dialog.close(); });
+    const closeFeedback = el('button', {
+      type: 'button', onClick: () => { if (canCloseFeedback()) dialog.close(); },
+    }, 'Close feedback');
     const feedbackBody = el('div', { class: 'feedback-body' });
     const feedbackActions = el('footer', { class: 'feedback-dialog-actions' });
     const dialog = el('dialog', { class: 'feedback-dialog', 'aria-labelledby': 'feedback-dialog-title' },
@@ -202,12 +195,9 @@
       feedbackEvents?.abort();
       opener?.focus();
     });
-    function giveFeedback(page, section, instance) {
-      const context = instance ? { kind: 'source', id: instance.id } : section
-        ? { kind: 'section', id: section.id, page: page.id }
-        : { kind: 'page', id: page.id, page: page.id };
+    return context => {
       let selectedText = '';
-      const trigger = button('Give Feedback', event => {
+      const trigger = el('button', { type: 'button', class: 'primary', onClick: event => {
         opener = trigger;
         feedbackEvents = new AbortController();
         const quote = event.detail ? selectedText : getSelection()?.toString();
@@ -216,11 +206,22 @@
         }));
         dialog.showModal();
         feedbackBody.querySelector('textarea')?.focus();
-      });
-      trigger.classList.add('primary');
+      } }, 'Give Feedback');
       trigger.addEventListener('pointerdown', () => { selectedText = getSelection()?.toString() || ''; });
       return trigger;
-    }
+    };
+  }
+
+  function canvas() {
+    main.classList.add('workspace');
+    const scroll = el('section', { class: 'viewport-scroll', 'aria-label': 'Responsive evidence', tabindex: 0 });
+    const frames = el('div', { class: 'frames' });
+    scroll.append(frames);
+    const navigation = el('nav', { class: 'page-list', 'aria-label': 'Source pages' });
+    const details = el('aside', { class: 'inspector', 'aria-label': 'Inspector' });
+    const zoom = el('output', { 'aria-live': 'polite' });
+    const button = (text, action, label) => el('button', { type: 'button', onClick: action, 'aria-label': label }, text);
+    const giveFeedback = feedbackDialog();
     let current;
     let scale = 0.3;
     function setZoom(value) {
@@ -314,10 +315,13 @@
       const title = el('h2', { tabindex: -1 }, selected.instance ? selected.name
         : section?.zone === 'body' ? labels.get(id) + ' · ' + section.title : section?.title || page.title);
       const global = ordered.filter(s => s.zone === 'chrome');
+      const context = selected.instance ? { kind: 'source', id: selected.instance.id }
+        : section ? { kind: 'section', id: section.id, page: page.id }
+        : { kind: 'page', id: page.id, page: page.id };
       const related = section?.reuseKey ? [...source.values()].filter(item => !item.instance
         && item.section?.id !== section.id && item.section?.reuseKey === section.reuseKey) : [];
       details.replaceChildren(el('div', null,
-        el('div', { class: 'inspector-head' }, title, giveFeedback(page, section, selected.instance)),
+        el('div', { class: 'inspector-head' }, title, giveFeedback(context)),
         el('p', { class: 'muted' }, link(canvasLink(page.id), 'Page overview'), ' · ', page.publication),
         global.length ? el('nav', { class: 'global-sections', 'aria-label': 'Global Sections' },
           heading(3, 'Global'), list(global.map(s => link(canvasLink(s.id), s.title,
@@ -571,18 +575,29 @@
   }
 
   function buildPlan() {
+    main.classList.add('build-plan');
     const query = el('input', { type: 'search', placeholder: 'Work item or blocker' });
     const select = (name, options) => el('select', { 'aria-label': name },
       options.map(([value, label]) => el('option', { value }, label)));
-    const kind = select('Work type', [['', 'All work'], ['change', 'Shared changes'], ['assembly', 'Page assembly']]);
+    const kind = select('Work type', [['', 'All work'], ['new', 'New component'], ['extend', 'Extend component'],
+      ['change', 'Shared change'], ['assembly', 'Page assembly']]);
     const statusFilter = select('Status', [['', 'All statuses'], ['Proposed', 'Proposed'], ['Blocked', 'Blocked']]);
     const roadmap = el('div', { class: 'gantt-scroll', role: 'region', 'aria-label': 'Build schedule', tabindex: 0 });
     const rows = el('tbody');
     const empty = el('p', { role: 'status' });
+    let graphObserver;
     let activeWork;
     let opener;
     const position = item => 'Wave ' + (item.wave || 1) + ' · Step ' + item.step;
+    const batchKey = item => (item.wave || 1) + '-' + item.step;
     const state = item => item.blockedBy.length ? 'Blocked' : 'Proposed';
+    const action = item => {
+      if (item.kind === 'assembly') return 'assembly';
+      const dispositions = item.sourceIds.map(id => data.decisions[id]?.disposition);
+      if (dispositions.includes('new')) return 'new';
+      return dispositions.includes('extend') ? 'extend' : 'change';
+    };
+    const actions = { new: 'New component', extend: 'Extend component', change: 'Shared change', assembly: 'Page assembly' };
     const ordered = [...data.plan].sort((a, b) => (a.wave || 1) - (b.wave || 1) || a.step - b.step);
     const slots = [...groups(ordered, position).values()].map(items => items[0]);
     const waves = [...groups(slots, item => item.wave || 1)];
@@ -597,10 +612,90 @@
       opener = undefined;
       return match || candidates.find(anchor => anchor.dataset.work === activeWork) || query;
     });
+    const giveFeedback = feedbackDialog();
     const dependencies = item => item.dependsOn.length ? list(item.dependsOn.map(id => workLink(work.get(id)))) : para('No prerequisites recorded.');
 
-    function schedule(visible) {
-      return el('table', { class: 'gantt-table' },
+    function issueDraft(item) {
+      const sections = [
+        ['Required prerequisites', item.dependsOn.map(id => work.get(id).title)],
+        ['Blockers', item.blockedBy],
+        ['Acceptance criteria', item.requirements],
+        ['Test scenarios', item.scenarios],
+        ['Source references', item.sourceIds.map(id => source.get(id).page.path + ' · ' + source.get(id).name)],
+      ];
+      const text = ['# ' + item.title, item.description, ...sections.filter(([, items]) => items.length)
+        .map(([title, items]) => '## ' + title + '\n' + items.map(line => '- ' + line).join('\n'))].join('\n\n');
+      const input = el('textarea', { readonly: true, rows: 9, 'aria-label': 'Issue draft text' });
+      input.value = text;
+      const message = el('p', { role: 'status' });
+      const copy = el('button', { type: 'button', onClick: async () => {
+        try {
+          await navigator.clipboard.writeText(input.value);
+          message.textContent = 'Issue draft copied.';
+        } catch {
+          input.focus();
+          input.select();
+          message.textContent = 'Draft selected for manual copy.';
+        }
+      } }, 'Copy issue draft');
+      return el('details', { class: 'issue-draft' }, el('summary', null, 'Issue draft'), input, copy, message);
+    }
+
+    function drawConnectors(canvas, chartRows, bars) {
+      const svg = (tag, attributes, ...children) => {
+        const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        Object.entries(attributes).forEach(([key, value]) => node.setAttribute(key, value));
+        node.append(...children);
+        return node;
+      };
+      const bounds = canvas.getBoundingClientRect();
+      const sourceLanes = groups([...new Set(bars.values())], bar => Math.round(bar.getBoundingClientRect().right));
+      const connections = [];
+      chartRows.forEach(({ items, key }) => {
+        const target = bars.get(key);
+        const prerequisites = new Set(items.flatMap(item => item.dependsOn).map(id => bars.get(id)));
+        prerequisites.delete(undefined);
+        prerequisites.delete(target);
+        const end = target.getBoundingClientRect();
+        [...prerequisites].forEach((prerequisite, index) => {
+          const start = prerequisite.getBoundingClientRect();
+          const x1 = start.right - bounds.left;
+          const y1 = start.top + start.height / 2 - bounds.top;
+          const x2 = end.left - bounds.left - 2;
+          const y2 = end.top + end.height * (0.25 + 0.5 * (index + 0.5) / prerequisites.size) - bounds.top;
+          const lane = sourceLanes.get(Math.round(start.right));
+          const elbow = x1 + Math.min(18, x2 - x1) * (lane.indexOf(prerequisite) + 1) / (lane.length + 1);
+          connections.push(svg('path', {
+            class: 'gantt-edge', 'data-from': prerequisite.dataset.work, 'data-to': target.dataset.work,
+            d: 'M ' + x1 + ' ' + y1 + ' H ' + elbow + ' V ' + y2 + ' H ' + x2,
+            fill: 'none', stroke: 'currentColor', 'stroke-width': 1.5, 'marker-end': 'url(#gantt-arrow)',
+          }));
+        });
+      });
+      const arrow = svg('marker', {
+        id: 'gantt-arrow', viewBox: '0 0 8 8', markerWidth: 6, markerHeight: 6,
+        refX: 8, refY: 4, orient: 'auto',
+      }, svg('path', { d: 'M 0 0 L 8 4 L 0 8 Z', fill: 'currentColor' }));
+      return svg('svg', {
+        class: 'gantt-connectors', 'aria-hidden': 'true', focusable: 'false',
+        width: bounds.width, height: bounds.height, viewBox: '0 0 ' + bounds.width + ' ' + bounds.height,
+      }, svg('defs', {}, arrow), ...connections);
+    }
+
+    function schedule(visible, batches) {
+      const chartRows = [];
+      const addedBatches = new Set();
+      visible.forEach(item => {
+        const slot = batchKey(item);
+        if (item.kind !== 'assembly' || !batches.has(slot)) {
+          chartRows.push({ items: [item], key: item.id });
+        } else if (!addedBatches.has(slot)) {
+          addedBatches.add(slot);
+          chartRows.push({ items: batches.get(slot), key: 'batch-' + slot, batch: slot });
+        }
+      });
+      const bars = new Map();
+      const table = el('table', { class: 'gantt-table' },
         el('colgroup'), waves.map(([, items]) => el('colgroup', { span: items.length })),
         el('thead', null,
           el('tr', { class: 'gantt-waves' },
@@ -608,63 +703,103 @@
             waves.map(([wave, items]) => el('th', { scope: 'colgroup', colspan: items.length }, 'Wave ' + wave))),
           el('tr', { class: 'gantt-steps' },
             slots.map(slot => el('th', { scope: 'col' }, 'Step ' + slot.step)))),
-        el('tbody', null, visible.map(item => {
-          const prerequisites = groups(item.dependsOn.map(id => work.get(id)), position);
-          const blocked = state(item) === 'Blocked';
-          const assembly = item.kind === 'assembly';
-          const barClass = 'gantt-bar' + (blocked ? ' is-blocked' : '') + (assembly ? ' is-assembly' : '');
-          const prerequisiteLink = prerequisite => {
-            const surface = 'prerequisite-' + item.id;
-            return link(planLink(prerequisite.id), el('span', { 'aria-hidden': 'true' }, '↗'), {
-              class: 'gantt-prerequisite', title: prerequisite.title,
-              'aria-label': 'Prerequisite for ' + item.title + ': ' + prerequisite.title,
-              'data-work': prerequisite.id, 'data-surface': surface,
-              onClick: () => { opener = { id: prerequisite.id, surface }; },
-            });
-          };
+        el('tbody', null, chartRows.map(({ items, key, batch }) => {
+          const [item] = items;
+          const blocked = items.filter(task => state(task) === 'Blocked').length;
+          const caption = blocked === items.length ? 'Blocked' : blocked ? blocked + ' blocked' : 'Proposed';
+          const title = batch ? 'Assemble ' + items.length + ' pages' : item.title;
+          const style = 'gantt-bar is-' + action(item)
+            + (blocked === items.length ? ' is-blocked' : blocked ? ' has-blocked' : '');
+          const label = el('span', null, title, el('small', { class: 'gantt-bar-caption' }, caption));
+          const attributes = { class: style, 'aria-label': title + ' · ' + caption };
+          const bar = batch
+            ? link(route('build-plan.html', { batch }), label, {
+              ...attributes, 'data-work': key, 'data-surface': 'roadmap',
+              onClick: () => { opener = { id: key, surface: 'roadmap' }; },
+            })
+            : workLink(item, 'roadmap', label, attributes);
+          bars.set(key, bar);
+          items.forEach(task => bars.set(task.id, bar));
           return el('tr', null,
-            el('th', { class: 'gantt-task', scope: 'row' }, item.title,
-              el('span', { class: 'gantt-type' }, assembly ? 'Page assembly' : 'Shared change')),
+            el('th', { class: 'gantt-task', scope: 'row' }, title,
+              el('span', { class: 'gantt-type' }, actions[action(item)])),
             slots.map(slot => position(slot) === position(item)
-              ? el('td', { class: 'gantt-slot is-scheduled' },
-                  workLink(item, 'roadmap', state(item), {
-                    class: barClass, 'aria-label': item.title + ' · ' + state(item),
-                  }))
-              : el('td', { class: 'gantt-slot' }, (prerequisites.get(position(slot)) || []).map(prerequisiteLink))));
+              ? el('td', { class: 'gantt-slot is-scheduled' }, bar)
+              : el('td', { class: 'gantt-slot' })));
         })));
+      const canvas = el('div', { class: 'gantt-canvas' }, table);
+      roadmap.replaceChildren(canvas);
+      const updateGraph = () => {
+        const previous = canvas.querySelector('.gantt-connectors');
+        const next = drawConnectors(canvas, chartRows, bars);
+        if (previous) previous.replaceWith(next);
+        else canvas.append(next);
+      };
+      updateGraph();
+      graphObserver = new ResizeObserver(updateGraph);
+      graphObserver.observe(table);
     }
 
     main.replaceChildren(heading(1, 'Build Plan'),
       el('div', { class: 'filters' }, el('label', null, 'Search', query), el('label', null, 'Work type', kind),
         el('label', null, 'Status', statusFilter),
+        el('button', { type: 'button', onClick: () => {
+          query.value = kind.value = statusFilter.value = '';
+          update();
+          query.focus();
+        } }, 'Clear filters'),
         link('build-plan.json', 'Download Build Plan JSON', { download: '' })),
-      heading(2, 'Build schedule'),
-      para('Waves group the work. Steps show prerequisite order. Arrow links open required work.'),
+      heading(2, 'Dependency roadmap'),
+      para('Waves group rollout work. Steps show prerequisite order. Connectors show required dependencies between visible bars.'),
+      el('ul', { class: 'gantt-legend', 'aria-label': 'Chart legend' },
+        [...new Set(ordered.map(action))].map(type => el('li', { class: 'gantt-key is-' + type }, actions[type])),
+        ordered.some(item => item.blockedBy.length) ? el('li', { class: 'gantt-key is-blocked' }, 'Blocked') : null),
       empty, roadmap, heading(2, 'Work items'),
       el('div', { class: 'table-scroll', tabindex: 0 }, el('table', null,
         el('thead', null, el('tr', null, ['Work item', 'Status', 'Wave / step', 'Required prerequisites', 'Pages affected']
           .map(label => el('th', { scope: 'col' }, label)))), rows)));
 
     function update() {
-      const selection = work.get(params().get('work'));
+      const selected = params();
+      const selection = work.get(selected.get('work'));
+      const batch = selected.get('batch');
       const needle = query.value.trim().toLocaleLowerCase();
-      const visible = ordered.filter(item => (!kind.value || item.kind === kind.value)
+      const visible = ordered.filter(item => (!kind.value || action(item) === kind.value)
         && (!statusFilter.value || state(item) === statusFilter.value)
         && [item.title, item.description, ...item.blockedBy, ...item.dependsOn.map(id => work.get(id).title)]
           .join(' ').toLocaleLowerCase().includes(needle));
+      const batches = groups(visible.filter(item => item.kind === 'assembly'), batchKey);
+      for (const [key, items] of batches) {
+        if (items.length < 2) batches.delete(key);
+      }
+      graphObserver?.disconnect();
+      graphObserver = undefined;
       roadmap.hidden = !visible.length;
-      roadmap.replaceChildren(...(visible.length ? [schedule(visible)] : []));
+      if (visible.length) schedule(visible, batches);
+      else roadmap.replaceChildren();
       empty.hidden = !!visible.length;
       empty.textContent = visible.length ? '' : ordered.length ? 'No work items match these filters.' : 'No work items are planned.';
       rows.replaceChildren(...visible.map(item => el('tr', null, el('th', { scope: 'row' }, workLink(item, 'table')),
         el('td', null, status(state(item)), item.blockedBy.length ? list(item.blockedBy) : null),
         el('td', null, position(item)), el('td', null, dependencies(item)),
         el('td', null, new Set(item.sourceIds.map(id => source.get(id).page.id)).size))));
+      const batchItems = batches.get(batch);
+      if (!selection && batchItems) {
+        activeWork = 'batch-' + batch;
+        detail.show('Assemble ' + batchItems.length + ' pages',
+          para(position(batchItems[0])),
+          list(batchItems.map(item => el('div', null,
+            link(route('build-plan.html', { batch, work: item.id }), item.title),
+            ' ', status(state(item)), dependencies(item)))));
+        return;
+      }
       if (!selection) { detail.hide(); return; }
       activeWork = selection.id;
       const enables = ordered.filter(item => item.dependsOn.includes(selection.id));
       detail.show(selection.title,
-        status(state(selection)), para(selection.description),
+        batchItems ? para(link(route('build-plan.html', { batch }), 'Back to assembly batch')) : null,
+        el('div', { class: 'actions' }, status(state(selection)), giveFeedback({ kind: 'work', id: selection.id })),
+        para(selection.description),
         selection.targetId ? para(link(catalogLink('target', selection.targetId), 'Open target in catalog')) : null,
         selection.blockedBy.length ? [heading(3, 'Blockers'), list(selection.blockedBy)] : null,
         heading(3, 'Required prerequisites'), dependencies(selection), heading(3, 'Downstream work'),
@@ -673,7 +808,7 @@
           list(selection.recommended.map(id => workLink(work.get(id))))] : null,
         heading(3, 'Source occurrences'), list(selection.sourceIds.map(id => link(canvasLink(id), source.get(id).name))),
         heading(3, 'Acceptance criteria'), list(selection.requirements),
-        heading(3, 'Test scenarios'), list(selection.scenarios));
+        heading(3, 'Test scenarios'), list(selection.scenarios), issueDraft(selection));
     }
     query.addEventListener('input', update);
     kind.addEventListener('change', update);

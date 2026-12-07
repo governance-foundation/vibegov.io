@@ -4,6 +4,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
+import re
 from threading import Thread
 from tempfile import TemporaryDirectory
 
@@ -25,7 +26,7 @@ def exercise(browser, origin):
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto(origin + "/dashboard.html")
     expect(page.get_by_role("heading", name="Review dashboard")).to_be_visible()
-    expect(page.get_by_role("link", name="Feedback", exact=True)).to_be_visible()
+    expect(page.get_by_role("link", name="Feedback Console", exact=True)).to_be_visible()
     feedback_tab = context.new_page()
     feedback_tab.goto(origin + "/feedback.html")
     expect(feedback_tab.get_by_text("No saved feedback yet.", exact=False)).to_be_visible()
@@ -169,29 +170,62 @@ def exercise(browser, origin):
     schedule = page.get_by_role("region", name="Build schedule", exact=True)
     expect(schedule.get_by_role("columnheader", name="Wave 2", exact=True)).to_be_visible()
     expect(schedule.locator(".gantt-bar")).to_have_count(4)
+    expect(schedule.locator(".gantt-edge")).to_have_count(4)
+    expect(schedule.locator('[data-from="change-tile-label"][data-to="page-safety"]')).to_have_count(1)
+    expect(schedule.locator('[data-from="change-difficulty-filter"][data-to="page-safety"]')).to_have_count(0)
     expect(schedule.get_by_role("link", name="Assemble Find a trail · Blocked", exact=True)).to_be_visible()
     gantt_item = schedule.get_by_role("link", name="Support secondary labels in tile lists · Proposed", exact=True)
     gantt_item.click()
     expect(plan_dialog.get_by_role("heading", name="Downstream work")).to_be_visible()
+    plan_dialog.get_by_text("Issue draft", exact=True).click()
+    expect(plan_dialog.get_by_label("Issue draft text")).to_have_value(
+        re.compile(r"Acceptance criteria.*Source references", re.DOTALL))
+    plan_dialog.get_by_role("button", name="Give Feedback", exact=True).click()
+    expect(modal.get_by_label("Subject")).to_have_value("Support secondary labels in tile lists")
+    modal.get_by_label("Comment", exact=True).fill("Confirm one keyboard stop per tile.")
+    modal.get_by_role("button", name="Save feedback").click()
+    expect(modal.get_by_text("Feedback saved in this browser.")).to_be_visible()
+    modal.get_by_role("button", name="Close feedback").click()
+    expect(plan_dialog.get_by_role("button", name="Give Feedback", exact=True)).to_be_focused()
     plan_dialog.get_by_role("button", name="Close work item").click()
     expect(plan_dialog).not_to_be_visible()
     expect(gantt_item).to_be_focused()
-    prerequisite = schedule.get_by_role("link", name="Prerequisite for Assemble Stay safe outdoors: Support secondary labels in tile lists")
-    prerequisite.click()
+    schedule.get_by_role("link", name="Assemble Stay safe outdoors · Proposed", exact=True).click()
+    page.get_by_role("dialog", name="Assemble Stay safe outdoors").get_by_role(
+        "link", name="Support secondary labels in tile lists", exact=True).click()
     expect(plan_dialog).to_be_visible()
     page.keyboard.press("Escape")
-    expect(prerequisite).to_be_focused()
+    expect(schedule.get_by_role("link", name="Assemble Stay safe outdoors · Proposed", exact=True)).to_be_focused()
     page.get_by_label("Status", exact=True).select_option("Blocked")
     expect(schedule.get_by_role("columnheader", name="Wave 2", exact=True)).to_be_visible()
+    expect(schedule.locator(".gantt-edge")).to_have_count(0)
     expect(page.get_by_role("link", name="Assemble Find a trail", exact=True).first).to_be_visible()
     expect(page.get_by_role("link", name="Assemble Stay safe outdoors", exact=True)).to_have_count(0)
     with page.expect_download() as plan_export:
         page.get_by_role("link", name="Download Build Plan JSON").click()
     validators()["build-plan"].validate(json.loads(plan_export.value.path().read_text(encoding="utf-8")))
-    page.get_by_role("link", name="Feedback", exact=True).click()
+    page.get_by_role("link", name="Feedback Console", exact=True).click()
     page.reload()
-    expect(page.get_by_role("region", name="Saved feedback", exact=True).get_by_role("row")).to_have_count(6)
+    expect(page.get_by_role("heading", name="Feedback Console", exact=True)).to_be_visible()
+    expect(page.get_by_role("region", name="Saved feedback", exact=True).get_by_role("row")).to_have_count(7)
     expect(page.get_by_text("Retain the label on narrow layouts.")).to_be_visible()
+    search = page.get_by_role("searchbox", name="Search feedback")
+    search.fill("keyboard stop")
+    expect(page.get_by_text("1 of 6 saved entries", exact=True)).to_be_visible()
+    page.get_by_role("link", name="Open review item: Support secondary labels in tile lists").click()
+    expect(plan_dialog).to_be_visible()
+    plan_dialog.get_by_role("button", name="Close work item").click()
+    page.get_by_role("link", name="Feedback Console", exact=True).click()
+    edit = page.get_by_role("button", name="Edit feedback: Find a trail", exact=True)
+    edit.click()
+    editor = page.get_by_role("dialog", name="Edit feedback")
+    editor.get_by_label("Decision").select_option("approve")
+    editor.get_by_role("button", name="Save feedback").click()
+    expect(edit).to_be_focused()
+    page.get_by_role("button", name="1 Approvals", exact=True).click()
+    expect(page.get_by_text("1 of 6 saved entries", exact=True)).to_be_visible()
+    page.get_by_role("button", name="6 All feedback", exact=True).click()
+    page.get_by_text("Import / export", exact=True).click()
     with page.expect_download() as download:
         page.get_by_role("button", name="Export feedback JSON").click()
     payload = json.loads(download.value.path().read_text(encoding="utf-8"))
@@ -202,6 +236,7 @@ def exercise(browser, origin):
         {"kind": "page", "id": "directory", "page": "directory"},
         {"kind": "section", "id": "directory-results", "page": "directory"},
         {"kind": "source", "id": "directory-tiles"},
+        {"kind": "work", "id": "change-tile-label"},
     ]
     context.close()
 
@@ -212,17 +247,20 @@ def exercise(browser, origin):
         page = fresh.new_page()
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto(origin + "/feedback.html")
+        page.get_by_text("Import / export", exact=True).click()
         page.get_by_label("Import feedback JSON").set_input_files(export)
-        expect(page.get_by_text("5 entries after import.")).to_be_visible()
+        expect(page.get_by_text("6 entries after import.")).to_be_visible()
+        page.get_by_text("Import / export", exact=True).click()
         page.get_by_role("link", name="Open review item: Find a trail · Global · Footer", exact=True).click()
         expect(page.get_by_role("heading", name="Footer", exact=True)).to_be_visible()
-        page.get_by_role("link", name="Feedback", exact=True).click()
+        page.get_by_role("link", name="Feedback Console", exact=True).click()
         page.get_by_role("link", name="Open review item: Find a trail · Section 2 · Trail results", exact=True).click()
         expect(page.get_by_role("heading", name="Section 2 · Trail results")).to_be_visible()
         assert page.evaluate("document.documentElement.scrollWidth === window.innerWidth")
         payload["entries"][-1]["comment"] = "A conflicting revision"
         export.write_text(json.dumps(payload), encoding="utf-8")
         page.goto(origin + "/feedback.html")
+        page.get_by_text("Import / export", exact=True).click()
         page.get_by_label("Import feedback JSON").set_input_files(export)
         expect(page.get_by_role("alert")).to_contain_text("Conflicting versions")
         expect(page.get_by_text("Retain the label on narrow layouts.")).to_be_visible()
@@ -297,6 +335,31 @@ def exercise_design_system(browser, origin):
     page.close()
 
 
+def exercise_assembly_batch(browser, origin):
+    page = browser.new_page(viewport={"width": 1280, "height": 800})
+
+    def share_rollout_step(route):
+        response = route.fetch()
+        payload = json.loads(response.text().removeprefix("window.FIRST_GLANCE = ").rstrip().removesuffix(";"))
+        safety = next(item for item in payload["plan"] if item["id"] == "page-safety")
+        safety.update(wave=1, step=3, dependsOn=["change-tile-label", "change-difficulty-filter"])
+        route.fulfill(response=response, body="window.FIRST_GLANCE = " + json.dumps(payload) + ";")
+
+    page.route("**/data.js", share_rollout_step)
+    page.goto(origin + "/build-plan.html")
+    schedule = page.get_by_role("region", name="Build schedule")
+    batch = schedule.get_by_role("link", name="Assemble 2 pages · 1 blocked")
+    expect(schedule.locator('[data-to="batch-1-3"]')).to_have_count(2)
+    batch.click()
+    detail = page.get_by_role("dialog", name="Assemble 2 pages", exact=True)
+    detail.get_by_role("link", name="Assemble Stay safe outdoors", exact=True).click()
+    page.get_by_role("link", name="Back to assembly batch").click()
+    expect(detail).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(batch).to_be_focused()
+    page.close()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("bundle", type=Path)
@@ -320,6 +383,7 @@ def main():
                 exercise(browser, f"http://127.0.0.1:{server.server_port}")
                 exercise_catalog_views(browser, f"http://127.0.0.1:{server.server_port}")
                 exercise_design_system(browser, f"http://127.0.0.1:{server.server_port}")
+                exercise_assembly_batch(browser, f"http://127.0.0.1:{server.server_port}")
                 page = browser.new_page()
                 page.goto((directory / "dashboard.html").as_uri())
                 expect(page.get_by_role("heading", name="Review dashboard")).to_be_visible()

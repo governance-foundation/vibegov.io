@@ -62,24 +62,42 @@ window.renderFeedback = ({ el, link, heading, para, main, data, references, refe
   const quote = el('textarea', { rows: 3, maxlength: 10000 });
   const message = el('p', { role: 'status' });
   const count = el('p', { role: 'status', class: 'muted' });
+  const search = el('input', { type: 'search', placeholder: 'Subject, reviewer or comment' });
+  const searchLabel = el('label', null, 'Search feedback', search);
+  const scopes = new Map([['page', 'Page'], ['section', 'Section'], ['source', 'Component'],
+    ['target', 'Design system'], ['family', 'Component family'], ['work', 'Work item']]);
+  let selectedDecision = '';
+  const decisionViews = [['', 'All feedback'], ['comment', 'Comments'], ['approve', 'Approvals'],
+    ['needs-changes', 'Needs changes']].map(([value, name]) => {
+    const total = el('strong');
+    const control = el('button', { type: 'button', onClick: () => {
+      selectedDecision = value;
+      render();
+    } }, total, el('span', null, name));
+    return { control, total, value };
+  });
+  const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
   const warning = el('p', { role: 'alert' }, storageError);
   const reference = el('p');
   const rows = el('tbody');
   const table = el('div', { class: 'table-scroll feedback-table', role: 'region',
     'aria-label': 'Saved feedback', tabindex: 0 }, el('table', null, el('thead', null, el('tr', null,
-    ['Subject and location', 'Reviewer', 'Decision', 'Comment', 'Quote', 'Action']
+    ['Subject and location', 'Decision', 'Feedback', 'Reviewer', 'Updated', 'Action']
       .map(name => el('th', { scope: 'col' }, name)))), rows));
-  const empty = para('No saved feedback yet. Use Give Feedback on a page, Section or component in the Canvas.');
   const exportButton = el('button', { type: 'button' }, 'Export feedback JSON');
   const importer = el('input', { type: 'file', accept: '.json,application/json', multiple: true });
   const label = (labelText, control) => el('label', null, labelText, control);
-  const cancel = el('button', { type: 'button', hidden: true, onClick: reset }, 'Cancel edit');
+  const cancel = el('button', { type: 'button', onClick: () => editor.close() }, 'Cancel edit');
   const submit = el('button', { type: 'submit', class: 'primary', form: 'feedback-entry-form' }, 'Save feedback');
-  const form = el('form', { id: 'feedback-entry-form', class: modal ? 'feedback-form' : 'panel' },
-    modal ? null : heading(2, 'Edit feedback'), reference,
+  const form = el('form', { id: 'feedback-entry-form', class: 'feedback-form' }, reference,
     label('Reviewer (optional)', reviewer), label('Subject', subject), label('Decision', decision),
-    label('Comment', comment), label('Quote', quote),
-    modal ? null : el('div', { class: 'actions' }, submit, cancel));
+    label('Comment', comment), label('Quote', quote));
+  const editorMessage = el('p', { role: 'alert' });
+  const editor = modal ? null : el('dialog', { class: 'feedback-dialog', 'aria-labelledby': 'feedback-editor-title' },
+    el('header', null, el('h2', { id: 'feedback-editor-title' }, 'Edit feedback')),
+    el('div', { class: 'feedback-body' }, editorMessage, form),
+    el('footer', { class: 'feedback-dialog-actions' }, submit, cancel));
+  let editedId;
 
   function referenceNode(context, snapshot) {
     if (!context) return 'General review';
@@ -90,12 +108,10 @@ window.renderFeedback = ({ el, link, heading, para, main, data, references, refe
 
   function reset() {
     editing = null;
-    form.hidden = !modal;
     subject.value = (contextLabel || '').slice(0, 300);
     comment.value = '';
     quote.value = (initialQuote || '').slice(0, 10000);
     decision.value = 'comment';
-    cancel.hidden = true;
     reference.replaceChildren(modal ? (originalContext.kind === 'page' ? 'Page · ' : '') + contextLabel : '');
   }
 
@@ -119,36 +135,60 @@ window.renderFeedback = ({ el, link, heading, para, main, data, references, refe
 
   function edit(entry) {
     editing = entry;
-    form.hidden = false;
+    editedId = entry.id;
+    editorMessage.textContent = '';
     reviewer.value = entry.reviewer;
     subject.value = entry.subject;
     decision.value = entry.decision;
     comment.value = entry.comment;
     quote.value = entry.quote;
-    cancel.hidden = false;
     reference.replaceChildren(referenceNode(entry.context, entry.snapshot));
+    editor.showModal();
     subject.focus();
+  }
+
+  function subjectCell(entry) {
+    const location = referenceNode(entry.context, entry.snapshot);
+    return el('th', { scope: 'row' }, el('small', { class: 'feedback-scope' }, scopes.get(entry.context?.kind) || 'General review'),
+      location.textContent === entry.subject ? location
+        : [entry.subject, el('div', { class: 'feedback-location' }, location)]);
   }
 
   function render() {
     exportButton.disabled = entries.length === 0;
     if (modal) return;
-    count.textContent = entries.length + (entries.length === 1 ? ' saved entry' : ' saved entries');
-    table.hidden = !entries.length;
-    empty.hidden = !!entries.length;
-    const latest = [...entries].sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
-    rows.replaceChildren(...latest.map(entry => el('tr', null,
-      el('th', { scope: 'row' }, entry.subject, el('div', { class: 'muted' }, referenceNode(entry.context, entry.snapshot))),
-      el('td', null, entry.reviewer || 'Anonymous'), el('td', null, decisions.get(entry.decision)),
-      el('td', null, entry.comment), el('td', null, entry.quote),
-      el('td', null, el('button', { type: 'button', onClick: () => edit(entry) }, 'Edit')))));
+    for (const { control, total, value } of decisionViews) {
+      total.textContent = value ? entries.filter(entry => entry.decision === value).length : entries.length;
+      control.setAttribute('aria-pressed', String(value === selectedDecision));
+    }
+    const term = search.value.trim().toLocaleLowerCase();
+    const visible = entries.filter(entry => {
+      const location = entry.context ? references[entry.context.kind](entry.context.id) : '';
+      return (!selectedDecision || entry.decision === selectedDecision)
+        && [entry.subject, location, entry.reviewer, entry.comment, entry.quote]
+          .some(value => value?.toLocaleLowerCase().includes(term));
+    }).sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
+    count.textContent = visible.length === entries.length
+      ? entries.length + (entries.length === 1 ? ' saved entry' : ' saved entries')
+      : visible.length + ' of ' + entries.length + ' saved entries';
+    const emptyText = entries.length ? 'No feedback matches these filters.' : 'No saved feedback yet.';
+    rows.replaceChildren(...(visible.length ? visible.map(entry => el('tr', null,
+      subjectCell(entry),
+      el('td', null, el('span', { class: 'feedback-decision ' + entry.decision }, decisions.get(entry.decision))),
+      el('td', { class: 'feedback-content' }, entry.comment || '—', entry.quote ? el('blockquote', null, entry.quote) : null),
+      el('td', null, entry.reviewer || 'Anonymous'),
+      el('td', null, el('time', { datetime: entry.updatedAt }, dateFormat.format(new Date(entry.updatedAt)))),
+      el('td', null, el('button', { type: 'button', 'data-feedback-edit': entry.id,
+        'aria-label': 'Edit feedback: ' + entry.subject, onClick: () => edit(entry) }, 'Edit'))))
+      : [el('tr', null, el('td', { colspan: 6, class: 'feedback-empty' }, emptyText,
+        entries.length ? null : el('div', null, link('index.html', 'Open Canvas to give feedback'))))]));
   }
 
   form.addEventListener('submit', event => {
     event.preventDefault();
     if (!editing && !originalContext) return;
     if (!subject.value.trim() || (decision.value !== 'approve' && !comment.value.trim())) {
-      warning.textContent = 'Enter a subject and explain comments or requested changes.';
+      (modal ? warning : editorMessage).textContent = 'Enter a subject and explain comments or requested changes.';
       return;
     }
     const now = new Date().toISOString();
@@ -161,6 +201,7 @@ window.renderFeedback = ({ el, link, heading, para, main, data, references, refe
     entries = editing ? entries.map(entry => entry.id === id ? next : entry) : [...entries, next];
     save();
     reset();
+    if (editor) editor.close();
     if (modal) quote.value = '';
     render();
     message.textContent = inMemory ? 'Feedback recorded for export.' : 'Feedback saved in this browser.';
@@ -213,9 +254,22 @@ window.renderFeedback = ({ el, link, heading, para, main, data, references, refe
     actions.replaceChildren(submit, exportButton);
     exportButton.hidden = true;
   } else {
-    main.replaceChildren(heading(1, 'Feedback'), para('Feedback is saved in this browser for this review.'),
-      warning, message, form, heading(2, 'Saved feedback'), count, empty, table,
-      el('div', { class: 'actions feedback-transfer' }, exportButton, label('Import feedback JSON', importer)));
+    const transfer = el('details', { class: 'feedback-transfer' }, el('summary', null, 'Import / export'),
+      el('div', { class: 'actions' }, label('Import feedback JSON', importer), exportButton));
+    main.classList.add('feedback-console');
+    main.replaceChildren(el('header', { class: 'console-header' }, el('div', null,
+      heading(1, 'Feedback Console'), para('Reviews saved in this browser.')), transfer),
+      el('div', { class: 'console-decisions', role: 'group', 'aria-label': 'Filter by decision' },
+        decisionViews.map(view => view.control)), warning, message,
+      el('section', { class: 'console-workspace', 'aria-labelledby': 'feedback-workspace-title' },
+        el('div', { class: 'console-toolbar' }, el('div', null,
+          el('h2', { id: 'feedback-workspace-title' }, 'Saved feedback'), count), searchLabel), table), editor);
+    search.addEventListener('input', render);
+    editor.addEventListener('close', () => {
+      reset();
+      const trigger = [...rows.querySelectorAll('[data-feedback-edit]')].find(button => button.dataset.feedbackEdit === editedId);
+      (trigger || search).focus();
+    });
     window.addEventListener('storage', event => {
       if ((event.key !== storageKey && event.key !== null) || editing || inMemory) return;
       try {
