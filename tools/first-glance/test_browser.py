@@ -332,20 +332,65 @@ def exercise_catalog_views(browser, origin):
 
 
 def exercise_design_system(browser, origin):
-    page = browser.new_page(viewport={"width": 390, "height": 800})
+    page = browser.new_page(viewport={"width": 1280, "height": 800})
     page.goto(origin + "/design-system.html")
-    sections = page.get_by_role("navigation", name="Design system sections")
-    sections.get_by_role("link", name="Tokens", exact=True).click()
-    expect(page.locator("#target-forest .swatch")).to_have_css("background-color", "rgb(21, 89, 65)")
-    expect(page.locator("#target-tile-gap .measure span")).to_have_css("width", "16px")
-    sections.get_by_role("link", name="Typography", exact=True).click()
-    expect(page.locator("#target-heading-style .type-sample")).to_have_css("font-size", "24px")
-    sections.get_by_role("link", name="Templates", exact=True).click()
-    landing = page.locator("#target-landing .schematic")
-    expect(landing.get_by_role("link", name="Shared footer", exact=True)).to_be_visible()
-    landing.get_by_role("link", name="Shared header", exact=True).click()
-    expect(page.locator("#target-header:target").get_by_role("heading", name="Shared header")).to_be_visible()
+
+    page.wait_for_load_state("domcontentloaded")
+    page.wait_for_function("!document.querySelector('[role=status][aria-live]').textContent.includes('Loading')")
+
+    toc = page.locator(".ds-toc")
+    expect(toc.locator("a", has_text="Introduction")).to_be_visible()
+    expect(toc.locator("a", has_text="Colour")).to_be_visible()
+
+    expect(page.locator("#ds-intro")).to_be_visible()
+    expect(page.locator("#ds-intro h2")).to_contain_text("Design System")
+
+    toc.locator("a", has_text="Colour").click()
+    expect(page.locator("#ds-colour")).to_be_visible()
+    expect(page.locator(".ds-ramp .ds-chip")).to_have_count(33)
+
+    toc.locator("a", has_text="Typography").click()
+    expect(page.locator("#ds-typography")).to_be_visible()
+    expect(page.locator(".ds-type-sample[data-style='display']")).to_be_visible()
+
+    toc.locator("a", has_text="Components").click()
+    expect(page.locator("#ds-components")).to_be_visible()
+    expect(page.locator(".ds-btn-primary")).to_be_visible()
+
+    expect(page.evaluate("document.documentElement.getAttribute('data-theme')")).to_be("light")
+    page.get_by_role("button", name="Dark", exact=True).click()
+    expect(page.evaluate("document.documentElement.getAttribute('data-theme')")).to_be("dark")
+    page.get_by_role("button", name="Light", exact=True).click()
+    expect(page.evaluate("document.documentElement.getAttribute('data-theme')")).to_be("light")
+
+    toc.locator("a", has_text="Export").click()
+    expect(page.locator("#ds-export")).to_be_visible()
+    expect(page.locator(".ds-export-panel pre").first).to_contain_text("--color-paper")
+
+    page.set_viewport_size({"width": 390, "height": 800})
+    expect(page.locator(".ds-toc")).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth === window.innerWidth")
+    page.close()
+
+
+def exercise_theme_toggle(browser, origin):
+    """Test theme toggle works across First Glance pages."""
+    page = browser.new_page(viewport={"width": 1280, "height": 800})
+
+    page.goto(origin + "/dashboard.html")
+    expect(page.evaluate("document.documentElement.getAttribute('data-theme')")).to_be("light")
+    page.get_by_role("button", name="Dark", exact=True).click()
+    expect(page.evaluate("document.documentElement.getAttribute('data-theme')")).to_be("dark")
+
+    page.goto(origin + "/index.html")
+    expect(page.evaluate("document.documentElement.getAttribute('data-theme')")).to_be("dark")
+
+    page.get_by_role("button", name="Light", exact=True).click()
+    expect(page.evaluate("document.documentElement.getAttribute('data-theme')")).to_be("light")
+
+    page.goto(origin + "/catalog.html")
+    expect(page.evaluate("document.documentElement.getAttribute('data-theme')")).to_be("light")
+
     page.close()
 
 
@@ -414,6 +459,7 @@ def main():
                 exercise(browser, f"http://127.0.0.1:{server.server_port}")
                 exercise_catalog_views(browser, f"http://127.0.0.1:{server.server_port}")
                 exercise_design_system(browser, f"http://127.0.0.1:{server.server_port}")
+                exercise_theme_toggle(browser, f"http://127.0.0.1:{server.server_port}")
                 exercise_assembly_batch(browser, f"http://127.0.0.1:{server.server_port}")
                 exercise_offline_gantt(browser, directory)
                 page = browser.new_page()
@@ -425,7 +471,7 @@ def main():
         finally:
             server.shutdown()
             worker.join()
-    print("Verified offline dashboard, Canvas, Catalog, Design System, Gantt schedule and feedback round trip.")
+    print("Verified offline dashboard, Canvas, Catalog, Design System, theme toggle, Gantt schedule and feedback round trip.")
 
 if __name__ == "__main__":
     main()

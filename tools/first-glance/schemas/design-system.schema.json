@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vibegov.io/schemas/first-glance/v1/design-system.schema.json",
+  "type": "object",
+  "required": ["seeds"],
+  "properties": {
+    "seeds": {
+      "type": "object",
+      "required": ["primary"],
+      "properties": {
+        "primary": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "Primary accent seed color in hex format."
+        },
+        "secondary": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "Secondary accent seed color in hex format."
+        }
+      },
+      "additionalProperties": false
+    },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Display name for the design system."
+        },
+        "product": {
+          "type": "string",
+          "description": "Product or suite name."
+        },
+        "tagline": {
+          "type": "string",
+          "description": "Short tagline or description."
+        },
+        "hero": {
+          "type": "object",
+          "properties": {
+            "image": {
+              "type": "string",
+              "description": "Path to hero image asset."
+            },
+            "alt": {
+              "type": "string",
+              "description": "Alt text for the hero image."
+            },
+            "caption": {
+              "type": "string",
+              "description": "Caption for the hero image."
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "typography": {
+      "type": "object",
+      "properties": {
+        "families": {
+          "type": "object",
+          "properties": {
+            "display": {
+              "type": "array",
+              "items": { "type": "string" },
+              "minItems": 1,
+              "description": "Display font family stack."
+            },
+            "sans": {
+              "type": "array",
+              "items": { "type": "string" },
+              "minItems": 1,
+              "description": "Sans-serif font family stack."
+            },
+            "mono": {
+              "type": "array",
+              "items": { "type": "string" },
+              "minItems": 1,
+              "description": "Monospace font family stack."
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

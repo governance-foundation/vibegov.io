@@ -1,5 +1,7 @@
 :root{color-scheme:light dark;--paper:#f2f5f3;--surface:#fff;--ink:#182722;--muted:#51635b;--line:#cbd8d1;--accent:#006753;--soft:#e1efe9;--focus:#bd5915;--danger:#a03b32}
-@media(prefers-color-scheme:dark){:root{--paper:#111c19;--surface:#192923;--ink:#eef5f0;--muted:#b2c3b8;--line:#455d51;--accent:#93dabf;--soft:#264237;--focus:#ffaf72;--danger:#ffad9f}}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#111c19;--surface:#192923;--ink:#eef5f0;--muted:#b2c3b8;--line:#455d51;--accent:#93dabf;--soft:#264237;--focus:#ffaf72;--danger:#ffad9f}}
+:root[data-theme="light"]{color-scheme:light;--paper:#f2f5f3;--surface:#fff;--ink:#182722;--muted:#51635b;--line:#cbd8d1;--accent:#006753;--soft:#e1efe9;--focus:#bd5915;--danger:#a03b32}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#111c19;--surface:#192923;--ink:#eef5f0;--muted:#b2c3b8;--line:#455d51;--accent:#93dabf;--soft:#264237;--focus:#ffaf72;--danger:#ffad9f}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
 h1,h2,h3,h4,p,figure,dl{margin:0 0 .65rem}h1{font-size:clamp(1.9rem,4vw,3rem);letter-spacing:-.035em}
@@ -11,6 +13,9 @@ button,.button{cursor:pointer}button[disabled]{cursor:default;opacity:.6}
 .skip{position:absolute;top:.3rem;left:.3rem;z-index:100;padding:.55rem;background:var(--surface);transform:translateY(-180%)}.skip:focus{transform:none}
 .site-header{padding:.75rem clamp(.75rem,3vw,2rem);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem;background:var(--surface);border-bottom:1px solid var(--line)}
 .site-name{font-weight:750;margin-right:.8rem}.site-header nav,.actions,.filters{display:flex;flex-wrap:wrap;gap:.55rem 1rem;align-items:center}
+.theme-toggle{gap:.35rem}.theme-toggle .button{padding:.3rem .6rem;font-size:.8rem;font-weight:500;transition:background .15s,border-color .15s,color .15s}
+.theme-toggle [aria-pressed="false"]{background:transparent;border-color:var(--line);color:var(--muted)}
+.theme-toggle [aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
 [aria-current=page],[aria-pressed=true]{background:var(--soft);font-weight:700}
 .site-header nav a{display:inline-block;padding:.32rem .5rem;border-radius:.3rem}
 main{max-width:88rem;margin:auto;padding:1.5rem clamp(.75rem,3vw,2rem) 3rem}
