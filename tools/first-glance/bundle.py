@@ -7,7 +7,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 GANTT_ASSETS = ("frappe-gantt.umd.js", "frappe-gantt.css", "frappe-gantt-license.txt")
 DS_DIR = HERE / "viewer" / "design-system"
-DS_FONTS = [
+DS_FONT_ASSETS = (
     "Fraunces-400-normal.woff2",
     "Fraunces-400-italic.woff2",
     "Newsreader-400-normal.woff2",
@@ -18,7 +18,11 @@ DS_FONTS = [
     "IBMPlexMono-500-normal.woff2",
     "SourceSans3-400-normal.woff2",
     "SourceSans3-400-italic.woff2",
-]
+    "Fraunces-OFL.txt",
+    "Newsreader-OFL.txt",
+    "IBMPlex-OFL.txt",
+    "SourceSans3-OFL.txt",
+)
 PAGES = {
     "dashboard.html": "Dashboard",
     "index.html": "First Glance Canvas",
@@ -88,10 +92,8 @@ def design_system_assets(target):
         if path.is_file():
             outputs[name] = path.read_bytes()
 
-    for font in DS_FONTS:
-        path = DS_DIR / "fonts" / font
-        if path.is_file():
-            outputs[f"fonts/{font}"] = path.read_bytes()
+    for name in DS_FONT_ASSETS:
+        outputs[f"fonts/{name}"] = (DS_DIR / "fonts" / name).read_bytes()
 
     ds_config = target.get("designSystem", {})
     meta = ds_config.get("meta", {})

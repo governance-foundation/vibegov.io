@@ -8,7 +8,7 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 
-from bundle import GANTT_ASSETS, PAGES, bundle
+from bundle import DS_FONT_ASSETS, GANTT_ASSETS, PAGES, bundle
 from first_glance import HERE, build_plan, catalogue, inventory, mapping, validators
 
 
@@ -52,6 +52,9 @@ class FirstGlanceTest(unittest.TestCase):
                     args += ["--inventory", str(self.sample / "source-inventory.json"),
                              "--mapping", str(self.sample / "mapping.json")]
                 subprocess.run(args, check=True, capture_output=True, text=True)
+                for filename in DS_FONT_ASSETS:
+                    self.assertEqual((directory / mode / "fonts" / filename).read_bytes(),
+                                     (HERE / "viewer/design-system/fonts" / filename).read_bytes())
                 retry = subprocess.run(args, capture_output=True, text=True)
                 self.assertNotEqual(retry.returncode, 0)
                 self.assertIn("Output already exists", retry.stderr)
