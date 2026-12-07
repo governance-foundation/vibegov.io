@@ -51,7 +51,7 @@
   const route = (file, query) => file + '#' + new URLSearchParams(query);
   const capturePath = (page, viewport) => data.captures[page.id]?.[viewport];
   const status = text => el('span', { class: 'badge' + (text === 'Blocked' ? ' blocked' : '') }, text);
-  function detailDialog(name, returnFocus) {
+  function detailDialog(name, returnFocus, baseHash = () => '') {
     const title = el('h2', { id: 'detail-title' });
     const body = el('div', { class: 'feedback-body detail-body' });
     const close = el('button', { type: 'button', onClick: () => dialog.close() }, 'Close ' + name);
@@ -60,7 +60,7 @@
     main.after(dialog);
     dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
     dialog.addEventListener('close', () => {
-      history.replaceState(null, '', location.pathname + location.search);
+      history.replaceState(null, '', location.pathname + location.search + baseHash());
       returnFocus()?.focus();
     });
     return {
@@ -94,7 +94,8 @@
     return route('index.html', query);
   }
 
-  const catalogLink = (kind, id) => route('catalog.html', { [kind]: id });
+  const catalogLink = (kind, id) => kind === 'target' && targets.get(id)?.kind === 'template'
+    ? 'design-system.html#target-' + id : route('catalog.html', { [kind]: id });
   const planLink = id => route('build-plan.html', { work: id });
   const referenceLink = (kind, id) => ({
     page: canvasLink, section: canvasLink, source: canvasLink, target: value => catalogLink('target', value),
@@ -377,37 +378,140 @@
     const occurrences = [...source.values()].filter(item => item.instance);
     const families = groups(occurrences, item => item.instance.type);
     const matched = groups(occurrences.flatMap(entity => data.decisions[entity.instance.id].targets.map(ref => ({ entity, ref }))), item => item.ref.id);
+    const sourceSections = [...source.values()].filter(item => item.section && !item.instance);
+    const sectionFamilies = groups(sourceSections, item => item.section.reuseKey
+      ? 'shared-' + item.section.reuseKey : 'section-' + item.section.id);
+    const targetSections = groups(sourceSections.flatMap(item => data.decisions[item.section.id].targets
+      .map(ref => ({ item, id: ref.id }))), match => match.id);
+    const viewNames = { components: 'Components', sections: 'Sections', typography: 'Typography', tokens: 'Tokens' };
+    const targetViews = { component: 'components', primitive: 'components', slot: 'sections',
+      composition: 'sections', typography: 'typography', token: 'tokens' };
+    const usedBy = groups(data.target.flatMap(cap => (cap.dependencies || []).map(id => ({ id, cap }))), ref => ref.id);
     const search = el('input', { type: 'search', placeholder: 'Name, route, variant or gap' });
     const select = options => el('select', null, options.map(([value, label]) => el('option', { value }, label)));
-    const type = select([['all', 'Source and target'], ['family', 'Source families'], ['target', 'Target capabilities']]);
+    const type = select([['all', 'Source and target'], ['family', 'Source only'], ['target', 'Target only']]);
     const filter = select([['', 'Any mapping'], ...['reuse', 'compose', 'extend', 'new', 'investigate', 'excluded'].map(v => [v, v])]);
     const viewport = select(data.viewports.map(v => [v.id, v.id]));
     const variant = select([['', 'Any variant'], ...[...new Set(occurrences.map(item => item.instance.variant || 'Default'))].sort().map(v => [v, v])]);
     const theme = select([['', 'Any theme'], ...[...new Set(occurrences.map(item => item.instance.theme || 'Default'))].sort().map(v => [v, v])]);
     const evidenceFilters = el('div', { class: 'filters' }, el('label', null, 'Evidence viewport', viewport),
       el('label', null, 'Source variant', variant), el('label', null, 'Source theme', theme));
-    const labels = ['Search', 'View', 'Disposition'];
+    const labels = ['Search', 'Component origin', 'Disposition'];
     [search, type, filter].forEach((input, i) => input.setAttribute('aria-label', labels[i]));
+    const searchLabel = el('label', null, labels[0], search);
+    const componentFilters = [el('label', null, labels[1], type), el('label', null, labels[2], filter)];
+    const tabs = el('nav', { class: 'catalog-views actions', 'aria-label': 'Catalog views' },
+      Object.entries(viewNames).map(([id, name]) => link(route('catalog.html', { view: id }), name, { 'data-view': id })));
     const results = el('div', { class: 'grid catalog-cards' });
     let activeCard;
-    const detail = detailDialog('component details', () => [...results.querySelectorAll('button')]
-      .find(button => button.dataset.card === activeCard) || search);
+    let activeView = 'components';
+    const searches = new Map();
+    const detail = detailDialog('catalog details', () => [...results.querySelectorAll('button')]
+      .find(button => button.dataset.card === activeCard) || tabs.querySelector('[aria-current]'),
+    () => '#view=' + activeView);
     const count = el('p', { role: 'status' });
     main.replaceChildren(heading(1, 'Component Catalog'),
-      el('form', { class: 'filters' }, [search, type, filter].map((input, i) => el('label', null, labels[i], input))),
+      tabs, el('form', { class: 'filters' }, searchLabel, componentFilters),
       count, results);
     main.querySelector('form').addEventListener('submit', event => event.preventDefault());
 
     const cards = [
       ...[...families].map(([name, instances]) => ({ kind: 'family', id: name, name, instances })),
-      ...data.target.map(target => ({ kind: 'target', id: target.id, name: target.name, target,
+      ...data.target.filter(target => targetViews[target.kind] === 'components')
+        .map(target => ({ kind: 'target', id: target.id, name: target.name, target,
         instances: [...new Set((matched.get(target.id) || []).map(entry => entry.entity))] })),
     ];
+    const sectionCards = [
+      ...[...sectionFamilies].map(([id, items]) => ({ kind: 'section', id, name: items[0].section.title, items })),
+      ...data.target.filter(target => targetViews[target.kind] === 'sections').map(target => ({
+        kind: 'target', id: target.id, name: target.name, target,
+        items: [...new Set([...(targetSections.get(target.id) || []).map(match => match.item),
+          ...(matched.get(target.id) || []).map(match => source.get(match.entity.section.id))])],
+      })),
+    ];
+    const styles = Object.fromEntries(['typography', 'tokens'].map(view => [view,
+      data.target.filter(target => targetViews[target.kind] === view).map(target => ({
+        kind: 'target', id: target.id, name: target.name, target,
+      }))]));
+    const cardKey = card => card.kind + ':' + card.id;
+    const selectedCard = (items, hash) => items.find(card => hash.get(card.kind) === card.id);
+    const cardTitle = card => heading(2, el('button', { type: 'button', 'data-card': cardKey(card),
+      onClick: () => { location.hash = new URLSearchParams({ view: activeView, [card.kind]: card.id }).toString(); } }, card.name));
+    const designLink = target => para(link('design-system.html#target-' + target.id, 'Open in Design System'));
+    const capabilities = ids => list(ids.map(id => link(catalogLink('target', id), targets.get(id).name)));
+
+    function sectionContent(card) {
+      const components = new Set(card.items.flatMap(item => item.page.instances
+        .filter(instance => source.get(instance.id).section.id === item.section.id).map(instance => instance.type)));
+      const typeLabel = card.target ? card.target.kind + ' · ' + card.target.availability
+        : card.items[0].section.zone === 'chrome' ? 'Global Section' : 'Page Section';
+      return [para(typeLabel), card.target ? para(card.target.description) : null,
+        card.target?.allows?.length ? [heading(3, 'Allowed components'), capabilities(card.target.allows)] : null,
+        components.size ? [heading(3, 'Source components'), list([...components].map(name =>
+          link(catalogLink('family', name), name)))] : null,
+        card.items.length ? [heading(3, 'Source Sections'), list(card.items.map(item =>
+          link(canvasLink(item.section.id), item.page.title + ' · ' + item.section.title)))]
+          : para('No mapped source Section.')];
+    }
+
+    function styleContent({ target }) {
+      const typeStyle = target.typography;
+      let preview;
+      if (typeStyle) {
+        preview = el('p', { class: 'type-specimen' }, typeStyle.sample || 'The quick brown fox jumps over the lazy dog.');
+        Object.assign(preview.style, { fontFamily: typeStyle.family, fontSize: typeStyle.size,
+          fontWeight: typeStyle.weight, lineHeight: typeStyle.lineHeight });
+      } else if (target.value && CSS.supports('color', target.value)) {
+        preview = el('div', { class: 'token-swatch', 'aria-hidden': 'true' });
+        preview.style.backgroundColor = target.value;
+      } else if (target.value && /^\d+(?:\.\d+)?(?:px|rem|em)$/.test(target.value)) {
+        preview = el('div', { class: 'token-length', 'aria-hidden': 'true' });
+        preview.style.width = target.value;
+      }
+      const consumers = (usedBy.get(target.id) || []).map(ref => ref.cap.id);
+      return [para(target.description), preview,
+        typeStyle ? el('dl', { class: 'spec-values' },
+          [['Family', typeStyle.family], ['Size', typeStyle.size], ['Weight', typeStyle.weight], ['Line height', typeStyle.lineHeight]]
+            .map(([name, value]) => el('div', null, el('dt', null, name), el('dd', null, value)))) : null,
+        target.value ? para(el('code', null, target.value)) : null,
+        consumers.length ? [heading(3, 'Used by'), capabilities(consumers)] : null];
+    }
+
+    function showOtherView(hash, term) {
+      const items = activeView === 'sections' ? sectionCards : styles[activeView];
+      const content = activeView === 'sections' ? sectionContent : styleContent;
+      const selection = selectedCard(items, hash);
+      if (selection) {
+        activeCard = cardKey(selection);
+        detail.show(selection.name, content(selection), selection.target ? designLink(selection.target) : null);
+      } else detail.hide();
+      const visible = items.filter(card => [card.name, card.target?.description, card.target?.value, card.target?.typography?.family,
+        ...(card.items || []).map(item => item.page.title)].join(' ').toLocaleLowerCase().includes(term));
+      results.replaceChildren(...visible.map(card => el('article', { class: 'card' }, cardTitle(card), content(card))));
+      const noun = { sections: 'section', typography: 'type style', tokens: 'token' }[activeView];
+      count.textContent = visible.length ? visible.length + ' ' + noun + (visible.length === 1 ? '' : 's')
+        : 'No ' + noun + 's match.';
+    }
     function show() {
       let visible = 0;
-      const term = search.value.trim().toLocaleLowerCase();
       const hash = params();
-      const selection = cards.find(card => hash.get(card.kind) === card.id);
+      const kind = targets.get(hash.get('target'))?.kind;
+      const view = Object.hasOwn(viewNames, hash.get('view')) ? hash.get('view') : 'components';
+      const nextView = targetViews[kind] || (hash.has('section') ? 'sections' : hash.has('family') ? 'components' : view);
+      if (nextView !== activeView) {
+        searches.set(activeView, search.value);
+        activeView = nextView;
+        search.value = searches.get(activeView) || '';
+      }
+      const term = search.value.trim().toLocaleLowerCase();
+      tabs.querySelectorAll('a').forEach(tab => {
+        if (tab.dataset.view === activeView) tab.setAttribute('aria-current', 'page');
+        else tab.removeAttribute('aria-current');
+      });
+      componentFilters.forEach(label => { label.hidden = activeView !== 'components'; });
+      search.placeholder = activeView === 'components' ? 'Name, route, variant or gap' : 'Search ' + viewNames[activeView].toLocaleLowerCase();
+      if (activeView !== 'components') { showOtherView(hash, term); return; }
+      const selection = selectedCard(cards, hash);
       const hits = (card, entity) => {
         const decision = data.decisions[entity.instance.id];
         const targetNames = decision.targets.map(ref => targets.get(ref.id).name + ' ' + (ref.variant || ''));
@@ -449,9 +553,7 @@
         const example = evidence?.item || matching[0];
         const dispositions = [...new Set(matching.map(item => data.decisions[item.instance.id].disposition))];
         visible += 1;
-        return [el('article', { class: 'card' }, heading(2, el('button', { type: 'button',
-          'data-card': card.kind + ':' + card.id, onClick: () => { location.hash = catalogLink(card.kind, card.id).split('#')[1]; } },
-          card.name)),
+        return [el('article', { class: 'card' }, cardTitle(card),
           para(card.target ? card.target.kind + ' · ' + card.target.availability : 'Source family'),
           dispositions.length ? el('p', { class: 'card-status' }, dispositions.map(status)) : null,
           evidence ? el('figure', { class: 'catalog-example' }, crop(evidence),
@@ -461,7 +563,7 @@
             { 'aria-label': 'Open ' + card.name + ' in Canvas on ' + example.page.title })) : null,
           para(matching.length + ' of ' + card.instances.length + ' occurrences'))];
       }));
-      count.textContent = visible + ' catalogue entries';
+      count.textContent = visible + (visible === 1 ? ' component' : ' components');
     }
     [search, type, filter, viewport, variant, theme].forEach(input => input.addEventListener(input === search ? 'input' : 'change', show));
     addEventListener('hashchange', show);

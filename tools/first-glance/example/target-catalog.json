@@ -78,6 +78,9 @@
           "required": true,
           "description": "Visible title."
         }
+      ],
+      "dependencies": [
+        "heading-style"
       ]
     },
     {
@@ -94,7 +97,9 @@
         }
       ],
       "dependencies": [
-        "forest"
+        "forest",
+        "body-style",
+        "tile-gap"
       ],
       "fields": [
         {
@@ -213,6 +218,63 @@
           "note": "Short shared note shown in the footer."
         }
       ]
+    },
+    {
+      "id": "heading-style",
+      "kind": "typography",
+      "name": "Section heading",
+      "description": "Large text for a section heading.",
+      "availability": "available",
+      "evidence": [
+        {
+          "kind": "declared",
+          "reference": "Synthetic design library",
+          "note": "Large text for a section heading."
+        }
+      ],
+      "typography": {
+        "family": "system-ui, sans-serif",
+        "size": "24px",
+        "weight": 700,
+        "lineHeight": "1.25",
+        "sample": "Find your next trail"
+      }
+    },
+    {
+      "id": "body-style",
+      "kind": "typography",
+      "name": "Body text",
+      "description": "Reading text for descriptions and notes.",
+      "availability": "available",
+      "evidence": [
+        {
+          "kind": "declared",
+          "reference": "Synthetic design library",
+          "note": "Reading text for descriptions and notes."
+        }
+      ],
+      "typography": {
+        "family": "system-ui, sans-serif",
+        "size": "16px",
+        "weight": 400,
+        "lineHeight": "1.5",
+        "sample": "Leave time to reach the summit before dark."
+      }
+    },
+    {
+      "id": "tile-gap",
+      "kind": "token",
+      "name": "Tile gap",
+      "description": "Space between tiles inside a collection.",
+      "availability": "available",
+      "evidence": [
+        {
+          "kind": "declared",
+          "reference": "Synthetic design library",
+          "note": "Space between tiles inside a collection."
+        }
+      ],
+      "value": "16px"
     }
   ]
 }

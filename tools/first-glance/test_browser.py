@@ -11,6 +11,13 @@ from playwright.sync_api import expect, sync_playwright
 
 from first_glance import validators
 
+def expect_captures(page):
+    images = page.locator(".shot img")
+    expect(images).to_have_count(3)
+    for image in images.all():
+        expect(image).to_have_js_property("complete", True)
+        assert image.evaluate("(image) => image.naturalWidth") > 0
+
 def exercise(browser, origin):
     context = browser.new_context(viewport={"width": 1440, "height": 880}, accept_downloads=True)
     page = context.new_page()
@@ -24,7 +31,7 @@ def exercise(browser, origin):
     page.get_by_role("link", name="Stay safe outdoors", exact=False).click()
     expect(page.get_by_text("The fixture has no tablet capture for this route.", exact=True)).to_be_visible()
     page.get_by_role("link", name="Find a trail", exact=False).click()
-    page.wait_for_function("Array.from(document.images).length === 3 && Array.from(document.images).every(i => i.naturalWidth)")
+    expect_captures(page)
     fit = page.locator("output").inner_text()
     page.get_by_role("button", name="Zoom in").click()
     assert int(page.locator("output").inner_text().rstrip("%")) > int(fit.rstrip("%"))
@@ -106,7 +113,7 @@ def exercise(browser, origin):
     page.get_by_role("link", name="Open in Component Catalog").click()
     catalog = page.get_by_role("dialog", name="Linked tiles", exact=True)
     expect(catalog.get_by_role("link", name="Open exact source occurrence")).to_have_count(2)
-    expect(catalog.get_by_role("button", name="Close component details")).to_be_focused()
+    expect(catalog.get_by_role("button", name="Close catalog details")).to_be_focused()
     page.keyboard.press("Escape")
     expect(catalog).not_to_be_visible()
     catalog_button = page.get_by_role("button", name="Linked tiles", exact=True)
@@ -188,6 +195,55 @@ def exercise(browser, origin):
         fresh.close()
     assert not errors, errors
 
+
+def exercise_catalog_views(browser, origin):
+    page = browser.new_page(viewport={"width": 1440, "height": 880})
+    page.goto(origin + "/catalog.html")
+    views = page.get_by_role("navigation", name="Catalog views")
+    component_origin = page.get_by_role("combobox", name="Component origin", exact=True)
+    expect(views.get_by_role("link", name="Components", exact=True)).to_have_attribute("aria-current", "page")
+    expect(component_origin.locator("option")).to_have_text(["Source and target", "Source only", "Target only"])
+    expect(page.get_by_role("button", name="Forest green", exact=True)).to_have_count(0)
+    expect(page.get_by_role("button", name="Shared header", exact=True)).to_have_count(0)
+    component_origin.select_option(label="Source only")
+    expect(page.get_by_role("button", name="Linked tiles", exact=True)).to_be_visible()
+    expect(page.get_by_role("button", name="Tile list", exact=True)).to_have_count(0)
+    component_origin.select_option(label="Target only")
+    expect(page.get_by_role("button", name="Tile list", exact=True)).to_be_visible()
+    expect(page.get_by_role("button", name="Linked tiles", exact=True)).to_have_count(0)
+
+    page.get_by_label("Search", exact=True).fill("tile list")
+    views.get_by_role("link", name="Sections", exact=True).click()
+    expect(page.get_by_label("Search", exact=True)).to_have_value("")
+    expect(component_origin).not_to_be_visible()
+    expect(page.get_by_role("combobox", name="Disposition", exact=True)).not_to_be_visible()
+    header = page.locator(".catalog-cards article").filter(has=page.get_by_role("button", name="Header", exact=True))
+    expect(header.get_by_role("link", name="Site name")).to_be_visible()
+    expect(header.get_by_role("link", name="Stay safe outdoors · Header", exact=True)).to_have_attribute(
+        "href", "index.html#page=safety&section=safety-header")
+    page.get_by_role("button", name="Shared header", exact=True).click()
+    section = page.get_by_role("dialog", name="Shared header", exact=True)
+    expect(section.locator('a[href="catalog.html#target=site-name"]')).to_have_text("Site name")
+    section.get_by_role("button", name="Close catalog details").click()
+    expect(views.get_by_role("link", name="Sections", exact=True)).to_have_attribute("aria-current", "page")
+
+    views.get_by_role("link", name="Typography", exact=True).click()
+    specimen = page.get_by_text("Find your next trail", exact=True)
+    expect(specimen).to_have_css("font-size", "24px")
+    expect(specimen).to_have_css("font-weight", "700")
+    expect(component_origin).not_to_be_visible()
+
+    page.goto(origin + "/catalog.html#target=forest")
+    token = page.get_by_role("dialog", name="Forest green", exact=True)
+    expect(token.locator(".token-swatch")).to_have_css("background-color", "rgb(21, 89, 65)")
+    expect(token.get_by_text("#155941", exact=True)).to_be_visible()
+    expect(token.get_by_role("link", name="Tile list", exact=True)).to_be_visible()
+    expect(token.get_by_text("0 of 0", exact=False)).to_have_count(0)
+    page.keyboard.press("Escape")
+    expect(views.get_by_role("link", name="Tokens", exact=True)).to_have_attribute("aria-current", "page")
+    expect(component_origin).not_to_be_visible()
+    page.close()
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("bundle", type=Path)
@@ -209,11 +265,12 @@ def main():
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(headless=True, channel=args.channel)
                 exercise(browser, f"http://127.0.0.1:{server.server_port}")
+                exercise_catalog_views(browser, f"http://127.0.0.1:{server.server_port}")
                 page = browser.new_page()
                 page.goto((directory / "dashboard.html").as_uri())
                 expect(page.get_by_role("heading", name="Review dashboard")).to_be_visible()
                 page.goto((directory / "index.html").as_uri())
-                page.wait_for_function("Array.from(document.images).length === 3 && Array.from(document.images).every(i => i.naturalWidth)")
+                expect_captures(page)
                 browser.close()
         finally:
             server.shutdown()
