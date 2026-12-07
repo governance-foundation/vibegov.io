@@ -20,8 +20,6 @@ def shell(path, title):
         f'<a href="{name}"{selected if name == path else ""}>{label}</a>'
         for name, label in PAGES.items()
     )
-    if path != "feedback.html":
-        navigation = navigation.replace(">Feedback</a>", ">Export Feedback</a>")
     return f"""<!doctype html>
 <html lang="en">
 <head>

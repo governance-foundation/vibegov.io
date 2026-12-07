@@ -25,7 +25,10 @@ def exercise(browser, origin):
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto(origin + "/dashboard.html")
     expect(page.get_by_role("heading", name="Review dashboard")).to_be_visible()
-    expect(page.get_by_role("link", name="Export Feedback", exact=True)).to_be_visible()
+    expect(page.get_by_role("link", name="Feedback", exact=True)).to_be_visible()
+    feedback_tab = context.new_page()
+    feedback_tab.goto(origin + "/feedback.html")
+    expect(feedback_tab.get_by_text("No saved feedback yet.", exact=False)).to_be_visible()
     page.get_by_role("link", name="Open Canvas", exact=True).click()
     expect(page.get_by_role("navigation", name="Source pages").get_by_text("Primary · 1")).to_be_visible()
     page.get_by_role("link", name="Stay safe outdoors", exact=False).click()
@@ -52,6 +55,7 @@ def exercise(browser, origin):
     expect(page.get_by_role("link", name="Stay safe outdoors · Footer", exact=True)).to_be_visible()
     page.get_by_role("link", name="Footer note", exact=True).click()
     expect(page.get_by_role("heading", name="Footer note", exact=True)).to_be_visible()
+    page.get_by_role("link", name="Back to Footer", exact=True).click()
     page.get_by_role("button", name="Give Feedback", exact=True).click()
     global_feedback = page.get_by_role("dialog", name="Give Feedback")
     expect(global_feedback.get_by_label("Subject")).to_have_value("Find a trail · Global · Footer")
@@ -59,7 +63,7 @@ def exercise(browser, origin):
     global_feedback.get_by_role("button", name="Save feedback").click()
     expect(global_feedback.get_by_text("Feedback saved in this browser.")).to_be_visible()
     global_feedback.get_by_role("button", name="Close feedback").click()
-    expect(page.get_by_role("heading", name="Footer note", exact=True)).to_be_visible()
+    expect(page.get_by_role("heading", name="Footer", exact=True)).to_be_visible()
     global_sections.get_by_role("link", name="Header", exact=True).click()
     expect(page.get_by_role("link", name="Site name", exact=True)).to_be_visible()
     page.get_by_role("button", name="Give Feedback", exact=True).click()
@@ -69,6 +73,7 @@ def exercise(browser, origin):
     expect(global_feedback.get_by_text("Feedback saved in this browser.")).to_be_visible()
     global_feedback.get_by_role("button", name="Close feedback").click()
     page.get_by_role("link", name="Page overview", exact=True).click()
+    expect(page.get_by_role("heading", name="Find a trail", exact=True)).to_be_visible()
     assert page.locator(".region").evaluate_all(
         """regions => regions.length > 0 && regions.every(region =>
             region.style.left === '0%' && region.style.width === '100%')"""
@@ -106,6 +111,19 @@ def exercise(browser, origin):
     modal.get_by_role("button", name="Close feedback").click()
     assert page.url == selected_url
     expect(trigger).to_be_focused()
+    page.get_by_role("link", name="Linked tiles", exact=True).click()
+    expect(page.get_by_role("heading", name="Linked tiles", exact=True)).to_be_visible()
+    trigger.click()
+    expect(modal.get_by_label("Subject")).to_have_value("Find a trail · Section 2 · Trail results · Linked tiles")
+    modal.get_by_label("Comment", exact=True).fill("Check the tile links.")
+    modal.get_by_role("button", name="Save feedback").click()
+    expect(modal.get_by_text("Feedback saved in this browser.")).to_be_visible()
+    modal.get_by_role("button", name="Close feedback").click()
+    expect(feedback_tab.get_by_text("5 saved entries", exact=True)).to_be_visible()
+    feedback_tab.get_by_role("link", name="Open review item: Find a trail · Section 2 · Trail results · Linked tiles").click()
+    expect(feedback_tab.get_by_role("heading", name="Linked tiles", exact=True)).to_be_visible()
+    feedback_tab.close()
+    page.get_by_role("link", name="Back to Section 2").click()
     page.get_by_role("link", name="Trail feed reference", exact=True).click()
     expect(page.get_by_role("heading", name="Trail feed reference", exact=True)).to_be_visible()
     page.get_by_role("link", name="Back to Section 2").click()
@@ -148,16 +166,31 @@ def exercise(browser, origin):
     plan_dialog = page.get_by_role("dialog", name="Support secondary labels in tile lists", exact=True)
     expect(plan_dialog.get_by_role("heading", name="Downstream work")).to_be_visible()
     plan_dialog.get_by_role("button", name="Close work item").click()
+    schedule = page.get_by_role("region", name="Build schedule", exact=True)
+    expect(schedule.get_by_role("columnheader", name="Wave 2", exact=True)).to_be_visible()
+    expect(schedule.locator(".gantt-bar")).to_have_count(4)
+    expect(schedule.get_by_role("link", name="Assemble Find a trail · Blocked", exact=True)).to_be_visible()
+    gantt_item = schedule.get_by_role("link", name="Support secondary labels in tile lists · Proposed", exact=True)
+    gantt_item.click()
+    expect(plan_dialog.get_by_role("heading", name="Downstream work")).to_be_visible()
+    plan_dialog.get_by_role("button", name="Close work item").click()
     expect(plan_dialog).not_to_be_visible()
-    expect(page.get_by_role("link", name="Support secondary labels in tile lists", exact=True).first).to_be_focused()
-    page.get_by_label("Work type").select_option("blocked")
+    expect(gantt_item).to_be_focused()
+    prerequisite = schedule.get_by_role("link", name="Prerequisite for Assemble Stay safe outdoors: Support secondary labels in tile lists")
+    prerequisite.click()
+    expect(plan_dialog).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(prerequisite).to_be_focused()
+    page.get_by_label("Status", exact=True).select_option("Blocked")
+    expect(schedule.get_by_role("columnheader", name="Wave 2", exact=True)).to_be_visible()
     expect(page.get_by_role("link", name="Assemble Find a trail", exact=True).first).to_be_visible()
     expect(page.get_by_role("link", name="Assemble Stay safe outdoors", exact=True)).to_have_count(0)
     with page.expect_download() as plan_export:
         page.get_by_role("link", name="Download Build Plan JSON").click()
     validators()["build-plan"].validate(json.loads(plan_export.value.path().read_text(encoding="utf-8")))
-    page.get_by_role("link", name="Export Feedback", exact=True).click()
+    page.get_by_role("link", name="Feedback", exact=True).click()
     page.reload()
+    expect(page.get_by_role("region", name="Saved feedback", exact=True).get_by_role("row")).to_have_count(6)
     expect(page.get_by_text("Retain the label on narrow layouts.")).to_be_visible()
     with page.expect_download() as download:
         page.get_by_role("button", name="Export feedback JSON").click()
@@ -168,6 +201,7 @@ def exercise(browser, origin):
         {"kind": "section", "id": "directory-header", "page": "directory"},
         {"kind": "page", "id": "directory", "page": "directory"},
         {"kind": "section", "id": "directory-results", "page": "directory"},
+        {"kind": "source", "id": "directory-tiles"},
     ]
     context.close()
 
@@ -179,10 +213,10 @@ def exercise(browser, origin):
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto(origin + "/feedback.html")
         page.get_by_label("Import feedback JSON").set_input_files(export)
-        expect(page.get_by_text("4 entries after import.")).to_be_visible()
+        expect(page.get_by_text("5 entries after import.")).to_be_visible()
         page.get_by_role("link", name="Open review item: Find a trail · Global · Footer", exact=True).click()
         expect(page.get_by_role("heading", name="Footer", exact=True)).to_be_visible()
-        page.get_by_role("link", name="Export Feedback", exact=True).click()
+        page.get_by_role("link", name="Feedback", exact=True).click()
         page.get_by_role("link", name="Open review item: Find a trail · Section 2 · Trail results", exact=True).click()
         expect(page.get_by_role("heading", name="Section 2 · Trail results")).to_be_visible()
         assert page.evaluate("document.documentElement.scrollWidth === window.innerWidth")
@@ -244,6 +278,25 @@ def exercise_catalog_views(browser, origin):
     expect(component_origin).not_to_be_visible()
     page.close()
 
+
+def exercise_design_system(browser, origin):
+    page = browser.new_page(viewport={"width": 390, "height": 800})
+    page.goto(origin + "/design-system.html")
+    sections = page.get_by_role("navigation", name="Design system sections")
+    sections.get_by_role("link", name="Tokens", exact=True).click()
+    expect(page.locator("#target-forest .swatch")).to_have_css("background-color", "rgb(21, 89, 65)")
+    expect(page.locator("#target-tile-gap .measure span")).to_have_css("width", "16px")
+    sections.get_by_role("link", name="Typography", exact=True).click()
+    expect(page.locator("#target-heading-style .type-sample")).to_have_css("font-size", "24px")
+    sections.get_by_role("link", name="Templates", exact=True).click()
+    landing = page.locator("#target-landing .schematic")
+    expect(landing.get_by_role("link", name="Shared footer", exact=True)).to_be_visible()
+    landing.get_by_role("link", name="Shared header", exact=True).click()
+    expect(page.locator("#target-header:target").get_by_role("heading", name="Shared header")).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth === window.innerWidth")
+    page.close()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("bundle", type=Path)
@@ -266,6 +319,7 @@ def main():
                 browser = playwright.chromium.launch(headless=True, channel=args.channel)
                 exercise(browser, f"http://127.0.0.1:{server.server_port}")
                 exercise_catalog_views(browser, f"http://127.0.0.1:{server.server_port}")
+                exercise_design_system(browser, f"http://127.0.0.1:{server.server_port}")
                 page = browser.new_page()
                 page.goto((directory / "dashboard.html").as_uri())
                 expect(page.get_by_role("heading", name="Review dashboard")).to_be_visible()
@@ -275,7 +329,7 @@ def main():
         finally:
             server.shutdown()
             worker.join()
-    print("Verified offline dashboard, Canvas, Catalog, Build Plan and feedback round trip.")
+    print("Verified offline dashboard, Canvas, Catalog, Design System, Gantt schedule and feedback round trip.")
 
 if __name__ == "__main__":
     main()
