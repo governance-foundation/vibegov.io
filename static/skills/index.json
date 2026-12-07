@@ -22,6 +22,7 @@
         }
       ],
       "example": {
+        "preview": "https://vibegov.io/examples/trail-guide/dashboard.html",
         "guide": "tools/first-glance/README.md",
         "pythonMinimum": "3.10",
         "dependencyFile": "tools/first-glance/requirements.txt",

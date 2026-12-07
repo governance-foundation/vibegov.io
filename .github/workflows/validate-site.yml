@@ -22,6 +22,13 @@ jobs:
         run: npm run typecheck
       - name: Build and validate all page heroes
         run: npm run build
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Generate the hosted Trail Guide example
+        run: |
+          python -m pip install -r tools/first-glance/requirements.txt
+          npm run build:trail-guide
       - name: Start built site
         run: |
           npm run serve:test > /tmp/vibegov-serve.log 2>&1 &

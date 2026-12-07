@@ -2,6 +2,29 @@
   "schemaVersion": 1,
   "revision": "trail-library-v1",
   "system": "Trail Guide",
+  "designSystem": {
+    "seeds": {
+      "primary": "#006753",
+      "secondary": "#6E68A8"
+    },
+    "meta": {
+      "name": "VibeGov",
+      "product": "Trail Guide",
+      "tagline": "Human judgment, machine precision.",
+      "hero": {
+        "image": "vibegov-swiss-poster.jpg",
+        "alt": "Swiss International Style poster: a geometric robot hand and human hand reach toward each other across forest-green blocks on a lavender field, with registration marks and VibeGov Design System typography.",
+        "caption": "Human judgment, machine precision."
+      }
+    },
+    "typography": {
+      "families": {
+        "display": ["Fraunces", "Iowan Old Style", "Palatino Linotype", "Palatino", "Georgia", "serif"],
+        "sans": ["IBM Plex Sans", "Source Sans 3", "ui-sans-serif", "system-ui", "sans-serif"],
+        "mono": ["IBM Plex Mono", "ui-monospace", "Menlo", "Consolas", "monospace"]
+      }
+    }
+  },
   "capabilities": [
     {
       "id": "forest",
@@ -78,6 +101,9 @@
           "required": true,
           "description": "Visible title."
         }
+      ],
+      "dependencies": [
+        "heading-style"
       ]
     },
     {
@@ -94,7 +120,9 @@
         }
       ],
       "dependencies": [
-        "forest"
+        "forest",
+        "body-style",
+        "tile-gap"
       ],
       "fields": [
         {
@@ -163,6 +191,9 @@
           "reference": "Design library",
           "note": "Synthetic shared page chrome."
         }
+      ],
+      "allows": [
+        "site-name"
       ]
     },
     {
@@ -178,7 +209,95 @@
           "reference": "Design library",
           "note": "Synthetic shared page chrome."
         }
+      ],
+      "allows": [
+        "footer-note"
       ]
+    },
+    {
+      "id": "site-name",
+      "kind": "primitive",
+      "name": "Site name",
+      "description": "Shared site title shown in the header.",
+      "availability": "available",
+      "evidence": [
+        {
+          "kind": "declared",
+          "reference": "Synthetic authored content",
+          "note": "Shared site title shown in the header."
+        }
+      ]
+    },
+    {
+      "id": "footer-note",
+      "kind": "primitive",
+      "name": "Footer note",
+      "description": "Short shared note shown in the footer.",
+      "availability": "available",
+      "evidence": [
+        {
+          "kind": "declared",
+          "reference": "Synthetic authored content",
+          "note": "Short shared note shown in the footer."
+        }
+      ]
+    },
+    {
+      "id": "heading-style",
+      "kind": "typography",
+      "name": "Section heading",
+      "description": "Large text for a section heading.",
+      "availability": "available",
+      "evidence": [
+        {
+          "kind": "declared",
+          "reference": "Synthetic design library",
+          "note": "Large text for a section heading."
+        }
+      ],
+      "typography": {
+        "family": "system-ui, sans-serif",
+        "size": "24px",
+        "weight": 700,
+        "lineHeight": "1.25",
+        "sample": "Find your next trail"
+      }
+    },
+    {
+      "id": "body-style",
+      "kind": "typography",
+      "name": "Body text",
+      "description": "Reading text for descriptions and notes.",
+      "availability": "available",
+      "evidence": [
+        {
+          "kind": "declared",
+          "reference": "Synthetic design library",
+          "note": "Reading text for descriptions and notes."
+        }
+      ],
+      "typography": {
+        "family": "system-ui, sans-serif",
+        "size": "16px",
+        "weight": 400,
+        "lineHeight": "1.5",
+        "sample": "Leave time to reach the summit before dark."
+      }
+    },
+    {
+      "id": "tile-gap",
+      "kind": "token",
+      "name": "Tile gap",
+      "description": "Space between tiles inside a collection.",
+      "availability": "available",
+      "evidence": [
+        {
+          "kind": "declared",
+          "reference": "Synthetic design library",
+          "note": "Space between tiles inside a collection."
+        }
+      ],
+      "value": "16px"
     }
   ]
 }

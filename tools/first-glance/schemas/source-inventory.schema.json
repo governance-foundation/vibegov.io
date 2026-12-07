@@ -284,6 +284,10 @@
                   "type": "string",
                   "minLength": 1
                 },
+                "reuseKey": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$"
+                },
                 "zone": {
                   "enum": [
                     "body",
