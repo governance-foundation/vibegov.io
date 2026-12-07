@@ -194,6 +194,58 @@
         }
       ],
       "changeIds": []
+    },
+    {
+      "sourceId": "directory-header",
+      "disposition": "reuse",
+      "targets": [
+        {
+          "id": "header"
+        }
+      ],
+      "reason": "Use the shared header slot.",
+      "transforms": [],
+      "gaps": [],
+      "changeIds": []
+    },
+    {
+      "sourceId": "safety-header",
+      "disposition": "reuse",
+      "targets": [
+        {
+          "id": "header"
+        }
+      ],
+      "reason": "Use the shared header slot.",
+      "transforms": [],
+      "gaps": [],
+      "changeIds": []
+    },
+    {
+      "sourceId": "directory-footer",
+      "disposition": "reuse",
+      "targets": [
+        {
+          "id": "footer"
+        }
+      ],
+      "reason": "Use the shared footer slot.",
+      "transforms": [],
+      "gaps": [],
+      "changeIds": []
+    },
+    {
+      "sourceId": "safety-footer",
+      "disposition": "reuse",
+      "targets": [
+        {
+          "id": "footer"
+        }
+      ],
+      "reason": "Use the shared footer slot.",
+      "transforms": [],
+      "gaps": [],
+      "changeIds": []
     }
   ],
   "changes": [

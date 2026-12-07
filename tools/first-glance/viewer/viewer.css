@@ -41,6 +41,19 @@ table{width:100%;border-collapse:collapse;text-align:left}th,td{border-bottom:1p
 .crop{aspect-ratio:var(--crop-ratio);margin-bottom:.5rem}
 .crop img{position:absolute;max-width:none;height:auto}
 .badge{display:inline-block;border-radius:1rem;padding:.12rem .55rem;background:var(--soft);font-size:.84rem;font-weight:650}.badge.blocked{color:var(--danger)}
+.primary{background:var(--accent);color:var(--surface);border-color:var(--accent);font-weight:700}
+.inspector-head{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:.45rem .75rem;margin-bottom:.5rem}
+.inspector-head h2,.feedback-dialog h2{margin:0}
+.global-sections{border-block:1px solid var(--line);padding:.6rem 0;margin-bottom:.8rem}
+.global-sections ul{display:flex;flex-wrap:wrap;gap:.5rem 1rem;list-style:none;margin:0;padding:0}
+.feedback-dialog{width:min(42rem,calc(100% - 1.5rem));max-height:min(90dvh,52rem);padding:0;border:1px solid var(--line);border-radius:.75rem;background:var(--surface);color:var(--ink);overflow:hidden}
+.feedback-dialog[open]{display:flex;flex-direction:column}.feedback-dialog::backdrop{background:#0a151ac2}
+.feedback-dialog header{display:flex;justify-content:space-between;align-items:center;gap:.7rem;border-bottom:1px solid var(--line);padding:.75rem 1rem}
+.detail-dialog{width:min(72rem,calc(100% - 1.5rem))}
+.detail-dialog h2{overflow-wrap:anywhere}
+.feedback-body{overflow:auto;padding:1rem}.feedback-body [role=alert]:empty,.feedback-body [role=status]:empty{display:none}
+.feedback-dialog-actions{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:flex-start;padding:.65rem 1rem;border-top:1px solid var(--line)}
+.feedback-dialog header,.feedback-dialog-actions{flex:none}
 .card ul,.panel ul{padding-left:1.15rem}.panel{margin-block:1rem}form{display:grid;gap:.7rem}textarea{width:100%}
 @media(max-width:950px){.canvas-grid{height:auto;grid-template-columns:minmax(10rem,13rem) minmax(0,1fr)}.viewport-scroll{min-height:24rem;max-height:65dvh}.inspector{grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}}
 @media(max-width:600px){.canvas-grid{display:block}.page-list{max-height:13rem;border-right:0;border-bottom:1px solid var(--line)}.viewport-scroll{min-height:19rem}main{padding-top:1rem}}
