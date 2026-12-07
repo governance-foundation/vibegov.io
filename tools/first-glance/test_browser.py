@@ -85,6 +85,7 @@ def exercise(browser, origin):
     modal = page.get_by_role("dialog", name="Give Feedback")
     expect(modal).to_be_visible()
     expect(modal.get_by_text("Page · Find a trail", exact=True)).to_be_visible()
+    expect(modal.get_by_role("img", name="Find a trail at desktop")).to_be_visible()
     modal.get_by_label("Comment", exact=True).fill("Confirm the page title.")
     modal.get_by_role("button", name="Save feedback").click()
     expect(modal.get_by_text("Feedback saved in this browser.")).to_be_visible()
@@ -101,7 +102,14 @@ def exercise(browser, origin):
     trigger.click()
     expect(modal.get_by_label("Subject")).to_have_value("Find a trail · Section 2 · Trail results")
     expect(modal.get_by_label("Quote", exact=True)).to_have_value("Section 2 · Trail results")
+    expect(modal.locator(".feedback-image .crop img")).to_be_visible()
+    position = """layout => {
+        const [evidence, form] = Array.from(layout.children, node => node.getBoundingClientRect());
+        return [evidence.left < form.left, evidence.top < form.top];
+    }"""
+    assert modal.locator(".feedback-layout").evaluate(position) == [True, False]
     page.set_viewport_size({"width": 390, "height": 750})
+    assert modal.locator(".feedback-layout").evaluate(position) == [False, True]
     save = modal.get_by_role("button", name="Save feedback").bounding_box()
     assert save and save["y"] + save["height"] <= 750
     page.set_viewport_size({"width": 1440, "height": 880})
@@ -116,6 +124,7 @@ def exercise(browser, origin):
     expect(page.get_by_role("heading", name="Linked tiles", exact=True)).to_be_visible()
     trigger.click()
     expect(modal.get_by_label("Subject")).to_have_value("Find a trail · Section 2 · Trail results · Linked tiles")
+    expect(modal.get_by_role("img", name="Linked tiles at desktop")).to_be_visible()
     modal.get_by_label("Comment", exact=True).fill("Check the tile links.")
     modal.get_by_role("button", name="Save feedback").click()
     expect(modal.get_by_text("Feedback saved in this browser.")).to_be_visible()
@@ -168,13 +177,13 @@ def exercise(browser, origin):
     expect(plan_dialog.get_by_role("heading", name="Downstream work")).to_be_visible()
     plan_dialog.get_by_role("button", name="Close work item").click()
     schedule = page.get_by_role("region", name="Build schedule", exact=True)
-    expect(schedule.get_by_role("columnheader", name="Wave 2", exact=True)).to_be_visible()
-    expect(schedule.locator(".gantt-bar")).to_have_count(4)
-    expect(schedule.locator(".gantt-edge")).to_have_count(4)
+    expect(schedule.get_by_text("Wave 2 · Step 2", exact=True)).to_be_visible()
+    expect(schedule.locator(".gantt .bar-wrapper")).to_have_count(4)
+    expect(schedule.locator(".gantt .arrow path")).to_have_count(4)
     expect(schedule.locator('[data-from="change-tile-label"][data-to="page-safety"]')).to_have_count(1)
     expect(schedule.locator('[data-from="change-difficulty-filter"][data-to="page-safety"]')).to_have_count(0)
-    expect(schedule.get_by_role("link", name="Assemble Find a trail · Blocked", exact=True)).to_be_visible()
-    gantt_item = schedule.get_by_role("link", name="Support secondary labels in tile lists · Proposed", exact=True)
+    expect(schedule.get_by_role("button", name="Assemble Find a trail · Blocked", exact=True)).to_be_visible()
+    gantt_item = schedule.get_by_role("button", name="Support secondary labels in tile lists · Proposed", exact=True)
     gantt_item.click()
     expect(plan_dialog.get_by_role("heading", name="Downstream work")).to_be_visible()
     plan_dialog.get_by_text("Issue draft", exact=True).click()
@@ -182,6 +191,7 @@ def exercise(browser, origin):
         re.compile(r"Acceptance criteria.*Source references", re.DOTALL))
     plan_dialog.get_by_role("button", name="Give Feedback", exact=True).click()
     expect(modal.get_by_label("Subject")).to_have_value("Support secondary labels in tile lists")
+    expect(modal.get_by_text("Related source capture", exact=False)).to_be_visible()
     modal.get_by_label("Comment", exact=True).fill("Confirm one keyboard stop per tile.")
     modal.get_by_role("button", name="Save feedback").click()
     expect(modal.get_by_text("Feedback saved in this browser.")).to_be_visible()
@@ -190,15 +200,15 @@ def exercise(browser, origin):
     plan_dialog.get_by_role("button", name="Close work item").click()
     expect(plan_dialog).not_to_be_visible()
     expect(gantt_item).to_be_focused()
-    schedule.get_by_role("link", name="Assemble Stay safe outdoors · Proposed", exact=True).click()
+    schedule.get_by_role("button", name="Assemble Stay safe outdoors · Proposed", exact=True).click()
     page.get_by_role("dialog", name="Assemble Stay safe outdoors").get_by_role(
         "link", name="Support secondary labels in tile lists", exact=True).click()
     expect(plan_dialog).to_be_visible()
     page.keyboard.press("Escape")
-    expect(schedule.get_by_role("link", name="Assemble Stay safe outdoors · Proposed", exact=True)).to_be_focused()
+    expect(schedule.get_by_role("button", name="Assemble Stay safe outdoors · Proposed", exact=True)).to_be_focused()
     page.get_by_label("Status", exact=True).select_option("Blocked")
-    expect(schedule.get_by_role("columnheader", name="Wave 2", exact=True)).to_be_visible()
-    expect(schedule.locator(".gantt-edge")).to_have_count(0)
+    expect(schedule.get_by_text("Wave 2 · Step 2", exact=True)).to_be_visible()
+    expect(schedule.locator(".gantt .arrow path")).to_have_count(0)
     expect(page.get_by_role("link", name="Assemble Find a trail", exact=True).first).to_be_visible()
     expect(page.get_by_role("link", name="Assemble Stay safe outdoors", exact=True)).to_have_count(0)
     with page.expect_download() as plan_export:
@@ -217,8 +227,12 @@ def exercise(browser, origin):
     plan_dialog.get_by_role("button", name="Close work item").click()
     page.get_by_role("link", name="Feedback Console", exact=True).click()
     edit = page.get_by_role("button", name="Edit feedback: Find a trail", exact=True)
-    edit.click()
+    expect(edit.locator("svg[aria-hidden=true]")).to_be_visible()
+    expect(edit).to_have_css("width", "44px")
+    edit.press("Enter")
     editor = page.get_by_role("dialog", name="Edit feedback")
+    expect(editor.get_by_role("img", name="Find a trail at desktop")).to_be_visible()
+    assert editor.locator(".feedback-layout").evaluate(position) == [True, False]
     editor.get_by_label("Decision").select_option("approve")
     editor.get_by_role("button", name="Save feedback").click()
     expect(edit).to_be_focused()
@@ -348,7 +362,7 @@ def exercise_assembly_batch(browser, origin):
     page.route("**/data.js", share_rollout_step)
     page.goto(origin + "/build-plan.html")
     schedule = page.get_by_role("region", name="Build schedule")
-    batch = schedule.get_by_role("link", name="Assemble 2 pages · 1 blocked")
+    batch = schedule.get_by_role("button", name="Assemble 2 pages · 1 blocked")
     expect(schedule.locator('[data-to="batch-1-3"]')).to_have_count(2)
     batch.click()
     detail = page.get_by_role("dialog", name="Assemble 2 pages", exact=True)
@@ -358,6 +372,23 @@ def exercise_assembly_batch(browser, origin):
     page.keyboard.press("Escape")
     expect(batch).to_be_focused()
     page.close()
+
+
+def exercise_offline_gantt(browser, directory):
+    context = browser.new_context(offline=True)
+    page = context.new_page()
+    remote_requests = []
+    page.on("request", lambda request: remote_requests.append(request.url)
+            if request.url.startswith(("https://", "http://")) else None)
+    page.goto((directory / "build-plan.html").as_uri())
+    expect(page.locator(".gantt .arrow path")).to_have_count(4)
+    task = page.get_by_role("button", name="Build difficulty filters · Proposed", exact=True)
+    task.press("Space")
+    expect(page.get_by_role("dialog", name="Build difficulty filters", exact=True)).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(task).to_be_focused()
+    assert not remote_requests, remote_requests
+    context.close()
 
 
 def main():
@@ -384,6 +415,7 @@ def main():
                 exercise_catalog_views(browser, f"http://127.0.0.1:{server.server_port}")
                 exercise_design_system(browser, f"http://127.0.0.1:{server.server_port}")
                 exercise_assembly_batch(browser, f"http://127.0.0.1:{server.server_port}")
+                exercise_offline_gantt(browser, directory)
                 page = browser.new_page()
                 page.goto((directory / "dashboard.html").as_uri())
                 expect(page.get_by_role("heading", name="Review dashboard")).to_be_visible()

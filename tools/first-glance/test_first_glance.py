@@ -8,7 +8,7 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 
-from bundle import PAGES, bundle
+from bundle import GANTT_ASSETS, PAGES, bundle
 from first_glance import HERE, build_plan, catalogue, inventory, mapping, validators
 
 
@@ -66,6 +66,9 @@ class FirstGlanceTest(unittest.TestCase):
             for name in PAGES:
                 page = (review / name).read_text(encoding="utf-8")
                 self.assertIn(f'data-view="{name}"', page)
+                self.assertEqual("frappe-gantt.umd.js" in page, name == "build-plan.html")
+            for name in GANTT_ASSETS:
+                self.assertEqual((review / name).read_bytes(), (self.sample.parent / "viewer/vendor" / name).read_bytes())
             source = json.loads((review / "data.js").read_text(encoding="utf-8").partition("=")[2].strip().rstrip(";"))
             self.assertEqual(len(list(review.glob("capture-*.png"))), 5)
             self.assertNotIn("tablet", source["captures"]["safety"])
