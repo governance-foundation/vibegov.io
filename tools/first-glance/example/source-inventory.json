@@ -96,6 +96,20 @@
               "y": 692,
               "width": 1000,
               "height": 66
+            },
+            {
+              "sourceId": "directory-header-site-name",
+              "x": 36,
+              "y": 17,
+              "width": 190,
+              "height": 32
+            },
+            {
+              "sourceId": "directory-footer-footer-note",
+              "x": 36,
+              "y": 704,
+              "width": 190,
+              "height": 32
             }
           ]
         },
@@ -158,6 +172,20 @@
               "y": 692,
               "width": 640,
               "height": 66
+            },
+            {
+              "sourceId": "directory-header-site-name",
+              "x": 36,
+              "y": 17,
+              "width": 190,
+              "height": 32
+            },
+            {
+              "sourceId": "directory-footer-footer-note",
+              "x": 36,
+              "y": 704,
+              "width": 190,
+              "height": 32
             }
           ]
         },
@@ -220,6 +248,20 @@
               "y": 752,
               "width": 360,
               "height": 66
+            },
+            {
+              "sourceId": "directory-header-site-name",
+              "x": 18,
+              "y": 17,
+              "width": 190,
+              "height": 32
+            },
+            {
+              "sourceId": "directory-footer-footer-note",
+              "x": 18,
+              "y": 764,
+              "width": 190,
+              "height": 32
             }
           ]
         }
@@ -238,12 +280,14 @@
         {
           "id": "directory-header",
           "title": "Header",
-          "zone": "chrome"
+          "zone": "chrome",
+          "reuseKey": "shared-header"
         },
         {
           "id": "directory-footer",
           "title": "Footer",
-          "zone": "chrome"
+          "zone": "chrome",
+          "reuseKey": "shared-footer"
         }
       ],
       "instances": [
@@ -298,6 +342,32 @@
               "kind": "unverified",
               "reference": "Unresolved feed pointer",
               "note": "Synthetic record for the offline workflow."
+            }
+          ]
+        },
+        {
+          "id": "directory-header-site-name",
+          "parent": "directory-header",
+          "type": "Site name",
+          "description": "Shared site title shown in the header.",
+          "evidence": [
+            {
+              "kind": "declared",
+              "reference": "Synthetic authored content",
+              "note": "Shared site title shown in the header."
+            }
+          ]
+        },
+        {
+          "id": "directory-footer-footer-note",
+          "parent": "directory-footer",
+          "type": "Footer note",
+          "description": "Short shared note shown in the footer.",
+          "evidence": [
+            {
+              "kind": "declared",
+              "reference": "Synthetic authored content",
+              "note": "Short shared note shown in the footer."
             }
           ]
         }
@@ -372,6 +442,20 @@
               "y": 692,
               "width": 1000,
               "height": 66
+            },
+            {
+              "sourceId": "safety-header-site-name",
+              "x": 36,
+              "y": 17,
+              "width": 190,
+              "height": 32
+            },
+            {
+              "sourceId": "safety-footer-footer-note",
+              "x": 36,
+              "y": 704,
+              "width": 190,
+              "height": 32
             }
           ]
         },
@@ -433,6 +517,20 @@
               "y": 752,
               "width": 360,
               "height": 66
+            },
+            {
+              "sourceId": "safety-header-site-name",
+              "x": 18,
+              "y": 17,
+              "width": 190,
+              "height": 32
+            },
+            {
+              "sourceId": "safety-footer-footer-note",
+              "x": 18,
+              "y": 764,
+              "width": 190,
+              "height": 32
             }
           ]
         }
@@ -451,12 +549,14 @@
         {
           "id": "safety-header",
           "title": "Header",
-          "zone": "chrome"
+          "zone": "chrome",
+          "reuseKey": "shared-header"
         },
         {
           "id": "safety-footer",
           "title": "Footer",
-          "zone": "chrome"
+          "zone": "chrome",
+          "reuseKey": "shared-footer"
         }
       ],
       "instances": [
@@ -487,6 +587,32 @@
           ],
           "variant": "Legacy linked tiles",
           "theme": "Light"
+        },
+        {
+          "id": "safety-header-site-name",
+          "parent": "safety-header",
+          "type": "Site name",
+          "description": "Shared site title shown in the header.",
+          "evidence": [
+            {
+              "kind": "declared",
+              "reference": "Synthetic authored content",
+              "note": "Shared site title shown in the header."
+            }
+          ]
+        },
+        {
+          "id": "safety-footer-footer-note",
+          "parent": "safety-footer",
+          "type": "Footer note",
+          "description": "Short shared note shown in the footer.",
+          "evidence": [
+            {
+              "kind": "declared",
+              "reference": "Synthetic authored content",
+              "note": "Short shared note shown in the footer."
+            }
+          ]
         }
       ],
       "cohort": "Secondary",

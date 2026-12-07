@@ -42,6 +42,25 @@ def exercise(browser, origin):
     global_sections.get_by_role("link", name="Footer", exact=True).click()
     expect(page.get_by_role("heading", name="Footer", exact=True)).to_be_visible()
     expect(page.locator(".region.chrome[aria-current=true]")).to_have_count(3)
+    expect(page.get_by_role("link", name="Stay safe outdoors · Footer", exact=True)).to_be_visible()
+    page.get_by_role("link", name="Footer note", exact=True).click()
+    expect(page.get_by_role("heading", name="Footer note", exact=True)).to_be_visible()
+    page.get_by_role("button", name="Give Feedback", exact=True).click()
+    global_feedback = page.get_by_role("dialog", name="Give Feedback")
+    expect(global_feedback.get_by_label("Subject")).to_have_value("Find a trail · Global · Footer")
+    global_feedback.get_by_label("Comment", exact=True).fill("Keep the footer note.")
+    global_feedback.get_by_role("button", name="Save feedback").click()
+    expect(global_feedback.get_by_text("Feedback saved in this browser.")).to_be_visible()
+    global_feedback.get_by_role("button", name="Close feedback").click()
+    expect(page.get_by_role("heading", name="Footer note", exact=True)).to_be_visible()
+    global_sections.get_by_role("link", name="Header", exact=True).click()
+    expect(page.get_by_role("link", name="Site name", exact=True)).to_be_visible()
+    page.get_by_role("button", name="Give Feedback", exact=True).click()
+    expect(global_feedback.get_by_label("Subject")).to_have_value("Find a trail · Global · Header")
+    global_feedback.get_by_label("Comment", exact=True).fill("Keep the shared title.")
+    global_feedback.get_by_role("button", name="Save feedback").click()
+    expect(global_feedback.get_by_text("Feedback saved in this browser.")).to_be_visible()
+    global_feedback.get_by_role("button", name="Close feedback").click()
     page.get_by_role("link", name="Page overview", exact=True).click()
     assert page.locator(".region").evaluate_all(
         """regions => regions.length > 0 && regions.every(region =>
@@ -91,10 +110,22 @@ def exercise(browser, origin):
     page.keyboard.press("Escape")
     expect(catalog).not_to_be_visible()
     catalog_button = page.get_by_role("button", name="Linked tiles", exact=True)
+    card = page.locator(".catalog-cards article").filter(has=catalog_button)
+    target_card = page.locator(".catalog-cards article").filter(has=page.get_by_role("button", name="Tile list", exact=True))
+    expect(card.get_by_role("img", name="Linked tiles at desktop", exact=True)).to_be_visible()
+    expect(target_card.get_by_role("img", name="Linked tiles at desktop", exact=True)).to_be_visible()
+    expect(card.locator("figcaption")).to_have_text("Find a trail · desktop · Synthetic fixture")
+    assert "component=directory-tiles" in card.get_by_role("link", name="Open Linked tiles in Canvas on Find a trail").get_attribute("href")
+    gap_card = page.locator(".catalog-cards article").filter(
+        has=page.get_by_role("button", name="Trail feed reference", exact=True))
+    expect(gap_card.get_by_text("No measured component crop.", exact=True)).to_be_visible()
+    expect(gap_card.get_by_role("img")).to_have_count(0)
     expect(catalog_button).to_be_focused()
     page.get_by_label("Disposition", exact=True).select_option("new")
     expect(catalog_button).to_have_count(0)
     page.get_by_label("Disposition", exact=True).select_option("")
+    page.get_by_label("Search", exact=True).fill("stay safe outdoors")
+    expect(card.locator("figcaption")).to_have_text("Stay safe outdoors · desktop · Synthetic fixture")
     page.get_by_label("Search", exact=True).fill("linked tiles")
     expect(catalog_button).to_be_visible()
     page.get_by_label("Search", exact=True).clear()
@@ -126,6 +157,8 @@ def exercise(browser, origin):
     payload = json.loads(download.value.path().read_text(encoding="utf-8"))
     validators()["feedback"].validate(payload)
     assert [entry["context"] for entry in payload["entries"]] == [
+        {"kind": "section", "id": "directory-footer", "page": "directory"},
+        {"kind": "section", "id": "directory-header", "page": "directory"},
         {"kind": "page", "id": "directory", "page": "directory"},
         {"kind": "section", "id": "directory-results", "page": "directory"},
     ]
@@ -139,11 +172,14 @@ def exercise(browser, origin):
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto(origin + "/feedback.html")
         page.get_by_label("Import feedback JSON").set_input_files(export)
-        expect(page.get_by_text("2 entries after import.")).to_be_visible()
+        expect(page.get_by_text("4 entries after import.")).to_be_visible()
+        page.get_by_role("link", name="Open review item: Find a trail · Global · Footer", exact=True).click()
+        expect(page.get_by_role("heading", name="Footer", exact=True)).to_be_visible()
+        page.get_by_role("link", name="Export Feedback", exact=True).click()
         page.get_by_role("link", name="Open review item: Find a trail · Section 2 · Trail results", exact=True).click()
         expect(page.get_by_role("heading", name="Section 2 · Trail results")).to_be_visible()
         assert page.evaluate("document.documentElement.scrollWidth === window.innerWidth")
-        payload["entries"][1]["comment"] = "A conflicting revision"
+        payload["entries"][-1]["comment"] = "A conflicting revision"
         export.write_text(json.dumps(payload), encoding="utf-8")
         page.goto(origin + "/feedback.html")
         page.get_by_label("Import feedback JSON").set_input_files(export)

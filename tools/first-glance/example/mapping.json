@@ -246,6 +246,58 @@
       "transforms": [],
       "gaps": [],
       "changeIds": []
+    },
+    {
+      "sourceId": "directory-header-site-name",
+      "disposition": "reuse",
+      "targets": [
+        {
+          "id": "site-name"
+        }
+      ],
+      "reason": "Keep the shared content in the header.",
+      "transforms": [],
+      "gaps": [],
+      "changeIds": []
+    },
+    {
+      "sourceId": "safety-header-site-name",
+      "disposition": "reuse",
+      "targets": [
+        {
+          "id": "site-name"
+        }
+      ],
+      "reason": "Keep the shared content in the header.",
+      "transforms": [],
+      "gaps": [],
+      "changeIds": []
+    },
+    {
+      "sourceId": "directory-footer-footer-note",
+      "disposition": "reuse",
+      "targets": [
+        {
+          "id": "footer-note"
+        }
+      ],
+      "reason": "Keep the shared content in the footer.",
+      "transforms": [],
+      "gaps": [],
+      "changeIds": []
+    },
+    {
+      "sourceId": "safety-footer-footer-note",
+      "disposition": "reuse",
+      "targets": [
+        {
+          "id": "footer-note"
+        }
+      ],
+      "reason": "Keep the shared content in the footer.",
+      "transforms": [],
+      "gaps": [],
+      "changeIds": []
     }
   ],
   "changes": [

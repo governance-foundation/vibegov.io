@@ -19,7 +19,9 @@ For captures, provide an ordered list of viewport IDs and one result per viewpor
 
 Optional source cohorts group pages in the Canvas. Optional rollout waves annotate plan positions. Required prerequisites determine steps and propagate blockers. Recommended coordination appears separately.
 
-The viewer numbers body Sections from the first usable viewport measurement in the configured viewport priority and falls back to source order. Shared chrome stays outside the numbering. The canvas links to the same source IDs the mapping, page bills of materials and Build Plan use. The renderer reads local inputs, embeds approved images, and creates the output in a new directory. Review evidence before sharing a bundle that may contain unpublished or restricted material.
+The viewer numbers body Sections from the first usable viewport measurement in the configured viewport priority and falls back to source order. Shared header and footer stay outside the numbering under Global. They have their own components and Section feedback. Use the optional `reuseKey` on corresponding Sections to link their uses across pages. Each occurrence retains a distinct ID and evidence.
+
+The Canvas links to the same source IDs that the mapping and Build Plan use. Catalog cards show a representative measured crop of the component and link to the exact occurrence. The renderer reads local inputs and copies approved capture images into the generated directory. Review evidence before sharing a bundle that may contain unpublished or restricted material.
 
 ## Synthetic walkthrough
 

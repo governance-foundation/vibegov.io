@@ -163,6 +163,9 @@
           "reference": "Design library",
           "note": "Synthetic shared page chrome."
         }
+      ],
+      "allows": [
+        "site-name"
       ]
     },
     {
@@ -177,6 +180,37 @@
           "kind": "declared",
           "reference": "Design library",
           "note": "Synthetic shared page chrome."
+        }
+      ],
+      "allows": [
+        "footer-note"
+      ]
+    },
+    {
+      "id": "site-name",
+      "kind": "primitive",
+      "name": "Site name",
+      "description": "Shared site title shown in the header.",
+      "availability": "available",
+      "evidence": [
+        {
+          "kind": "declared",
+          "reference": "Synthetic authored content",
+          "note": "Shared site title shown in the header."
+        }
+      ]
+    },
+    {
+      "id": "footer-note",
+      "kind": "primitive",
+      "name": "Footer note",
+      "description": "Short shared note shown in the footer.",
+      "availability": "available",
+      "evidence": [
+        {
+          "kind": "declared",
+          "reference": "Synthetic authored content",
+          "note": "Short shared note shown in the footer."
         }
       ]
     }
