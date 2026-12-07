@@ -69,4 +69,19 @@ describe("VibeGov site smoke test", () => {
     cy.contains("Copy bootstrap prompt").should("be.visible");
     cy.contains("Manifest JSON").should("be.visible");
   });
+
+  it("opens the hosted Trail Guide example and renders its review tools", () => {
+    cy.visit("/examples/trail-guide/dashboard.html");
+    cy.contains("main h1", /^Review dashboard$/).should("be.visible");
+    cy.contains("main a", /^Open Build Plan$/).click();
+    cy.location("pathname").should("match", /^\/examples\/trail-guide\/build-plan(?:\.html)?$/);
+    cy.contains("main h1", /^Build Plan$/).should("be.visible");
+    cy.get("svg.gantt .arrow path").should("have.length", 4);
+
+    cy.get('nav[aria-label="Review tools"]').contains("a", /^Design System$/).click();
+    cy.location("pathname").should("match", /^\/examples\/trail-guide\/design-system(?:\.html)?$/);
+    cy.contains("main h1", /^Design System$/).should("be.visible");
+    cy.get('.ds-sidebar input[aria-label="Primary seed"]').should("be.visible");
+    cy.get('header button[data-theme-toggle="dark"]').should("be.visible");
+  });
 });

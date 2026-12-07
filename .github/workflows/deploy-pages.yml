@@ -34,6 +34,15 @@ jobs:
       - name: Build docs site
         run: npm run build
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Generate the hosted Trail Guide example
+        run: |
+          python -m pip install -r tools/first-glance/requirements.txt
+          npm run build:trail-guide
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
         with:
