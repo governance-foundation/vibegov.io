@@ -267,13 +267,19 @@
       button('+', () => setZoom(scale * 1.25), 'Zoom in'), button('Fit', fit),
       toggle('Labels', 'hide-labels'), toggle('Shared chrome', 'hide-chrome')),
     el('div', { class: 'canvas-grid' }, navigation, scroll, details));
+    let pageNumber = 0;
     groups(data.pages, page => page.cohort || page.publication).forEach((members, label) => {
-      navigation.append(heading(3, label + ' · ' + members.length));
-      members.forEach(page => {
-        const anchor = link(canvasLink(page.id), page.title, { 'data-page': page.id });
-        anchor.append(el('small', null, page.path));
-        navigation.append(anchor);
+      const first = pageNumber + 1;
+      const rows = members.map(page => {
+        pageNumber += 1;
+        return el('li', { class: pageNumber % 2 === 0 ? 'page-list-alternate' : undefined },
+          link(canvasLink(page.id), [
+            el('span', { class: 'page-list-number', 'aria-hidden': 'true' }, pageNumber),
+            el('span', { class: 'page-list-label' }, el('span', { class: 'page-list-title' }, page.title),
+              el('small', null, page.path)),
+          ], { 'data-page': page.id }));
       });
+      navigation.append(heading(3, label + ' · ' + members.length), el('ol', { start: first }, rows));
     });
 
     function update() {

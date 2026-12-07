@@ -3,12 +3,12 @@ slug: first-glance-canvas-trail-guide
 title: "Enter the Matrix with First Glance Canvas"
 authors: [VibeGov_team]
 tags: [first-glance, design-systems, migration, ai-agents]
-description: "See how the pages you have, the design system you want, and the decisions between them become a build your team can act on."
+description: "Build on years of accumulated work and find a clear path from the site you have to the one you want."
 ---
 
-What if you could see the next version of your site while you were still looking at the one you have?
+Your next site starts with the work your team has already done. Every page carries something someone learned about what people need, what content belongs together, or how a pattern should behave. When that work is scattered across hundreds of pages and years of decisions, it’s easy to get stuck before the rebuild even starts.
 
-That’s the idea behind **First Glance Canvas**. Years of thinking about content, design systems, migration and human review come together in one place. A section you can point to on a page becomes a doorway into the components it uses, the work needed to move it, and the decisions that shape what comes next.
+**First Glance Canvas** grew out of years of thinking about content, design systems, migration and human review. It gives you a way to stand on that accumulated work. A section you can point to on a page becomes a doorway into the components it uses, the work needed to move it, and the decisions that shape what comes next.
 
 <!-- truncate -->
 
@@ -34,6 +34,6 @@ The **Feedback Console** keeps a review attached to the thing that prompted it. 
 
 ## Enter the Matrix
 
-The future site starts to take shape when you can follow a real page through all those views. You can see what should carry forward, what the design system needs to learn, and which build decisions will open a path for more than one page.
+When the rebuild feels stuck, start with a page your team already understands. Follow one pattern from its evidence to a target component, then see what its build decision unlocks. That gives the team somewhere concrete to go next, with the knowledge behind that choice still close at hand.
 
 See those connections for yourself in the [hosted Trail Guide example](https://vibegov.io/examples/trail-guide/dashboard.html). When you’re ready to map your own site, use the [walkthrough](/docs/release-artifact-and-test-prep/#try-trail-guide-in-your-browser), [copy the prompt for your agent](/docs/release-artifact-and-test-prep/#copy-a-prompt-for-your-agent), or [download the First Glance bundle](https://github.com/governance-foundation/vibegov.io/releases/latest/download/vibegov-first-glance.zip).

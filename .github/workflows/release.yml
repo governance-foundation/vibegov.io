@@ -65,8 +65,30 @@ jobs:
         run: |
           ZIP_ASSET="artifacts/release/$VERSION/vibegov-$VERSION.zip"
           FLAT_DIR="artifacts/release/$VERSION/flat"
-          if gh release view "$VERSION" >/dev/null 2>&1; then
-            gh release upload "$VERSION" "$ZIP_ASSET" "$FLAT_DIR"/* --clobber
-          else
-            gh release create "$VERSION" "$ZIP_ASSET" "$FLAT_DIR"/* --title "$VERSION" --generate-notes
+          if ! gh release view "$VERSION" >/dev/null 2>&1; then
+            gh release create "$VERSION" --verify-tag --draft --title "$VERSION" --generate-notes
+            sleep 5
+          fi
+
+          assets=("$ZIP_ASSET" "$FLAT_DIR"/*)
+          batch_size=10
+          for ((offset=0; offset<${#assets[@]}; offset+=batch_size)); do
+            batch=("${assets[@]:offset:batch_size}")
+            attempts=0
+            until result=$(gh release upload "$VERSION" "${batch[@]}" --clobber 2>&1); do
+              printf '%s\n' "$result" >&2
+              if [[ "$result" != *"rate limit"* || $attempts -ge 2 ]]; then exit 1; fi
+              attempts=$((attempts + 1))
+              sleep "$((90 * attempts))"
+            done
+            printf 'Uploaded %s of %s release assets\n' "$((offset + ${#batch[@]}))" "${#assets[@]}"
+            if ((offset + batch_size < ${#assets[@]})); then sleep 16; fi
+          done
+
+          published_names=$(gh release view "$VERSION" --json assets --jq '.assets[] | select(.state == "uploaded") | .name')
+          for asset in "${assets[@]}"; do
+            grep -Fxq -- "${asset##*/}" <<< "$published_names"
+          done
+          if [[ $(gh release view "$VERSION" --json isDraft --jq .isDraft) == true ]]; then
+            gh release edit "$VERSION" --draft=false --latest
           fi
