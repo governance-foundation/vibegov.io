@@ -56,6 +56,7 @@ const sidebars = {
     'agent-continuity-bootstrap',
     'contribute',
     'content-style-guide',
+    'controlled-specification-language',
     {
       type: 'category',
       label: 'Operational Guides',
