@@ -343,11 +343,25 @@ def exercise_design_system(browser, origin):
     expect(toc.locator("a", has_text="Colour")).to_be_visible()
 
     expect(page.locator("#ds-intro")).to_be_visible()
-    expect(page.locator("#ds-intro h2")).to_contain_text("Design System")
+    expect(page.locator("#ds-intro").get_by_role("heading", name="Design System", level=1)).to_be_visible()
+
+    sidebar = page.get_by_role("complementary", name="Design System sidebar")
+    seeds = page.get_by_role("group", name="Colour seeds")
+    expect(sidebar.get_by_role("group", name="Colour seeds")).to_be_visible()
+    expect(seeds).to_be_visible()
+    expect(page.get_by_role("banner").get_by_role("group", name="Colour seeds")).to_have_count(0)
+    primary = seeds.get_by_role("textbox", name="Primary seed hex")
+    secondary = seeds.get_by_role("textbox", name="Secondary seed hex")
+    original = (primary.input_value(), secondary.input_value())
+    initial_ramp = page.locator(".ds-ramp").first.inner_text()
+    primary.fill("#224466")
+    primary.press("Tab")
+    expect(seeds.get_by_label("Primary seed", exact=True)).to_have_value("#224466")
 
     toc.locator("a", has_text="Colour").click()
     expect(page.locator("#ds-colour")).to_be_visible()
     expect(page.locator(".ds-ramp .ds-chip")).to_have_count(33)
+    expect(page.locator(".ds-ramp").first).not_to_have_text(initial_ramp)
 
     toc.locator("a", has_text="Typography").click()
     expect(page.locator("#ds-typography")).to_be_visible()
@@ -355,13 +369,14 @@ def exercise_design_system(browser, origin):
 
     toc.locator("a", has_text="Components").click()
     expect(page.locator("#ds-components")).to_be_visible()
-    expect(page.locator(".ds-btn-primary")).to_be_visible()
+    expect(page.locator("#ds-components").get_by_role("button", name="Primary", exact=True)).to_be_visible()
 
-    expect(page.evaluate("document.documentElement.getAttribute('data-theme')")).to_be("light")
-    page.get_by_role("button", name="Dark", exact=True).click()
-    expect(page.evaluate("document.documentElement.getAttribute('data-theme')")).to_be("dark")
-    page.get_by_role("button", name="Light", exact=True).click()
-    expect(page.evaluate("document.documentElement.getAttribute('data-theme')")).to_be("light")
+    theme = page.get_by_role("banner").get_by_role("group", name="Theme")
+    expect(page.locator("html")).to_have_attribute("data-theme", "light")
+    theme.get_by_role("button", name="Dark", exact=True).click()
+    expect(page.locator("html")).to_have_attribute("data-theme", "dark")
+    theme.get_by_role("button", name="Light", exact=True).click()
+    expect(page.locator("html")).to_have_attribute("data-theme", "light")
 
     toc.locator("a", has_text="Export").click()
     expect(page.locator("#ds-export")).to_be_visible()
@@ -369,6 +384,13 @@ def exercise_design_system(browser, origin):
 
     page.set_viewport_size({"width": 390, "height": 800})
     expect(page.locator(".ds-toc")).to_be_visible()
+    expect(theme.get_by_role("button", name="Dark", exact=True)).to_be_visible()
+    secondary.fill("#445566")
+    secondary.press("Tab")
+    expect(seeds.get_by_label("Secondary seed", exact=True)).to_have_value("#445566")
+    seeds.get_by_role("button", name="Reset", exact=True).click()
+    expect(primary).to_have_value(original[0])
+    expect(secondary).to_have_value(original[1])
     assert page.evaluate("document.documentElement.scrollWidth === window.innerWidth")
     page.close()
 
@@ -378,18 +400,18 @@ def exercise_theme_toggle(browser, origin):
     page = browser.new_page(viewport={"width": 1280, "height": 800})
 
     page.goto(origin + "/dashboard.html")
-    expect(page.evaluate("document.documentElement.getAttribute('data-theme')")).to_be("light")
+    expect(page.locator("html")).to_have_attribute("data-theme", "light")
     page.get_by_role("button", name="Dark", exact=True).click()
-    expect(page.evaluate("document.documentElement.getAttribute('data-theme')")).to_be("dark")
+    expect(page.locator("html")).to_have_attribute("data-theme", "dark")
 
     page.goto(origin + "/index.html")
-    expect(page.evaluate("document.documentElement.getAttribute('data-theme')")).to_be("dark")
+    expect(page.locator("html")).to_have_attribute("data-theme", "dark")
 
     page.get_by_role("button", name="Light", exact=True).click()
-    expect(page.evaluate("document.documentElement.getAttribute('data-theme')")).to_be("light")
+    expect(page.locator("html")).to_have_attribute("data-theme", "light")
 
     page.goto(origin + "/catalog.html")
-    expect(page.evaluate("document.documentElement.getAttribute('data-theme')")).to_be("light")
+    expect(page.locator("html")).to_have_attribute("data-theme", "light")
 
     page.close()
 
