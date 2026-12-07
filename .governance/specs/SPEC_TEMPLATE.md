@@ -22,3 +22,6 @@ Describe how behavior will be verified in real usage or review.
 
 ## Change Notes
 Record notable decisions and trade-offs made while implementing this spec.
+
+## Controlled specification language (optional pilot)
+For a structured requirement record, see [VCSL requirement template](VCSL_REQUIREMENT_TEMPLATE.md). The canonical writing profile is [GOV-15](../rules/gov-15-controlled-specification-language.mdc). Existing acceptance and evidence requirements still apply.
