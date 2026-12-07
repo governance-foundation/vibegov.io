@@ -114,12 +114,12 @@
       'Shared changes': data.plan.filter(item => item.kind === 'change').length,
     };
     const card = (title, description, url, action) => el('article', { class: 'card' },
-      heading(2, title), para(description), link(url, action));
+      heading(2, title), para(description), link(url, action, { class: 'button primary' }));
     main.replaceChildren(heading(1, 'Review dashboard'),
       para('Source ' + data.sourceRevision + ' · Target ' + data.targetRevision + ' · Snapshot ' + data.snapshot),
       el('dl', { class: 'metrics', 'aria-label': 'Review counts' },
         Object.entries(totals).map(([label, value]) => el('div', null, el('dt', null, label), el('dd', null, value)))),
-      el('div', { class: 'grid' },
+      el('div', { class: 'grid dashboard-actions' },
         card('First Glance Canvas', 'Inspect source evidence and composition across viewports.', 'index.html', 'Open Canvas'),
         card('Component Catalog', 'Compare occurrences, target capabilities and recorded gaps.', 'catalog.html', 'Open Catalog'),
         card('Build Plan', 'Inspect shared changes and the page assemblies they enable.', 'build-plan.html', 'Open Build Plan'),
