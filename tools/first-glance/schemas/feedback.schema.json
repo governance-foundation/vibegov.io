@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vibegov.io/schemas/first-glance/v1/feedback.schema.json",
+  "type": "object",
+  "required": ["schema", "version", "entries"],
+  "properties": {
+    "schema": { "const": "first-glance-feedback" },
+    "version": { "const": 1 },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "snapshot", "subject", "reviewer", "decision", "comment", "quote", "createdAt", "updatedAt", "context"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "snapshot": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "subject": { "type": "string", "maxLength": 300, "pattern": "\\S" },
+          "reviewer": { "type": "string", "maxLength": 120 },
+          "decision": { "enum": ["comment", "approve", "needs-changes"] },
+          "comment": { "type": "string", "maxLength": 10000 },
+          "quote": { "type": "string", "maxLength": 10000 },
+          "createdAt": { "type": "string", "format": "date-time", "maxLength": 40 },
+          "updatedAt": { "type": "string", "format": "date-time", "maxLength": 40 },
+          "context": {
+            "type": ["object", "null"],
+            "required": ["kind", "id"],
+            "properties": {
+              "kind": { "enum": ["source", "target", "family", "work"] },
+              "id": { "type": "string", "minLength": 1, "maxLength": 2000 }
+            }
+          }
+        },
+        "if": { "properties": { "decision": { "enum": ["comment", "needs-changes"] } } },
+        "then": { "properties": { "comment": { "pattern": "\\S" } } }
+      }
+    }
+  }
+}
