@@ -802,7 +802,7 @@ body.ds-poster-mode .skip { display: none !important; }
 body.ds-poster-mode #ds-poster {
   display: block;
   margin: 1rem auto 0;
-  box-shadow: 0 20px 70px rgba(0,0,0,0.45);
+  box-shadow: 0 24px 80px rgba(0,0,0,0.5);
 }
 body.ds-poster-mode .ds-poster-exit {
   display: block;
@@ -820,68 +820,71 @@ body.ds-poster-mode .ds-poster-exit button { background: var(--accent); color: #
 .ds-poster-sheet {
   position: absolute;
   inset: 0;
-  padding: 14mm 16mm 12mm;
+  padding: 16mm 18mm 22mm;
   display: grid;
   grid-template-rows: auto auto auto 1fr auto;
-  gap: 4mm;
+  gap: 5mm;
   color: var(--ink);
 }
 
-/* Crop marks */
+/* Crop marks - stronger framing */
 .ds-crop-marks { pointer-events: none; }
-.ds-crop-marks i { position: absolute; width: 8mm; height: 8mm; border: 0 solid var(--ink); }
-.ds-crop-marks .tl { top: 4mm; left: 4mm; border-top-width: 0.3mm; border-left-width: 0.3mm; }
-.ds-crop-marks .tr { top: 4mm; right: 4mm; border-top-width: 0.3mm; border-right-width: 0.3mm; }
-.ds-crop-marks .bl { bottom: 4mm; left: 4mm; border-bottom-width: 0.3mm; border-left-width: 0.3mm; }
-.ds-crop-marks .br { bottom: 4mm; right: 4mm; border-bottom-width: 0.3mm; border-right-width: 0.3mm; }
-.ds-crop-marks .ds-reg-mark { position: absolute; left: 50%; top: 4mm; transform: translateX(-50%); width: 5mm; height: 5mm; border: 0.3mm solid var(--ink); border-radius: 50%; }
-.ds-crop-marks .ds-reg-mark b { position: absolute; top: 50%; left: 50%; width: 2mm; height: 0.3mm; background: var(--ink); transform: translate(-50%, -50%); }
-.ds-crop-marks .ds-reg-mark::before { content: ""; position: absolute; top: 50%; left: 50%; width: 0.3mm; height: 2mm; background: var(--ink); transform: translate(-50%, -50%); }
+.ds-crop-marks i { position: absolute; width: 10mm; height: 10mm; border: 0 solid var(--ink); }
+.ds-crop-marks .tl { top: 5mm; left: 5mm; border-top-width: 0.4mm; border-left-width: 0.4mm; }
+.ds-crop-marks .tr { top: 5mm; right: 5mm; border-top-width: 0.4mm; border-right-width: 0.4mm; }
+.ds-crop-marks .bl { bottom: 5mm; left: 5mm; border-bottom-width: 0.4mm; border-left-width: 0.4mm; }
+.ds-crop-marks .br { bottom: 5mm; right: 5mm; border-bottom-width: 0.4mm; border-right-width: 0.4mm; }
+.ds-crop-marks .ds-reg-mark { position: absolute; left: 50%; top: 5mm; transform: translateX(-50%); width: 6mm; height: 6mm; border: 0.4mm solid var(--ink); border-radius: 50%; }
+.ds-crop-marks .ds-reg-mark b { position: absolute; top: 50%; left: 50%; width: 3mm; height: 0.4mm; background: var(--ink); transform: translate(-50%, -50%); }
+.ds-crop-marks .ds-reg-mark::before { content: ""; position: absolute; top: 50%; left: 50%; width: 0.4mm; height: 3mm; background: var(--ink); transform: translate(-50%, -50%); }
 
-.ds-poster-head { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 2mm; border-bottom: 0.3mm solid var(--line); }
-.ds-poster-head .ds-who { font-family: var(--ds-font-display); font-size: 8mm; letter-spacing: -0.04em; font-weight: 450; }
-.ds-poster-head .ds-meta { font-size: 3mm; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+/* Masthead - stronger hierarchy */
+.ds-poster-head { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 3mm; border-bottom: 0.5mm solid var(--ink); }
+.ds-poster-head .ds-who { font-family: var(--ds-font-display); font-size: 10mm; letter-spacing: -0.04em; font-weight: 500; }
+.ds-poster-head .ds-meta { font-size: 3.2mm; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
 
-.ds-poster-title { font-family: var(--ds-font-display); font-size: 18mm; line-height: 0.86; letter-spacing: -0.04em; font-weight: 500; padding-block: 2mm; }
+.ds-poster-title { font-family: var(--ds-font-display); font-size: 20mm; line-height: 0.88; letter-spacing: -0.04em; font-weight: 500; padding-block: 3mm; }
 .ds-poster-title em { font-style: italic; font-weight: 450; }
 
 .ds-poster-alphabet { font-family: var(--ds-font-display); font-size: 5.6mm; letter-spacing: 0.14em; line-height: 1.6; color: var(--muted); }
 
-.ds-poster-grid { display: grid; grid-template-columns: 1.4fr 0.8fr; gap: 5mm 8mm; align-content: start; }
-.ds-poster-ramps { display: grid; gap: 3mm; }
-.ds-poster-ramp-label { font-size: 2.6mm; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin-bottom: 1mm; }
+.ds-poster-grid { display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 6mm 10mm; align-content: start; }
+.ds-poster-ramps { display: grid; gap: 3.5mm; }
+.ds-poster-ramp-label { font-size: 2.8mm; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin-bottom: 1.2mm; font-weight: 500; }
 .ds-poster-ramp { display: grid; grid-template-columns: repeat(11, 1fr); }
 .ds-poster-swatch { display: flex; flex-direction: column; min-width: 0; }
-.ds-poster-swatch i { display: block; height: 28mm; }
+.ds-poster-swatch i { display: block; height: 26mm; }
 .ds-poster-swatch span { font-family: var(--ds-font-mono); font-size: 2mm; line-height: 1.25; padding: 0.6mm 0.3mm; color: var(--muted); }
 
-.ds-poster-side { display: grid; gap: 5mm; align-content: start; }
-.ds-poster-type { font-family: var(--ds-font-display); font-size: 14mm; line-height: 0.92; letter-spacing: -0.03em; }
-.ds-poster-type small { display: block; font-family: var(--ds-font-sans); font-size: 3.2mm; line-height: 1.4; margin-top: 2mm; color: var(--muted); letter-spacing: 0; }
+.ds-poster-side { display: grid; gap: 6mm; align-content: start; padding-top: 2mm; }
+.ds-poster-type { font-family: var(--ds-font-display); font-size: 11mm; line-height: 1.05; letter-spacing: -0.02em; max-width: 100%; }
+.ds-poster-type small { display: block; font-family: var(--ds-font-sans); font-size: 3mm; line-height: 1.45; margin-top: 3mm; color: var(--muted); letter-spacing: 0; }
 
-.ds-poster-shapes { display: flex; gap: 3mm; align-items: end; }
-.ds-poster-sq { width: 16mm; height: 16mm; background: var(--soft); border: 0.3mm solid var(--line); }
+.ds-poster-shapes { display: flex; gap: 3.5mm; align-items: end; }
+.ds-poster-sq { width: 14mm; height: 14mm; background: var(--soft); border: 0.3mm solid var(--line); }
 
-.ds-poster-btns { display: flex; flex-wrap: wrap; gap: 2mm; }
+.ds-poster-btns { display: flex; flex-wrap: wrap; gap: 2.5mm; }
 
-.ds-poster-measure { display: grid; gap: 1.4mm; }
-.ds-poster-measure b { display: block; height: 2.2mm; background: var(--accent); }
-.ds-poster-measure span { font-family: var(--ds-font-mono); font-size: 2mm; color: var(--muted); }
+.ds-poster-measure { display: grid; gap: 1.5mm; }
+.ds-poster-measure b { display: block; height: 2.5mm; background: var(--accent); }
+.ds-poster-measure span { font-family: var(--ds-font-mono); font-size: 2.2mm; color: var(--muted); }
 
-.ds-poster-quote { font-family: var(--ds-font-display); font-style: italic; font-weight: 450; font-size: 6mm; letter-spacing: -0.02em; padding-block: 3mm; border-top: 0.3mm solid var(--line); color: var(--muted); }
+/* Quote - more space above foot */
+.ds-poster-quote { font-family: var(--ds-font-display); font-style: italic; font-weight: 450; font-size: 5.5mm; letter-spacing: -0.015em; padding-block: 4mm; margin-bottom: 6mm; border-top: 0.4mm solid var(--line); color: var(--muted); }
 
-.ds-poster-foot { position: absolute; left: 16mm; right: 16mm; bottom: 10mm; display: grid; grid-template-columns: auto auto 1fr; gap: 6mm; align-items: end; }
+/* Footer - raised to avoid collision */
+.ds-poster-foot { position: absolute; left: 18mm; right: 18mm; bottom: 14mm; display: grid; grid-template-columns: auto auto 1fr; gap: 8mm; align-items: end; }
 .ds-cal-cmyk { display: flex; }
-.ds-cal-cmyk i { width: 5mm; height: 10mm; }
+.ds-cal-cmyk i { width: 6mm; height: 12mm; }
 .ds-cal-grey { display: flex; }
-.ds-cal-grey i { width: 3mm; height: 6mm; }
-.ds-cal-lines { display: flex; gap: 2mm; margin-top: 1mm; }
-.ds-cal-lines b { width: 10mm; height: 0.2mm; background: var(--ink); }
-.ds-cal-lines b.mid { height: 0.4mm; }
-.ds-cal-lines b.heavy { height: 0.8mm; }
+.ds-cal-grey i { width: 3.5mm; height: 7mm; }
+.ds-cal-lines { display: flex; gap: 2.5mm; margin-top: 1.5mm; }
+.ds-cal-lines b { width: 12mm; height: 0.25mm; background: var(--ink); }
+.ds-cal-lines b.mid { height: 0.5mm; }
+.ds-cal-lines b.heavy { height: 1mm; }
 .ds-colophon { text-align: right; }
-.ds-colophon strong { color: var(--ink); font-weight: 600; font-size: 2.4mm; }
-.ds-colophon div { font-size: 2mm; color: var(--muted); margin-top: 0.5mm; }
+.ds-colophon strong { color: var(--ink); font-weight: 600; font-size: 2.8mm; }
+.ds-colophon div { font-size: 2.2mm; color: var(--muted); margin-top: 0.6mm; }
 
 @media print {
   @page { size: A3 landscape; margin: 0; }
