@@ -1,17 +1,14 @@
 'use strict';
 
-window.renderFeedback = ({ el, link, heading, para, main, data, params, references, referenceLink }) => {
+window.renderFeedback = ({ el, link, heading, para, main, data, references, referenceLink,
+  modal = false, actions, context: originalContext = null, quote: initialQuote = '', signal }) => {
   const schema = 'first-glance-feedback';
   const storageKey = schema + ':1:' + data.snapshot;
   const decisions = new Map([['comment', 'Comment'], ['approve', 'Approve'], ['needs-changes', 'Needs changes']]);
   const text = (value, max) => typeof value === 'string' && value.length <= max;
   const date = value => text(value, 40) && !Number.isNaN(Date.parse(value));
   const knownKind = kind => Object.hasOwn(references, kind);
-  const query = params();
-  const contextKind = query.get('kind');
-  const contextId = query.get('id');
-  const hasContext = knownKind(contextKind) && references[contextKind](contextId);
-  const originalContext = hasContext ? { kind: contextKind, id: contextId } : null;
+  const contextLabel = originalContext ? references[originalContext.kind](originalContext.id) : '';
 
   const envelope = entries => ({ schema, version: 1, entries });
   function validate(payload) {
@@ -27,13 +24,17 @@ window.renderFeedback = ({ el, link, heading, para, main, data, params, referenc
         || !decisions.has(entry.decision) || (entry.decision !== 'approve' && !entry.comment.trim())
         || !date(entry.createdAt) || !date(entry.updatedAt)
         || (entry.context !== null && (!entry.context || !knownKind(entry.context.kind)
-          || !text(entry.context.id, 2000) || !entry.context.id))) {
+          || !text(entry.context.id, 2000) || !entry.context.id
+          || (['page', 'section'].includes(entry.context.kind) &&
+            (!text(entry.context.page, 2000) || !entry.context.page
+              || (entry.context.kind === 'page' && entry.context.page !== entry.context.id)))))) {
         throw new Error('Invalid feedback entry or duplicate ID.');
       }
       unique.add(entry.id);
       const { id, snapshot, subject, reviewer, decision, comment, quote, createdAt, updatedAt, context } = entry;
       return { id, snapshot, subject, reviewer, decision, comment, quote, createdAt, updatedAt,
-        context: context ? { kind: context.kind, id: context.id } : null };
+        context: context ? { kind: context.kind, id: context.id,
+          ...(['page', 'section'].includes(context.kind) ? { page: context.page } : {}) } : null };
     });
   }
 
@@ -67,10 +68,12 @@ window.renderFeedback = ({ el, link, heading, para, main, data, params, referenc
   const importer = el('input', { type: 'file', accept: '.json,application/json', multiple: true });
   const label = (labelText, control) => el('label', null, labelText, control);
   const cancel = el('button', { type: 'button', hidden: true, onClick: reset }, 'Cancel edit');
-  const form = el('form', { class: 'panel' }, heading(2, 'Give Feedback'), reference,
+  const submit = el('button', { type: 'submit', class: 'primary', form: 'feedback-entry-form' }, 'Save feedback');
+  const form = el('form', { id: 'feedback-entry-form', class: modal ? 'feedback-form' : 'panel' },
+    modal ? null : heading(2, 'Edit feedback'), reference,
     label('Reviewer (optional)', reviewer), label('Subject', subject), label('Decision', decision),
     label('Comment', comment), label('Quote', quote),
-    el('div', { class: 'actions' }, el('button', { type: 'submit' }, 'Save feedback'), cancel));
+    modal ? null : el('div', { class: 'actions' }, submit, cancel));
 
   function referenceNode(context, snapshot) {
     if (!context) return 'General review';
@@ -81,12 +84,13 @@ window.renderFeedback = ({ el, link, heading, para, main, data, params, referenc
 
   function reset() {
     editing = null;
-    subject.value = hasContext || '';
+    form.hidden = !modal;
+    subject.value = (contextLabel || '').slice(0, 300);
     comment.value = '';
-    quote.value = (query.get('quote') || '').slice(0, 10000);
+    quote.value = (initialQuote || '').slice(0, 10000);
     decision.value = 'comment';
     cancel.hidden = true;
-    reference.replaceChildren(referenceNode(originalContext, data.snapshot));
+    reference.replaceChildren(modal ? (originalContext.kind === 'page' ? 'Page · ' : '') + contextLabel : '');
   }
 
   let inMemory = false;
@@ -109,6 +113,7 @@ window.renderFeedback = ({ el, link, heading, para, main, data, params, referenc
 
   function edit(entry) {
     editing = entry;
+    form.hidden = false;
     reviewer.value = entry.reviewer;
     subject.value = entry.subject;
     decision.value = entry.decision;
@@ -130,6 +135,7 @@ window.renderFeedback = ({ el, link, heading, para, main, data, params, referenc
 
   form.addEventListener('submit', event => {
     event.preventDefault();
+    if (!editing && !originalContext) return;
     if (!subject.value.trim() || (decision.value !== 'approve' && !comment.value.trim())) {
       warning.textContent = 'Enter a subject and explain comments or requested changes.';
       return;
@@ -144,6 +150,7 @@ window.renderFeedback = ({ el, link, heading, para, main, data, params, referenc
     entries = editing ? entries.map(entry => entry.id === id ? next : entry) : [...entries, next];
     save();
     reset();
+    if (modal) quote.value = '';
     render();
     message.textContent = inMemory ? 'Feedback recorded for export.' : 'Feedback saved in this browser.';
   });
@@ -189,8 +196,12 @@ window.renderFeedback = ({ el, link, heading, para, main, data, params, referenc
     if (!inMemory) return;
     event.preventDefault();
     event.returnValue = '';
-  });
-  main.replaceChildren(heading(1, 'Feedback'),
+  }, { signal });
+  if (modal) {
+    main.replaceChildren(message, warning, form);
+    actions.replaceChildren(submit, exportButton);
+    exportButton.hidden = true;
+  } else main.replaceChildren(heading(1, 'Feedback'),
     para('Feedback stays in the browser until someone exports and shares the JSON. Approval records a review opinion.'),
     message, warning, form, heading(2, 'Saved feedback'),
     el('div', { class: 'actions' }, exportButton, label('Import feedback JSON', importer)),
@@ -198,4 +209,10 @@ window.renderFeedback = ({ el, link, heading, para, main, data, params, referenc
       ['Subject and reference', 'Reviewer', 'Decision', 'Comment', 'Quote', 'Action'].map(name => el('th', { scope: 'col' }, name)))), rows)));
   reset();
   render();
+  return () => {
+    if (!inMemory) return true;
+    exportButton.hidden = false;
+    exportButton.focus();
+    return false;
+  };
 };

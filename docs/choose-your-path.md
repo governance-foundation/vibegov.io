@@ -83,6 +83,10 @@ Minimum sequence:
 2. repair weak, missing, duplicated, or contradictory state against the current bootstrap contract
 3. record unresolved blockers or follow-up issues before delivery agents resume product-code work
 
+## I want to review a site migration
+
+Download the [First Glance skills bundle](/docs/release-artifact-and-test-prep#first-glance-skills-bundle). Use Design System Discovery to catalogue the target and Site Import Analysis to map source pages, review evidence, collect feedback, and plan shared changes.
+
 ## If none of these fits
 
 Use [Start Here](/docs/start-here) for orientation, or [Overview](/docs/intro) for the shortest product explanation.

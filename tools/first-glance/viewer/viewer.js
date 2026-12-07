@@ -51,6 +51,31 @@
   const route = (file, query) => file + '#' + new URLSearchParams(query);
   const capturePath = (page, viewport) => data.captures[page.id]?.[viewport];
   const status = text => el('span', { class: 'badge' + (text === 'Blocked' ? ' blocked' : '') }, text);
+  function detailDialog(name, returnFocus) {
+    const title = el('h2', { id: 'detail-title' });
+    const body = el('div', { class: 'feedback-body detail-body' });
+    const close = el('button', { type: 'button', onClick: () => dialog.close() }, 'Close ' + name);
+    const dialog = el('dialog', { class: 'feedback-dialog detail-dialog', 'aria-labelledby': 'detail-title' },
+      el('header', null, title, close), body);
+    main.after(dialog);
+    dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+    dialog.addEventListener('close', () => {
+      history.replaceState(null, '', location.pathname + location.search);
+      returnFocus()?.focus();
+    });
+    return {
+      hide() { if (dialog.open) dialog.close(); },
+      show(name, ...content) {
+        const wasOpen = dialog.open;
+        title.textContent = name;
+        body.replaceChildren(el('div', null, content));
+        if (!wasOpen) {
+          dialog.showModal();
+          close.focus();
+        }
+      },
+    };
+  }
   const groups = (items, key) => {
     const result = new Map();
     items.forEach(item => {
@@ -72,27 +97,9 @@
   const catalogLink = (kind, id) => route('catalog.html', { [kind]: id });
   const planLink = id => route('build-plan.html', { work: id });
   const referenceLink = (kind, id) => ({
-    source: canvasLink, target: value => catalogLink('target', value),
+    page: canvasLink, section: canvasLink, source: canvasLink, target: value => catalogLink('target', value),
     family: value => catalogLink('family', value), work: planLink,
   })[kind](id);
-
-  function feedbackLink(kind, id) {
-    const anchor = link(route('feedback.html', { kind, id }), 'Give Feedback', { class: 'button' });
-    let pointerQuote = '';
-    function quote() {
-      const active = document.activeElement;
-      if (active instanceof HTMLTextAreaElement || active instanceof HTMLInputElement) {
-        return active.value.slice(active.selectionStart ?? 0, active.selectionEnd ?? 0);
-      }
-      return getSelection()?.toString() || '';
-    }
-    anchor.addEventListener('pointerdown', () => { pointerQuote = quote(); });
-    anchor.addEventListener('click', event => {
-      const selected = event.detail ? pointerQuote : quote();
-      anchor.href = route('feedback.html', { kind, id, ...(selected && { quote: selected.slice(0, 10000) }) });
-    });
-    return anchor;
-  }
 
   function dashboard() {
     const pagesWithCaptures = data.pages.filter(page => data.viewports.every(viewport => capturePath(page, viewport.id)));
@@ -146,13 +153,15 @@
 
   function sectionGeometry(page, section, capture) {
     const rects = new Map(capture.rectangles.map(rect => [rect.sourceId, rect]));
-    if (rects.has(section.id)) return { ...rects.get(section.id), partial: false };
+    if (rects.has(section.id)) {
+      const { y, height } = rects.get(section.id);
+      return { x: 0, y, width: capture.width, height, partial: false };
+    }
     const roots = children.get(section.id) || [];
     const measured = roots.map(item => rects.get(item.id)).filter(Boolean);
     if (!measured.length) return null;
-    const x = Math.min(...measured.map(rect => rect.x));
     const y = Math.min(...measured.map(rect => rect.y));
-    return { x, y, width: Math.max(...measured.map(rect => rect.x + rect.width)) - x,
+    return { x: 0, y, width: capture.width,
       height: Math.max(...measured.map(rect => rect.y + rect.height)) - y, partial: measured.length < roots.length };
   }
 
@@ -178,6 +187,39 @@
     const details = el('aside', { class: 'inspector', 'aria-label': 'Inspector' });
     const zoom = el('output', { 'aria-live': 'polite' });
     const button = (text, action, label) => el('button', { type: 'button', onClick: action, 'aria-label': label }, text);
+    let canCloseFeedback = () => true;
+    const closeFeedback = button('Close feedback', () => { if (canCloseFeedback()) dialog.close(); });
+    const feedbackBody = el('div', { class: 'feedback-body' });
+    const feedbackActions = el('footer', { class: 'feedback-dialog-actions' });
+    const dialog = el('dialog', { class: 'feedback-dialog', 'aria-labelledby': 'feedback-dialog-title' },
+      el('header', null, el('h2', { id: 'feedback-dialog-title' }, 'Give Feedback'), closeFeedback), feedbackBody, feedbackActions);
+    main.after(dialog);
+    let opener;
+    let feedbackEvents;
+    dialog.addEventListener('cancel', event => { if (!canCloseFeedback()) event.preventDefault(); });
+    dialog.addEventListener('close', () => {
+      feedbackEvents?.abort();
+      opener?.focus();
+    });
+    function giveFeedback(page, section) {
+      const context = section?.zone === 'body'
+        ? { kind: 'section', id: section.id, page: page.id }
+        : { kind: 'page', id: page.id, page: page.id };
+      let selectedText = '';
+      const trigger = button('Give Feedback', event => {
+        opener = trigger;
+        feedbackEvents = new AbortController();
+        const quote = event.detail ? selectedText : getSelection()?.toString();
+        canCloseFeedback = window.renderFeedback(feedbackOptions(feedbackBody, {
+          modal: true, actions: feedbackActions, context, quote, signal: feedbackEvents.signal,
+        }));
+        dialog.showModal();
+        feedbackBody.querySelector('textarea')?.focus();
+      });
+      trigger.classList.add('primary');
+      trigger.addEventListener('pointerdown', () => { selectedText = getSelection()?.toString() || ''; });
+      return trigger;
+    }
     let current;
     let scale = 0.3;
     function setZoom(value) {
@@ -218,7 +260,7 @@
       const ordered = orderedSections(page);
       const labels = new Map();
       let number = 0;
-      ordered.forEach(section => labels.set(section.id, section.zone === 'body' ? 'Section ' + ++number : 'Chrome'));
+      ordered.forEach(section => labels.set(section.id, section.zone === 'body' ? 'Section ' + ++number : section.title));
       if (current !== page) {
         current = page;
         const all = data.viewports.map(viewport => {
@@ -241,7 +283,7 @@
             const label = labels.get(section.id) + (rect.partial ? ' · partial bounds' : '');
             const region = link(canvasLink(section.id), el('span', null, label), {
               class: 'region' + (rect.partial ? ' partial' : '') + (section.zone === 'chrome' ? ' chrome' : ''),
-              'data-section': section.id, 'aria-label': label + ': ' + section.title,
+              'data-section': section.id, 'aria-label': section.zone === 'body' ? label + ': ' + section.title : label,
             });
             Object.assign(region.style, { left: 100 * rect.x / width + '%', top: 100 * rect.y / capture.height + '%',
               width: 100 * rect.width / width + '%', height: 100 * rect.height / capture.height + '%' });
@@ -268,15 +310,21 @@
       const evidence = selected.instance?.evidence || page.evidence;
       const section = selected.section;
       const hadFocus = details.contains(document.activeElement);
-      const title = el('h2', { tabindex: -1 }, selected.instance ? selected.name : section ? labels.get(id) + ' · ' + section.title : page.title);
-      details.replaceChildren(el('div', null, title,
-        feedbackLink('source', id),
-        el('p', { class: 'muted' }, link(canvasLink(page.id), page.title), ' · ', page.publication),
+      const title = el('h2', { tabindex: -1 }, selected.instance ? selected.name
+        : section?.zone === 'body' ? labels.get(id) + ' · ' + section.title : section?.title || page.title);
+      const global = ordered.filter(s => s.zone === 'chrome');
+      details.replaceChildren(el('div', null,
+        el('div', { class: 'inspector-head' }, title, giveFeedback(page, section)),
+        el('p', { class: 'muted' }, link(canvasLink(page.id), 'Page overview'), ' · ', page.publication),
+        global.length ? el('nav', { class: 'global-sections', 'aria-label': 'Global Sections' },
+          heading(3, 'Global'), list(global.map(s => link(canvasLink(s.id), s.title,
+            { 'aria-current': section?.id === s.id ? 'true' : undefined })))) : null,
         selected.instance ? [para(selected.instance.description),
           link(catalogLink('family', selected.instance.type), 'Open in Component Catalog'),
           para(link(canvasLink(section.id), 'Back to ' + labels.get(section.id)))] : null,
         section && !selected.instance ? [heading(3, 'Section components'), tree(section.id)] : null,
-        id === page.id ? [heading(3, 'Page Sections'), list(ordered.map(s => link(canvasLink(s.id), labels.get(s.id) + ' · ' + s.title)))] : null,
+        id === page.id ? [heading(3, 'Page Sections'), list(ordered.filter(s => s.zone === 'body')
+          .map(s => link(canvasLink(s.id), labels.get(s.id) + ' · ' + s.title)))] : null,
         heading(3, 'Mapping'), decisionDetails(id),
         heading(3, 'Capture evidence'), list(page.captures.map(c => c.viewportId + ' · ' +
           (c.status === 'captured' ? c.capturedFrom + ' · ' + c.finalUrl : c.status + ' · ' + c.reason))),
@@ -313,13 +361,20 @@
     const type = select([['all', 'Source and target'], ['family', 'Source families'], ['target', 'Target capabilities']]);
     const filter = select([['', 'Any mapping'], ...['reuse', 'compose', 'extend', 'new', 'investigate', 'excluded'].map(v => [v, v])]);
     const viewport = select(data.viewports.map(v => [v.id, v.id]));
-    const labels = ['Search', 'View', 'Disposition', 'Evidence viewport'];
+    const variant = select([['', 'Any variant'], ...[...new Set(occurrences.map(item => item.instance.variant || 'Default'))].sort().map(v => [v, v])]);
+    const theme = select([['', 'Any theme'], ...[...new Set(occurrences.map(item => item.instance.theme || 'Default'))].sort().map(v => [v, v])]);
+    const evidenceFilters = el('div', { class: 'filters' }, el('label', null, 'Evidence viewport', viewport),
+      el('label', null, 'Source variant', variant), el('label', null, 'Source theme', theme));
+    const labels = ['Search', 'View', 'Disposition'];
+    [search, type, filter].forEach((input, i) => input.setAttribute('aria-label', labels[i]));
     const results = el('div', { class: 'grid' });
-    const detail = el('section', { 'aria-label': 'Catalog detail' });
+    let activeCard;
+    const detail = detailDialog('component details', () => [...results.querySelectorAll('button')]
+      .find(button => button.dataset.card === activeCard) || search);
     const count = el('p', { role: 'status' });
     main.replaceChildren(heading(1, 'Component Catalog'),
-      el('form', { class: 'filters' }, [search, type, filter, viewport].map((input, i) => el('label', null, labels[i], input))),
-      count, detail, results);
+      el('form', { class: 'filters' }, [search, type, filter].map((input, i) => el('label', null, labels[i], input))),
+      count, results);
     main.querySelector('form').addEventListener('submit', event => event.preventDefault());
 
     const cards = [
@@ -332,7 +387,6 @@
       const term = search.value.trim().toLocaleLowerCase();
       const hash = params();
       const selection = cards.find(card => hash.get(card.kind) === card.id);
-      detail.replaceChildren();
       const hits = (card, entity) => {
         const decision = data.decisions[entity.instance.id];
         const targetNames = decision.targets.map(ref => targets.get(ref.id).name + ' ' + (ref.variant || ''));
@@ -342,45 +396,68 @@
         return (!filter.value || decision.disposition === filter.value) && text.includes(term);
       };
       if (selection) {
-        detail.replaceChildren(panel(heading(2, selection.name), feedbackLink(selection.kind, selection.id),
+        const cardId = selection.kind + ':' + selection.id;
+        if (activeCard !== cardId) {
+          variant.value = '';
+          theme.value = '';
+        }
+        activeCard = cardId;
+        const focus = document.activeElement;
+        const matches = selection.instances.filter(entity => hits(selection, entity)
+          && (!variant.value || (entity.instance.variant || 'Default') === variant.value)
+          && (!theme.value || (entity.instance.theme || 'Default') === theme.value));
+        detail.show(selection.name,
           selection.target ? [para(selection.target.description),
             para(link('design-system.html#target-' + selection.target.id, 'Open in Design System'))] : null,
-          para(selection.instances.length + ' source occurrences'),
-          el('div', { class: 'grid' }, selection.instances.filter(entity => hits(selection, entity)).map(entity =>
+          evidenceFilters, el('p', { role: 'status' }, matches.length + ' of ' + selection.instances.length + ' source occurrences'),
+          matches.length ? el('div', { class: 'grid' }, matches.map(entity =>
             el('article', { class: 'card' }, heading(3, entity.page.title),
               crop(entity, viewport.value) || para('No focused capture for this occurrence at ' + viewport.value + '.'),
               para([entity.instance.variant, entity.instance.theme].filter(Boolean).join(' · ') || 'Default presentation'),
               para(link(canvasLink(entity.instance.id), 'Open exact source occurrence')),
-              decisionDetails(entity.instance.id))))));
-      }
+              decisionDetails(entity.instance.id)))) : para('No source occurrences match these filters.'));
+        if ([viewport, variant, theme].includes(focus)) focus.focus();
+      } else detail.hide();
       results.replaceChildren(...cards.flatMap(card => {
         if (type.value !== 'all' && type.value !== card.kind) return [];
         const matching = card.instances.filter(entity => hits(card, entity)).length;
         if (!matching && (card.instances.length || filter.value || !card.name.toLocaleLowerCase().includes(term))) return [];
         visible += 1;
-        return [el('article', { class: 'card' }, heading(2, link(catalogLink(card.kind, card.id), card.name)),
+        return [el('article', { class: 'card' }, heading(2, el('button', { type: 'button',
+          'data-card': card.kind + ':' + card.id, onClick: () => { location.hash = catalogLink(card.kind, card.id).split('#')[1]; } },
+          card.name)),
           para(card.target ? card.target.kind + ' · ' + card.target.availability : 'Source family'),
           para(matching + ' of ' + card.instances.length + ' occurrences'))];
       }));
       count.textContent = visible + ' catalogue entries';
     }
-    [search, type, filter, viewport].forEach(input => input.addEventListener(input === search ? 'input' : 'change', show));
+    [search, type, filter, viewport, variant, theme].forEach(input => input.addEventListener(input === search ? 'input' : 'change', show));
     addEventListener('hashchange', show);
     show();
   }
 
   function buildPlan() {
     const query = el('input', { type: 'search', placeholder: 'Item, scope or prerequisite' });
-    const kind = el('select', null, [['', 'All work'], ['change', 'Shared changes'], ['assembly', 'Page assembly'], ['blocked', 'Blocked']].map(([value, label]) => el('option', { value }, label)));
+    const kind = el('select', { 'aria-label': 'Work type' }, [['', 'All work'], ['change', 'Shared changes'], ['assembly', 'Page assembly'], ['blocked', 'Blocked']].map(([value, label]) => el('option', { value }, label)));
     const roadmap = el('div', { class: 'roadmap', role: 'region', 'aria-label': 'Dependency roadmap', tabindex: 0 });
     const rows = el('tbody');
-    const detail = el('section', { 'aria-label': 'Work item details' });
-    const workLink = item => link(planLink(item.id), item.title);
+    let activeWork;
+    let opener;
+    const workLink = (item, surface) => link(planLink(item.id), item.title, {
+      'data-work': item.id, 'data-surface': surface,
+      onClick: surface ? () => { opener = { id: item.id, surface }; } : undefined,
+    });
+    const detail = detailDialog('work item', () => {
+      const candidates = [...main.querySelectorAll('[data-work]')];
+      const match = candidates.find(anchor => anchor.dataset.work === opener?.id && anchor.dataset.surface === opener.surface);
+      opener = undefined;
+      return match || candidates.find(anchor => anchor.dataset.work === activeWork) || query;
+    });
     const dependencies = item => item.dependsOn.length ? list(item.dependsOn.map(id => workLink(work.get(id)))) : para('No prerequisites recorded.');
     main.replaceChildren(heading(1, 'Build Plan'), para('Steps show prerequisite order.'),
       el('div', { class: 'filters' }, el('label', null, 'Search', query), el('label', null, 'Work type', kind),
         link('build-plan.json', 'Download Build Plan JSON', { download: '' })),
-      heading(2, 'Dependency roadmap'), roadmap, detail, heading(2, 'Bill of materials'),
+      heading(2, 'Dependency roadmap'), roadmap, heading(2, 'Bill of materials'),
       el('div', { class: 'table-scroll', tabindex: 0 }, el('table', null,
         el('thead', null, el('tr', null, ['Work item', 'Status', 'Wave / step', 'Required prerequisites', 'Pages affected']
           .map(label => el('th', { scope: 'col' }, label)))), rows)));
@@ -396,29 +473,29 @@
       const roadmapColumns = [...groups(visible, position)].map(([label, items]) => {
         const assembly = items.filter(item => item.kind === 'assembly');
         const changes = items.filter(item => item.kind === 'change');
-        const row = item => el('div', null, workLink(item), status(state(item)));
+        const row = item => el('div', null, workLink(item, 'roadmap'), status(state(item)));
         return el('section', { class: 'card' }, heading(3, label), changes.map(row),
           assembly.length ? el('details', { open: '' },
             el('summary', null, 'Page assembly · ' + assembly.length), assembly.map(row)) : null);
       });
       roadmap.replaceChildren(...(roadmapColumns.length ? roadmapColumns : [para('No work items match.')]));
-      rows.replaceChildren(...visible.map(item => el('tr', null, el('td', null, workLink(item)),
+      rows.replaceChildren(...visible.map(item => el('tr', null, el('td', null, workLink(item, 'table')),
         el('td', null, state(item)), el('td', null, position(item)), el('td', null, dependencies(item)),
         el('td', null, new Set(item.sourceIds.map(id => source.get(id).page.id)).size))));
-      detail.replaceChildren();
-      if (!selection) return;
+      if (!selection) { detail.hide(); return; }
+      activeWork = selection.id;
       const enables = data.plan.filter(item => item.dependsOn.includes(selection.id));
-      detail.replaceChildren(panel(heading(2, selection.title), feedbackLink('work', selection.id),
+      detail.show(selection.title,
         status(state(selection)), para(selection.description),
         selection.targetId ? para(link(catalogLink('target', selection.targetId), 'Open target in catalog')) : null,
         selection.blockedBy.length ? [heading(3, 'Blockers'), list(selection.blockedBy)] : null,
         heading(3, 'Required prerequisites'), dependencies(selection), heading(3, 'Downstream work'),
-        enables.length ? list(enables.map(workLink)) : para('No downstream work recorded.'),
+        enables.length ? list(enables.map(item => workLink(item))) : para('No downstream work recorded.'),
         selection.recommended?.length ? [heading(3, 'Recommended coordination'),
           list(selection.recommended.map(id => workLink(work.get(id))))] : null,
         heading(3, 'Source occurrences'), list(selection.sourceIds.map(id => link(canvasLink(id), source.get(id).name))),
         heading(3, 'Acceptance criteria'), list(selection.requirements),
-        heading(3, 'Test scenarios'), list(selection.scenarios)));
+        heading(3, 'Test scenarios'), list(selection.scenarios));
     }
     query.addEventListener('input', update);
     kind.addEventListener('change', update);
@@ -426,16 +503,26 @@
     update();
   }
 
-  const views = { 'dashboard.html': dashboard, 'index.html': canvas, 'catalog.html': catalogue, 'build-plan.html': buildPlan,
-    'feedback.html': () => window.renderFeedback({
-      el, link, heading, para, main, data, params, referenceLink,
+  function feedbackOptions(container, options = {}) {
+    return {
+      el, link, heading, para, main: container, data, referenceLink, ...options,
       references: {
+        page: id => pages.get(id)?.title,
+        section: id => {
+          const item = source.get(id);
+          if (item?.section?.id !== id || item.section.zone !== 'body') return undefined;
+          const ordered = orderedSections(item.page).filter(section => section.zone === 'body');
+          return item.page.title + ' · Section ' + (ordered.indexOf(item.section) + 1) + ' · ' + item.section.title;
+        },
         source: id => source.get(id)?.name,
         target: id => targets.get(id)?.name,
         family: id => [...source.values()].find(item => item.instance?.type === id)?.name,
         work: id => work.get(id)?.title,
       },
-    }),
+    };
+  }
+  const views = { 'dashboard.html': dashboard, 'index.html': canvas, 'catalog.html': catalogue, 'build-plan.html': buildPlan,
+    'feedback.html': () => window.renderFeedback(feedbackOptions(main)),
   };
   views[document.body.dataset.view]();
 })();

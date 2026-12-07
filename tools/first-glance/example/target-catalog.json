@@ -32,7 +32,9 @@
         }
       ],
       "allows": [
-        "body"
+        "body",
+        "header",
+        "footer"
       ]
     },
     {
@@ -145,6 +147,36 @@
           "kind": "declared",
           "reference": "Design library: Notice",
           "note": "Synthetic record for the offline workflow."
+        }
+      ]
+    },
+    {
+      "id": "header",
+      "kind": "slot",
+      "name": "Shared header",
+      "parent": "landing",
+      "description": "Global header for Trail Guide pages.",
+      "availability": "available",
+      "evidence": [
+        {
+          "kind": "declared",
+          "reference": "Design library",
+          "note": "Synthetic shared page chrome."
+        }
+      ]
+    },
+    {
+      "id": "footer",
+      "kind": "slot",
+      "name": "Shared footer",
+      "parent": "landing",
+      "description": "Global footer for Trail Guide pages.",
+      "availability": "available",
+      "evidence": [
+        {
+          "kind": "declared",
+          "reference": "Design library",
+          "note": "Synthetic shared page chrome."
         }
       ]
     }

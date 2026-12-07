@@ -35,12 +35,12 @@ function copyEntry(sourceRelative, targetRelative, destinationRoot) {
   fs.cpSync(sourcePath, targetPath, { recursive: true, force: true });
 }
 
-function createZip(bundleDir, zipPath) {
+function createZip(bundleDir, zipPath, preserveRoot = false) {
   if (fs.existsSync(zipPath)) {
     fs.rmSync(zipPath, { force: true });
   }
 
-  if (process.platform === 'win32') {
+  if (process.platform === 'win32' && !preserveRoot) {
     cp.execFileSync(
       'pwsh',
       [
@@ -59,17 +59,69 @@ function createZip(bundleDir, zipPath) {
     'bundle_dir = sys.argv[1]',
     'zip_path = sys.argv[2]',
     'with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:',
-    '    for current_root, _, files in os.walk(bundle_dir):',
-    '        for file_name in files:',
+    '    for current_root, directories, files in os.walk(bundle_dir):',
+    '        directories.sort()',
+    '        for file_name in sorted(files):',
     '            full_path = os.path.join(current_root, file_name)',
     '            rel_path = os.path.relpath(full_path, os.path.dirname(bundle_dir))',
     '            zf.write(full_path, rel_path)',
   ].join('\n');
 
-  cp.execFileSync('python3', ['-c', pythonZip, bundleDir, zipPath], {
+  cp.execFileSync(process.platform === 'win32' ? 'python' : 'python3',
+    ['-c', pythonZip, bundleDir, zipPath], {
     cwd: REPO_ROOT,
     stdio: 'inherit',
   });
+}
+
+function buildFirstGlanceAsset(releaseDir, flatDir, version, versionFile) {
+  const indexPath = path.join('static', 'skills', 'index.json');
+  const index = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, indexPath), 'utf8'));
+  const bundle = index.bundles.find((entry) => entry.id === 'first-glance');
+  const included = [
+    'LICENSE',
+    ...bundle.skills.map((skill) => skill.path),
+    'skills/first-glance',
+    'tools/first-glance',
+  ];
+  const tracked = cp.execFileSync('git', ['ls-files', '-z', '--', ...included], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+  }).split('\0').filter(Boolean);
+  const required = [
+    'LICENSE',
+    ...bundle.skills.map((skill) => skill.path),
+    'skills/first-glance/WORKFLOW.md',
+    bundle.example.guide,
+    bundle.example.dependencyFile,
+    ...bundle.example.arguments.filter((argument) => argument.startsWith('tools/')),
+  ];
+  for (const file of required) {
+    if (!tracked.includes(file)) throw new Error(`Missing tracked First Glance release file: ${file}`);
+  }
+  const bundleDir = path.join(releaseDir, `vibegov-first-glance-${version}`);
+  for (const file of tracked) {
+    const fullPath = path.join(REPO_ROOT, file);
+    const realPath = fs.realpathSync(fullPath);
+    if (!fs.lstatSync(fullPath).isFile() || realPath !== path.resolve(fullPath)) {
+      throw new Error(`First Glance release files must be regular files: ${file}`);
+    }
+    copyEntry(file, file, bundleDir);
+  }
+  copyEntry(indexPath, path.join('skills', 'index.json'), bundleDir);
+  fs.writeFileSync(path.join(bundleDir, 'VERSION.txt'), versionFile);
+  fs.writeFileSync(path.join(bundleDir, 'README.md'), [
+    '# VibeGov First Glance skills',
+    '',
+    'Read the [run guide](tools/first-glance/README.md) to generate and open the synthetic Trail Guide.',
+    'See [VERSION.txt](VERSION.txt) for the exact release and source commit.',
+    '',
+    ...bundle.skills.map((skill) => `- [${skill.id}](${skill.path})`),
+    '',
+  ].join('\n'));
+  const asset = path.join(flatDir, bundle.asset);
+  createZip(bundleDir, asset, true);
+  console.log(`Created First Glance skills asset: ${asset}`);
 }
 
 function walkFiles(dir, baseDir = dir) {
@@ -159,6 +211,7 @@ function main() {
 
   fs.writeFileSync(path.join(bundleDir, 'VERSION.txt'), versionFile);
   fs.writeFileSync(path.join(flatDir, 'VERSION.txt'), versionFile);
+  buildFirstGlanceAsset(releaseDir, flatDir, version, versionFile);
 
   const flatAssets = fs.readdirSync(flatDir).sort();
 

@@ -82,6 +82,20 @@
               "y": 302,
               "width": 900,
               "height": 52
+            },
+            {
+              "sourceId": "directory-header",
+              "x": 0,
+              "y": 0,
+              "width": 1000,
+              "height": 66
+            },
+            {
+              "sourceId": "directory-footer",
+              "x": 0,
+              "y": 692,
+              "width": 1000,
+              "height": 66
             }
           ]
         },
@@ -130,6 +144,20 @@
               "y": 302,
               "width": 540,
               "height": 52
+            },
+            {
+              "sourceId": "directory-header",
+              "x": 0,
+              "y": 0,
+              "width": 640,
+              "height": 66
+            },
+            {
+              "sourceId": "directory-footer",
+              "x": 0,
+              "y": 692,
+              "width": 640,
+              "height": 66
             }
           ]
         },
@@ -178,6 +206,20 @@
               "y": 302,
               "width": 296,
               "height": 52
+            },
+            {
+              "sourceId": "directory-header",
+              "x": 0,
+              "y": 0,
+              "width": 360,
+              "height": 66
+            },
+            {
+              "sourceId": "directory-footer",
+              "x": 0,
+              "y": 752,
+              "width": 360,
+              "height": 66
             }
           ]
         }
@@ -192,6 +234,16 @@
           "id": "directory-results",
           "title": "Trail results",
           "zone": "body"
+        },
+        {
+          "id": "directory-header",
+          "title": "Header",
+          "zone": "chrome"
+        },
+        {
+          "id": "directory-footer",
+          "title": "Footer",
+          "zone": "chrome"
         }
       ],
       "instances": [
@@ -306,6 +358,20 @@
               "y": 320,
               "width": 900,
               "height": 171
+            },
+            {
+              "sourceId": "safety-header",
+              "x": 0,
+              "y": 0,
+              "width": 1000,
+              "height": 66
+            },
+            {
+              "sourceId": "safety-footer",
+              "x": 0,
+              "y": 692,
+              "width": 1000,
+              "height": 66
             }
           ]
         },
@@ -353,6 +419,20 @@
               "y": 320,
               "width": 296,
               "height": 286
+            },
+            {
+              "sourceId": "safety-header",
+              "x": 0,
+              "y": 0,
+              "width": 360,
+              "height": 66
+            },
+            {
+              "sourceId": "safety-footer",
+              "x": 0,
+              "y": 752,
+              "width": 360,
+              "height": 66
             }
           ]
         }
@@ -367,6 +447,16 @@
           "id": "safety-results",
           "title": "Safety articles",
           "zone": "body"
+        },
+        {
+          "id": "safety-header",
+          "title": "Header",
+          "zone": "chrome"
+        },
+        {
+          "id": "safety-footer",
+          "title": "Footer",
+          "zone": "chrome"
         }
       ],
       "instances": [
