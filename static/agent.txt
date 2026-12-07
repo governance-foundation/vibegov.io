@@ -18,6 +18,11 @@ bootstrap contract:
 - bootstrap must use one canonical contract with explicit mode selection: init, update, or review
 - bootstrap is not complete for a GitHub-hosted repo when only the .governance scaffold exists
 
+optional skills:
+- discover downloadable skills at https://vibegov.io/skills/index.json
+- choose the First Glance bundle for design system discovery or site import analysis and follow its synthetic walkthrough
+- adopt optional skills only when the project needs them
+
 mode behavior:
 - init: create missing bootstrap state using the canonical contract
 - update: repair or normalize existing bootstrap state using the same canonical contract

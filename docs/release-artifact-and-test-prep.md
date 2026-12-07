@@ -111,6 +111,21 @@ Notes:
 - `release-info.json` is local build metadata used by automation.
 - the Docusaurus `build/` output is for Pages deployment, not the GitHub release assets.
 
+## First Glance skills bundle
+
+[Download the First Glance bundle](https://github.com/governance-foundation/vibegov.io/releases/latest/download/vibegov-first-glance.zip). It contains Design System Discovery, Site Import Analysis, the offline reviewer, and the synthetic Trail Guide example. Adoption is opt-in. Agents can discover it through the [machine-readable skills index](/skills/index.json).
+
+To pin a version, download the same named asset from a specific [VibeGov release](https://github.com/governance-foundation/vibegov.io/releases). The ZIP contains `VERSION.txt` with the release version and exact source commit.
+
+Extract the entire ZIP. From the extracted folder, use Python 3.10 or newer:
+
+```text
+python -m pip install -r tools/first-glance/requirements.txt
+python -B tools/first-glance/first_glance.py review --catalog tools/first-glance/example/target-catalog.json --inventory tools/first-glance/example/source-inventory.json --mapping tools/first-glance/example/mapping.json --out dist/trail-guide-scaffold
+```
+
+Open `dist/trail-guide-scaffold/dashboard.html`. The enclosed `tools/first-glance/README.md` walks through the Canvas, Component Catalog, Build Plan, and page or Section feedback.
+
 ## GitHub release behavior
 
 The GitHub release workflow should run on **every `main` push** and may also be run manually when needed.

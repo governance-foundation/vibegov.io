@@ -1,0 +1,496 @@
+{
+  "schemaVersion": 1,
+  "revision": "trail-source-v1",
+  "site": "Trail Guide",
+  "viewports": [
+    {
+      "id": "desktop",
+      "width": 1000,
+      "height": 640
+    },
+    {
+      "id": "tablet",
+      "width": 640,
+      "height": 780
+    },
+    {
+      "id": "mobile",
+      "width": 360,
+      "height": 700
+    }
+  ],
+  "pages": [
+    {
+      "id": "directory",
+      "path": "/directory",
+      "title": "Find a trail",
+      "locale": "en",
+      "publication": "public",
+      "dependencies": [
+        "Trail feed contract pending"
+      ],
+      "evidence": [
+        {
+          "kind": "declared",
+          "reference": "Synthetic page record",
+          "note": "Synthetic record for the offline workflow."
+        }
+      ],
+      "captures": [
+        {
+          "viewportId": "desktop",
+          "status": "captured",
+          "requestedUrl": "https://trails.example/directory",
+          "finalUrl": "https://trails.example/directory",
+          "capturedFrom": "Synthetic fixture",
+          "reference": "Find a trail / desktop",
+          "width": 1000,
+          "height": 760,
+          "asset": "directory-desktop.png",
+          "rectangles": [
+            {
+              "sourceId": "directory-intro",
+              "x": 36,
+              "y": 98,
+              "width": 928,
+              "height": 120
+            },
+            {
+              "sourceId": "directory-results",
+              "x": 36,
+              "y": 248,
+              "width": 928,
+              "height": 422
+            },
+            {
+              "sourceId": "directory-heading",
+              "x": 50,
+              "y": 123,
+              "width": 900,
+              "height": 42
+            },
+            {
+              "sourceId": "directory-tiles",
+              "x": 50,
+              "y": 371,
+              "width": 900,
+              "height": 171
+            },
+            {
+              "sourceId": "directory-filters",
+              "x": 50,
+              "y": 302,
+              "width": 900,
+              "height": 52
+            },
+            {
+              "sourceId": "directory-header",
+              "x": 0,
+              "y": 0,
+              "width": 1000,
+              "height": 66
+            },
+            {
+              "sourceId": "directory-footer",
+              "x": 0,
+              "y": 692,
+              "width": 1000,
+              "height": 66
+            }
+          ]
+        },
+        {
+          "viewportId": "tablet",
+          "status": "captured",
+          "requestedUrl": "https://trails.example/directory",
+          "finalUrl": "https://trails.example/directory",
+          "capturedFrom": "Synthetic fixture",
+          "reference": "Find a trail / tablet",
+          "width": 640,
+          "height": 760,
+          "asset": "directory-tablet.png",
+          "rectangles": [
+            {
+              "sourceId": "directory-intro",
+              "x": 36,
+              "y": 98,
+              "width": 568,
+              "height": 120
+            },
+            {
+              "sourceId": "directory-results",
+              "x": 36,
+              "y": 248,
+              "width": 568,
+              "height": 422
+            },
+            {
+              "sourceId": "directory-heading",
+              "x": 50,
+              "y": 123,
+              "width": 540,
+              "height": 42
+            },
+            {
+              "sourceId": "directory-tiles",
+              "x": 50,
+              "y": 371,
+              "width": 540,
+              "height": 171
+            },
+            {
+              "sourceId": "directory-filters",
+              "x": 50,
+              "y": 302,
+              "width": 540,
+              "height": 52
+            },
+            {
+              "sourceId": "directory-header",
+              "x": 0,
+              "y": 0,
+              "width": 640,
+              "height": 66
+            },
+            {
+              "sourceId": "directory-footer",
+              "x": 0,
+              "y": 692,
+              "width": 640,
+              "height": 66
+            }
+          ]
+        },
+        {
+          "viewportId": "mobile",
+          "status": "captured",
+          "requestedUrl": "https://trails.example/directory",
+          "finalUrl": "https://trails.example/directory",
+          "capturedFrom": "Synthetic fixture",
+          "reference": "Find a trail / mobile",
+          "width": 360,
+          "height": 820,
+          "asset": "directory-mobile.png",
+          "rectangles": [
+            {
+              "sourceId": "directory-intro",
+              "x": 18,
+              "y": 98,
+              "width": 324,
+              "height": 120
+            },
+            {
+              "sourceId": "directory-results",
+              "x": 18,
+              "y": 248,
+              "width": 324,
+              "height": 482
+            },
+            {
+              "sourceId": "directory-heading",
+              "x": 32,
+              "y": 123,
+              "width": 296,
+              "height": 42
+            },
+            {
+              "sourceId": "directory-tiles",
+              "x": 32,
+              "y": 371,
+              "width": 296,
+              "height": 286
+            },
+            {
+              "sourceId": "directory-filters",
+              "x": 32,
+              "y": 302,
+              "width": 296,
+              "height": 52
+            },
+            {
+              "sourceId": "directory-header",
+              "x": 0,
+              "y": 0,
+              "width": 360,
+              "height": 66
+            },
+            {
+              "sourceId": "directory-footer",
+              "x": 0,
+              "y": 752,
+              "width": 360,
+              "height": 66
+            }
+          ]
+        }
+      ],
+      "sections": [
+        {
+          "id": "directory-intro",
+          "title": "Introduction",
+          "zone": "body"
+        },
+        {
+          "id": "directory-results",
+          "title": "Trail results",
+          "zone": "body"
+        },
+        {
+          "id": "directory-header",
+          "title": "Header",
+          "zone": "chrome"
+        },
+        {
+          "id": "directory-footer",
+          "title": "Footer",
+          "zone": "chrome"
+        }
+      ],
+      "instances": [
+        {
+          "id": "directory-heading",
+          "parent": "directory-intro",
+          "type": "Page heading",
+          "description": "Find a trail",
+          "evidence": [
+            {
+              "kind": "declared",
+              "reference": "Synthetic content record",
+              "note": "Synthetic record for the offline workflow."
+            }
+          ]
+        },
+        {
+          "id": "directory-tiles",
+          "parent": "directory-results",
+          "type": "Linked tiles",
+          "description": "Reusable legacy list.",
+          "evidence": [
+            {
+              "kind": "declared",
+              "reference": "Synthetic content record",
+              "note": "Synthetic record for the offline workflow."
+            }
+          ],
+          "variant": "Legacy linked tiles",
+          "theme": "Light"
+        },
+        {
+          "id": "directory-filters",
+          "parent": "directory-results",
+          "type": "Difficulty controls",
+          "description": "Select trail difficulty.",
+          "evidence": [
+            {
+              "kind": "declared",
+              "reference": "Synthetic content record",
+              "note": "Synthetic record for the offline workflow."
+            }
+          ]
+        },
+        {
+          "id": "directory-feed",
+          "parent": "directory-tiles",
+          "type": "Trail feed reference",
+          "description": "Source contract unavailable.",
+          "evidence": [
+            {
+              "kind": "unverified",
+              "reference": "Unresolved feed pointer",
+              "note": "Synthetic record for the offline workflow."
+            }
+          ]
+        }
+      ],
+      "cohort": "Primary",
+      "wave": 1
+    },
+    {
+      "id": "safety",
+      "path": "/safety",
+      "title": "Stay safe outdoors",
+      "locale": "en",
+      "publication": "public",
+      "dependencies": [],
+      "evidence": [
+        {
+          "kind": "declared",
+          "reference": "Synthetic page record",
+          "note": "Synthetic record for the offline workflow."
+        }
+      ],
+      "captures": [
+        {
+          "viewportId": "desktop",
+          "status": "captured",
+          "requestedUrl": "https://trails.example/safety",
+          "finalUrl": "https://trails.example/safety",
+          "capturedFrom": "Synthetic fixture",
+          "reference": "Stay safe outdoors / desktop",
+          "width": 1000,
+          "height": 760,
+          "asset": "safety-desktop.png",
+          "rectangles": [
+            {
+              "sourceId": "safety-intro",
+              "x": 36,
+              "y": 98,
+              "width": 928,
+              "height": 120
+            },
+            {
+              "sourceId": "safety-results",
+              "x": 36,
+              "y": 248,
+              "width": 928,
+              "height": 422
+            },
+            {
+              "sourceId": "safety-heading",
+              "x": 50,
+              "y": 123,
+              "width": 900,
+              "height": 42
+            },
+            {
+              "sourceId": "safety-tiles",
+              "x": 50,
+              "y": 320,
+              "width": 900,
+              "height": 171
+            },
+            {
+              "sourceId": "safety-header",
+              "x": 0,
+              "y": 0,
+              "width": 1000,
+              "height": 66
+            },
+            {
+              "sourceId": "safety-footer",
+              "x": 0,
+              "y": 692,
+              "width": 1000,
+              "height": 66
+            }
+          ]
+        },
+        {
+          "viewportId": "tablet",
+          "status": "missing",
+          "requestedUrl": "https://trails.example/safety",
+          "reason": "The fixture has no tablet capture for this route."
+        },
+        {
+          "viewportId": "mobile",
+          "status": "captured",
+          "requestedUrl": "https://trails.example/safety",
+          "finalUrl": "https://trails.example/safety",
+          "capturedFrom": "Synthetic fixture",
+          "reference": "Stay safe outdoors / mobile",
+          "width": 360,
+          "height": 820,
+          "asset": "safety-mobile.png",
+          "rectangles": [
+            {
+              "sourceId": "safety-intro",
+              "x": 18,
+              "y": 98,
+              "width": 324,
+              "height": 120
+            },
+            {
+              "sourceId": "safety-results",
+              "x": 18,
+              "y": 248,
+              "width": 324,
+              "height": 482
+            },
+            {
+              "sourceId": "safety-heading",
+              "x": 32,
+              "y": 123,
+              "width": 296,
+              "height": 42
+            },
+            {
+              "sourceId": "safety-tiles",
+              "x": 32,
+              "y": 320,
+              "width": 296,
+              "height": 286
+            },
+            {
+              "sourceId": "safety-header",
+              "x": 0,
+              "y": 0,
+              "width": 360,
+              "height": 66
+            },
+            {
+              "sourceId": "safety-footer",
+              "x": 0,
+              "y": 752,
+              "width": 360,
+              "height": 66
+            }
+          ]
+        }
+      ],
+      "sections": [
+        {
+          "id": "safety-intro",
+          "title": "Introduction",
+          "zone": "body"
+        },
+        {
+          "id": "safety-results",
+          "title": "Safety articles",
+          "zone": "body"
+        },
+        {
+          "id": "safety-header",
+          "title": "Header",
+          "zone": "chrome"
+        },
+        {
+          "id": "safety-footer",
+          "title": "Footer",
+          "zone": "chrome"
+        }
+      ],
+      "instances": [
+        {
+          "id": "safety-heading",
+          "parent": "safety-intro",
+          "type": "Page heading",
+          "description": "Stay safe outdoors",
+          "evidence": [
+            {
+              "kind": "declared",
+              "reference": "Synthetic content record",
+              "note": "Synthetic record for the offline workflow."
+            }
+          ]
+        },
+        {
+          "id": "safety-tiles",
+          "parent": "safety-results",
+          "type": "Linked tiles",
+          "description": "Reusable legacy list.",
+          "evidence": [
+            {
+              "kind": "declared",
+              "reference": "Synthetic content record",
+              "note": "Synthetic record for the offline workflow."
+            }
+          ],
+          "variant": "Legacy linked tiles",
+          "theme": "Light"
+        }
+      ],
+      "cohort": "Secondary",
+      "wave": 2
+    }
+  ]
+}

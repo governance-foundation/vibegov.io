@@ -1,0 +1,37 @@
+# First Glance Canvas scaffold
+
+Generate an offline review from a target catalogue, a source inventory, and reviewed mapping decisions. The scaffold contains a portable Python generator, a browser viewer, schemas, and a synthetic Trail Guide fixture.
+
+## Run the example
+
+From the repository root, with Python 3.10 or later:
+
+```text
+python -m pip install -r tools/first-glance/requirements.txt
+python tools/first-glance/first_glance.py review --catalog tools/first-glance/example/target-catalog.json --inventory tools/first-glance/example/source-inventory.json --mapping tools/first-glance/example/mapping.json --out dist/trail-guide-scaffold
+```
+
+Open `dist/trail-guide-scaffold/dashboard.html` in a browser. Keep the generated files together. For review across multiple tabs, a local server can provide a common storage origin. From inside the generated directory, run `python -m http.server 8765 --bind 127.0.0.1` and open `http://127.0.0.1:8765/dashboard.html`.
+
+1. Open the Canvas and choose **Find a trail**. Select **Section 2**, then **Linked tiles**. The selected Section spans the capture width and stays highlighted across all three views. Open **Global** in the inspector to find the shared header and footer.
+2. Open the Component Catalog from the inspector. Switch the evidence viewport to **tablet** to see the explicit missing crop for the safety page.
+3. Open **Support secondary labels in tile lists** in the Build Plan. It is one shared change with evidence from both routes. The directory assembly has a separate feed blocker.
+4. Return to the Canvas. Select **Give Feedback** on the page overview or a numbered Section. The modal displays the page or Section it belongs to and preserves the Canvas selection when closed. Use **Export Feedback** to download JSON, then import it in a clean session to reopen the same page or Section.
+
+The same dashboard links to the independent **Design System**. Use the `catalog` command for a standalone catalogue generated without a source inventory.
+
+## Use with another project
+
+Supply files matching the [shared contracts](../../skills/first-glance/WORKFLOW.md#artifact-contract), using `example/` as a worked fixture. Keep stable page, Section, instance and capability IDs. Approved PNG evidence resolves relative to the inventory. The tool checks geometry and mappings and emits separate capture assets so each view loads only the evidence it needs.
+
+`wave` is an optional rollout grouping for source pages and shared changes. Required dependencies determine steps and propagate blockers. Recommended coordination has no effect on step ordering. Missing evidence, incomplete authoring, and delivery acceptance can be reviewed independently.
+
+Feedback imports and exports use the [feedback schema](schemas/feedback.schema.json). Unresolved or older-snapshot references stay visible. Feedback stays local until someone shares the exported JSON. Browser storage availability depends on the browser and origin.
+
+## Verify changes
+
+```text
+python -B tools/first-glance/test_first_glance.py
+```
+
+For the browser acceptance check, install Playwright in your test environment and run `python -m playwright install chromium`. Then pass the generated directory to `python -B tools/first-glance/test_browser.py dist/trail-guide-scaffold`. Add `--channel msedge` to use an existing compatible browser.

@@ -42,6 +42,11 @@ jobs:
       - name: Build release bundle
         run: npm run release:build
 
+      - name: Check First Glance asset
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: test -s "artifacts/release/$VERSION/flat/vibegov-first-glance.zip"
+
       - name: Create git tag if missing
         env:
           VERSION: ${{ steps.version.outputs.version }}

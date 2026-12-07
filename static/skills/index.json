@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "bundles": [
+    {
+      "id": "first-glance",
+      "name": "First Glance Canvas and migration review",
+      "description": "Inventory a target design system and map a source site into a review canvas, component catalogue, and dependency plan.",
+      "installation": "opt-in",
+      "releasePage": "https://github.com/governance-foundation/vibegov.io/releases/latest",
+      "download": "https://github.com/governance-foundation/vibegov.io/releases/latest/download/vibegov-first-glance.zip",
+      "asset": "vibegov-first-glance.zip",
+      "versionFile": "VERSION.txt",
+      "documentation": "https://vibegov.io/docs/release-artifact-and-test-prep/#first-glance-skills-bundle",
+      "skills": [
+        {
+          "id": "design-system-discovery",
+          "path": "skills/design-system-discovery/SKILL.md"
+        },
+        {
+          "id": "site-import-analysis",
+          "path": "skills/site-import-analysis/SKILL.md"
+        }
+      ],
+      "example": {
+        "guide": "tools/first-glance/README.md",
+        "pythonMinimum": "3.10",
+        "dependencyFile": "tools/first-glance/requirements.txt",
+        "arguments": [
+          "-B",
+          "tools/first-glance/first_glance.py",
+          "review",
+          "--catalog",
+          "tools/first-glance/example/target-catalog.json",
+          "--inventory",
+          "tools/first-glance/example/source-inventory.json",
+          "--mapping",
+          "tools/first-glance/example/mapping.json",
+          "--out",
+          "dist/trail-guide-scaffold"
+        ],
+        "open": "dist/trail-guide-scaffold/dashboard.html"
+      }
+    }
+  ]
+}
