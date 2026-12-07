@@ -306,29 +306,36 @@ def design_system(target):
 <a href="feedback.html">Feedback Console</a>
 <a href="design-system.html" aria-current="page">Design System</a>
 </nav>
-<div class="actions">
-<div class="ds-paint-controls" role="group" aria-label="Paint seeds">
-<label>
-<input id="ds-seed-primary" type="color" value="{h(seeds.get('primary', '#006753'))}" aria-label="Primary seed">
-<input id="ds-seed-primary-hex" class="ds-hex" value="{h(seeds.get('primary', '#006753'))}" spellcheck="false" aria-label="Primary seed hex">
-</label>
-<label>
-<input id="ds-seed-secondary" type="color" value="{h(seeds.get('secondary', '#6E68A8'))}" aria-label="Secondary seed">
-<input id="ds-seed-secondary-hex" class="ds-hex" value="{h(seeds.get('secondary', '#6E68A8'))}" spellcheck="false" aria-label="Secondary seed hex">
-</label>
-<button class="button" type="button" id="ds-reset-paint">Reset</button>
-</div>
-<div role="group" aria-label="Theme">
-<button type="button" data-theme-toggle="light" aria-pressed="true">Light</button>
-<button type="button" data-theme-toggle="dark" aria-pressed="false">Dark</button>
-</div>
+<div class="actions theme-toggle" role="group" aria-label="Theme">
+<button class="button" type="button" data-theme-toggle="light" aria-pressed="true">Light</button>
+<button class="button" type="button" data-theme-toggle="dark" aria-pressed="false">Dark</button>
 </div>
 </header>
 
 <div class="ds-shell">
+<aside class="ds-sidebar" aria-label="Design System sidebar">
+<div class="ds-paint-controls" role="group" aria-labelledby="ds-colour-controls-title">
+<h2 id="ds-colour-controls-title">Colour seeds</h2>
+<div class="ds-seed">
+<span>Primary</span>
+<div class="ds-seed-inputs">
+<input id="ds-seed-primary" type="color" value="{h(seeds.get('primary', '#006753'))}" aria-label="Primary seed">
+<input id="ds-seed-primary-hex" class="ds-hex" value="{h(seeds.get('primary', '#006753'))}" spellcheck="false" aria-label="Primary seed hex">
+</div>
+</div>
+<div class="ds-seed">
+<span>Secondary</span>
+<div class="ds-seed-inputs">
+<input id="ds-seed-secondary" type="color" value="{h(seeds.get('secondary', '#6E68A8'))}" aria-label="Secondary seed">
+<input id="ds-seed-secondary-hex" class="ds-hex" value="{h(seeds.get('secondary', '#6E68A8'))}" spellcheck="false" aria-label="Secondary seed hex">
+</div>
+</div>
+<button class="button" type="button" id="ds-reset-paint">Reset</button>
+</div>
 <nav class="ds-toc" aria-label="Design system sections">
 <ol>{toc_items}</ol>
 </nav>
+</aside>
 <main id="main" class="ds-content" tabindex="-1">
 <div id="ds-mount">
 <p role="status">Loading design system&hellip;</p>
