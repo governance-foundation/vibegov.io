@@ -9,7 +9,9 @@
     "items"
   ],
   "properties": {
-    "schemaVersion": { "const": 1 },
+    "schemaVersion": {
+      "const": 1
+    },
     "targetRevision": {
       "type": "string",
       "minLength": 1
@@ -100,6 +102,18 @@
           "step": {
             "type": "integer",
             "minimum": 1
+          },
+          "wave": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "recommended": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "uniqueItems": true
           }
         },
         "additionalProperties": false

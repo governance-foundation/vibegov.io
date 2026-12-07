@@ -10,7 +10,9 @@
     "changes"
   ],
   "properties": {
-    "schemaVersion": { "const": 1 },
+    "schemaVersion": {
+      "const": 1
+    },
     "targetRevision": {
       "type": "string",
       "minLength": 1
@@ -49,7 +51,9 @@
           },
           "targets": {
             "type": "array",
-            "items": { "$ref": "common.schema.json#/$defs/target" },
+            "items": {
+              "$ref": "common.schema.json#/$defs/target"
+            },
             "uniqueItems": true
           },
           "reason": {
@@ -179,12 +183,27 @@
           },
           "blockers": {
             "type": "array",
-            "items": { "type": "string", "minLength": 1 },
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
             "uniqueItems": true
           },
           "targetId": {
             "type": "string",
             "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "wave": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "recommended": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "uniqueItems": true
           }
         },
         "additionalProperties": false

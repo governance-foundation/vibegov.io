@@ -219,7 +219,9 @@
               "reference": "Synthetic content record",
               "note": "Synthetic record for the offline workflow."
             }
-          ]
+          ],
+          "variant": "Legacy linked tiles",
+          "theme": "Light"
         },
         {
           "id": "directory-filters",
@@ -247,7 +249,9 @@
             }
           ]
         }
-      ]
+      ],
+      "cohort": "Primary",
+      "wave": 1
     },
     {
       "id": "safety",
@@ -390,9 +394,13 @@
               "reference": "Synthetic content record",
               "note": "Synthetic record for the offline workflow."
             }
-          ]
+          ],
+          "variant": "Legacy linked tiles",
+          "theme": "Light"
         }
-      ]
+      ],
+      "cohort": "Secondary",
+      "wave": 2
     }
   ]
 }

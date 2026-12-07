@@ -8,6 +8,7 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 
+from bundle import PAGES, bundle
 from first_glance import HERE, build_plan, catalogue, inventory, mapping, validators
 
 
@@ -16,7 +17,6 @@ class ReviewLinks(HTMLParser):
         super().__init__()
         self.ids = []
         self.fragments = []
-        self.images = []
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
@@ -25,8 +25,6 @@ class ReviewLinks(HTMLParser):
         href = attrs.get("href", "")
         if href.startswith("#"):
             self.fragments.append(href[1:])
-        if tag == "img":
-            self.images.append(attrs["src"])
 
 
 class FirstGlanceTest(unittest.TestCase):
@@ -59,17 +57,21 @@ class FirstGlanceTest(unittest.TestCase):
                 self.assertIn("Output already exists", retry.stderr)
 
             design = (directory / "catalog/design-system.html").read_text(encoding="utf-8")
-            review = (directory / "review/index.html").read_text(encoding="utf-8")
-            for html in (design, review):
-                links = ReviewLinks()
-                links.feed(html)
-                self.assertEqual(len(links.ids), len(set(links.ids)))
-                self.assertEqual(set(links.fragments) - set(links.ids), set())
-                self.assertIn("target-notice", links.ids)
-            self.assertEqual(len(links.images), 5)
-            self.assertTrue(all(img.startswith("data:image/png;base64,") for img in links.images))
-            self.assertIn("Unused in this review.", review)
-            self.assertIn("no tablet capture", review)
+            review = directory / "review"
+            links = ReviewLinks()
+            links.feed(design)
+            self.assertEqual(len(links.ids), len(set(links.ids)))
+            self.assertEqual(set(links.fragments) - set(links.ids), set())
+            self.assertIn("target-notice", links.ids)
+            for name in PAGES:
+                page = (review / name).read_text(encoding="utf-8")
+                self.assertIn(f'data-view="{name}"', page)
+            source = json.loads((review / "data.js").read_text(encoding="utf-8").partition("=")[2].strip().rstrip(";"))
+            self.assertEqual(len(list(review.glob("capture-*.png"))), 5)
+            self.assertNotIn("tablet", source["captures"]["safety"])
+            for captures in source["captures"].values():
+                for file in captures.values():
+                    self.assertTrue((review / file).is_file())
             plan = json.loads((directory / "review/build-plan.json").read_text(encoding="utf-8"))
             self.assertTrue(self.validators["build-plan"].is_valid(plan))
             work = {i["id"]: i for i in plan["items"]}
@@ -77,6 +79,7 @@ class FirstGlanceTest(unittest.TestCase):
             self.assertEqual(work["change-difficulty-filter"]["step"], 2)
             self.assertTrue(work["page-directory"]["blockedBy"])
             self.assertFalse(work["page-safety"]["blockedBy"])
+            self.assertEqual(work["page-safety"]["wave"], 2)
 
     def test_rejects_stale_mapping_and_incomplete_dispositions(self):
         stale = {**self.maps, "targetRevision": "wrong"}
@@ -131,6 +134,38 @@ class FirstGlanceTest(unittest.TestCase):
         self.assertEqual(work["change-tile-label"]["blockedBy"], ["Approved labels unavailable."])
         self.assertIn("change-tile-label", work["page-safety"]["blockedBy"])
         self.assertIn("change-tile-label", work["page-directory"]["blockedBy"])
+
+    def test_rejects_rollout_before_a_required_wave(self):
+        self.maps["changes"][0]["wave"] = 3
+        decisions, changes = self.map(self.maps)
+        with self.assertRaisesRegex(ValueError, "scheduled before a required wave"):
+            build_plan(self.maps, decisions, changes, self.nodes, self.source)
+
+    def test_an_unrelated_uncaptured_site_can_still_be_reviewed(self):
+        evidence = [{"kind": "declared", "reference": "Synthetic export", "note": "Source-only example."}]
+        target = {"schemaVersion": 1, "system": "Library", "revision": "library-target", "capabilities": [
+            {"id": "reading-room", "kind": "template", "name": "Reading room", "description": "Room guide.",
+             "availability": "available", "evidence": evidence},
+        ]}
+        source = {"schemaVersion": 1, "site": "Reading Rooms", "revision": "library-source",
+                  "viewports": [{"id": "kiosk", "width": 900, "height": 900}], "pages": [
+                      {"id": "library", "path": "/library", "title": "Library", "locale": "en",
+                       "publication": "draft", "dependencies": [], "evidence": evidence, "sections": [], "instances": [],
+                       "captures": [{"viewportId": "kiosk", "status": "missing", "reason": "No kiosk capture."}]},
+        ]}
+        mapping_data = {"schemaVersion": 1, "targetRevision": "library-target", "sourceRevision": "library-source",
+                        "decisions": [{"sourceId": "library", "disposition": "reuse", "targets": [{"id": "reading-room"}],
+                                       "reason": "Uses the room guide.", "transforms": [], "gaps": [], "changeIds": []}],
+                        "changes": []}
+        for schema, artifact in (("target-catalog", target), ("source-inventory", source), ("mapping", mapping_data)):
+            self.validators[schema].validate(artifact)
+        nodes, images = inventory(source, self.sample)
+        decisions, changes = mapping(mapping_data, target["revision"], source["revision"], catalogue(target), nodes)
+        plan = build_plan(mapping_data, decisions, changes, nodes, source)
+        output = bundle(source, target, decisions, images, plan)
+        self.assertFalse(any(name.startswith("capture-") for name in output))
+        self.assertIn("No kiosk capture.", output["data.js"])
+        self.assertEqual([item["id"] for item in plan["items"]], ["page-library"])
 
 
 if __name__ == "__main__":

@@ -10,7 +10,9 @@
     "pages"
   ],
   "properties": {
-    "schemaVersion": { "const": 1 },
+    "schemaVersion": {
+      "const": 1
+    },
     "revision": {
       "type": "string",
       "minLength": 1
@@ -95,7 +97,9 @@
           },
           "evidence": {
             "type": "array",
-            "items": { "$ref": "common.schema.json#/$defs/evidence" },
+            "items": {
+              "$ref": "common.schema.json#/$defs/evidence"
+            },
             "minItems": 1
           },
           "captures": {
@@ -121,7 +125,9 @@
                       "type": "string",
                       "pattern": "^[a-z][a-z0-9-]*$"
                     },
-                    "status": { "const": "captured" },
+                    "status": {
+                      "const": "captured"
+                    },
                     "requestedUrl": {
                       "type": "string",
                       "minLength": 1
@@ -201,7 +207,9 @@
                       "type": "string",
                       "pattern": "^[a-z][a-z0-9-]*$"
                     },
-                    "status": { "const": "missing" },
+                    "status": {
+                      "const": "missing"
+                    },
                     "reason": {
                       "type": "string",
                       "minLength": 1
@@ -229,7 +237,9 @@
                       "type": "string",
                       "pattern": "^[a-z][a-z0-9-]*$"
                     },
-                    "status": { "const": "mismatch" },
+                    "status": {
+                      "const": "mismatch"
+                    },
                     "reason": {
                       "type": "string",
                       "minLength": 1
@@ -314,12 +324,30 @@
                 },
                 "evidence": {
                   "type": "array",
-                  "items": { "$ref": "common.schema.json#/$defs/evidence" },
+                  "items": {
+                    "$ref": "common.schema.json#/$defs/evidence"
+                  },
                   "minItems": 1
+                },
+                "variant": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "theme": {
+                  "type": "string",
+                  "minLength": 1
                 }
               },
               "additionalProperties": false
             }
+          },
+          "cohort": {
+            "type": "string",
+            "minLength": 1
+          },
+          "wave": {
+            "type": "integer",
+            "minimum": 1
           }
         },
         "additionalProperties": false

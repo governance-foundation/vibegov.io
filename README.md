@@ -45,7 +45,7 @@ Then review the operational docs on the site:
 
 - [Design System Discovery](skills/design-system-discovery/SKILL.md) inventories target capabilities and generates a browsable design system.
 - [Site Import Analysis](skills/site-import-analysis/SKILL.md) maps a source site to a target catalogue and generates an offline First Glance Canvas and Build Plan.
-- The [shared workflow](skills/first-glance/WORKFLOW.md) includes schemas and a synthetic walkthrough that connects both skills.
+- The [shared workflow](skills/first-glance/WORKFLOW.md) connects both skills through the [First Glance Canvas scaffold](tools/first-glance/README.md) and its synthetic fixture.
 
 ---
 
