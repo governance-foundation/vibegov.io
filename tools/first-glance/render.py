@@ -337,10 +337,11 @@ def design_system(target):
 </div>
 
 <div class="ds-toast" role="status" aria-live="polite"></div>
+<div class="ds-poster-exit"><button type="button" id="ds-poster-exit">Close poster preview</button></div>
 <div class="ds-poster" id="ds-poster" hidden></div>
 
-<!-- Fallback anchor targets for static link validation -->
-<div hidden aria-hidden="true">
+<!-- Fallback anchor targets for static link validation (removed by JS) -->
+<div id="ds-fallback-anchors" hidden aria-hidden="true">
 <span id="ds-intro"></span><span id="ds-colour"></span><span id="ds-typography"></span>
 <span id="ds-shape"></span><span id="ds-motion"></span><span id="ds-icons"></span>
 <span id="ds-components"></span><span id="ds-export"></span>

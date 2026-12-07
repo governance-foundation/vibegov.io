@@ -219,7 +219,7 @@
     var plate = null;
     if (meta.hero && meta.hero.image) {
       plate = el("figure", { class: "ds-hero-plate" },
-        el("img", { src: meta.hero.image, alt: meta.hero.alt || "", width: "548", height: "680", loading: "lazy" }),
+        el("img", { class: "ds-hero-image", src: meta.hero.image, alt: meta.hero.alt || "", width: "548", height: "356", loading: "lazy" }),
         meta.hero.caption ? el("figcaption", { text: meta.hero.caption }) : null
       );
     }
@@ -552,9 +552,143 @@
         el("div", { class: "ds-export-panel" },
           el("header", null, el("h3", { text: "JSON" }), el("button", { class: "button", type: "button", text: "Copy", onClick: function () { copyText(json, "JSON"); } })),
           el("pre", { text: json })
+        ),
+        el("div", { class: "ds-export-panel ds-poster-actions" },
+          el("header", null, el("h3", { text: "Wall poster" })),
+          el("p", { text: "A3 landscape print-ready poster with ramps, roles, type specimen, shapes, calibration strips and colophon." }),
+          el("div", { class: "ds-btn-group" },
+            el("button", { class: "ds-btn ds-btn-primary", type: "button", id: "ds-print-poster", text: "Print poster" }),
+            el("button", { class: "ds-btn", type: "button", id: "ds-preview-poster", text: "Preview" })
+          )
         )
       )
     );
+  }
+
+  /* ---------- Poster ---------- */
+
+  function currentDate() {
+    var d = new Date();
+    return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  }
+
+  function renderPoster() {
+    var poster = $("#ds-poster");
+    if (!poster) return;
+    poster.innerHTML = "";
+    var meta = config.meta || {};
+    var pal = state.system.palettes;
+    var roles = state.system.roles.light;
+
+    function ramp(scale) {
+      var row = el("div", { class: "ds-poster-ramp" });
+      colorEngine.STEPS.forEach(function (step) {
+        var hex = scale[step].$value;
+        row.appendChild(el("div", { class: "ds-poster-swatch" },
+          el("i", { style: { background: hex } }),
+          el("span", { text: String(step) + "  " + hex })
+        ));
+      });
+      return row;
+    }
+
+    var cmyk = [["C", "#00A3E0"], ["M", "#EC008C"], ["Y", "#FFF200"], ["K", "#111111"]];
+    var cmykRow = el("div", { class: "ds-cal-cmyk" });
+    cmyk.forEach(function (c) { cmykRow.appendChild(el("i", { style: { background: c[1] }, title: c[0] })); });
+
+    var grey = el("div", { class: "ds-cal-grey" });
+    for (var i = 0; i <= 10; i++) {
+      var v = Math.round(255 * (i / 10));
+      var h = "#" + [v, v, v].map(function (n) { var s = n.toString(16); return s.length === 1 ? "0" + s : s; }).join("");
+      grey.appendChild(el("i", { style: { background: h } }));
+    }
+
+    var rolesRow = el("div", { class: "ds-poster-ramp", style: { "grid-template-columns": "repeat(" + ROLE_KEYS.length + ", 1fr)" } });
+    ROLE_KEYS.forEach(function (k) {
+      rolesRow.appendChild(el("div", { class: "ds-poster-swatch" },
+        el("i", { style: { background: roles[k].$value, height: "16mm" } }),
+        el("span", { text: k })
+      ));
+    });
+
+    var sheet = el("div", { class: "ds-poster-sheet" },
+      el("div", { class: "ds-crop-marks", "aria-hidden": "true" },
+        el("i", { class: "tl" }), el("i", { class: "tr" }), el("i", { class: "bl" }), el("i", { class: "br" }),
+        el("div", { class: "ds-reg-mark" }, el("b"))
+      ),
+      el("div", { class: "ds-poster-head" },
+        el("div", { class: "ds-who", text: meta.name || config.system }),
+        el("div", { class: "ds-meta", text: (meta.product || "") + "  ·  " + (config.revision || "") + "  ·  " + currentDate() })
+      ),
+      el("div", { class: "ds-poster-title", html: "Design <em>System</em>" }),
+      el("div", { class: "ds-poster-alphabet" },
+        el("div", { text: "ABCDEFGHIJKLMNOPQRSTUVWXYZ" }),
+        el("div", { text: "abcdefghijklmnopqrstuvwxyz  1234567890" })
+      ),
+      el("div", { class: "ds-poster-grid" },
+        el("div", { class: "ds-poster-ramps" },
+          el("div", null, el("div", { class: "ds-poster-ramp-label", text: "Accent  ·  " + state.seeds.primary }), ramp(pal.accent)),
+          el("div", null, el("div", { class: "ds-poster-ramp-label", text: "Secondary  ·  " + state.seeds.secondary }), ramp(pal.secondary)),
+          el("div", null, el("div", { class: "ds-poster-ramp-label", text: "Neutral" }), ramp(pal.neutral)),
+          el("div", null, el("div", { class: "ds-poster-ramp-label", text: "Roles  ·  light" }), rolesRow)
+        ),
+        el("div", { class: "ds-poster-side" },
+          el("div", { class: "ds-poster-type" },
+            meta.tagline || meta.name || config.system,
+            el("small", { text: "Seeds are painted in OKLCH. Colour roles derive automatically for AA contrast." })
+          ),
+          el("div", { class: "ds-poster-shapes" },
+            el("div", { class: "ds-poster-sq", style: { "border-radius": "var(--radius-sm)" } }),
+            el("div", { class: "ds-poster-sq", style: { "border-radius": "var(--radius-md)", background: "var(--accent)" } }),
+            el("div", { class: "ds-poster-sq", style: { "border-radius": "var(--radius-lg)", "box-shadow": "var(--shadow-2)" } })
+          ),
+          el("div", { class: "ds-poster-btns" },
+            el("button", { class: "ds-btn ds-btn-primary ds-btn-sm", type: "button", text: "Primary" }),
+            el("button", { class: "ds-btn ds-btn-sm", type: "button", text: "Secondary" })
+          ),
+          el("div", { class: "ds-poster-measure", "aria-hidden": "true" },
+            el("span", { text: "Space" }),
+            el("b", { style: { width: "4mm" } }),
+            el("b", { style: { width: "8mm" } }),
+            el("b", { style: { width: "16mm" } }),
+            el("b", { style: { width: "24mm" } }),
+            el("b", { style: { width: "32mm" } })
+          )
+        )
+      ),
+      el("div", { class: "ds-poster-quote", text: meta.tagline || meta.name || config.system }),
+      el("div", { class: "ds-poster-foot" },
+        cmykRow,
+        el("div", null, grey, el("div", { class: "ds-cal-lines", "aria-hidden": "true" },
+          el("b", { class: "fine" }), el("b", { class: "fine" }), el("b"), el("b", { class: "mid" }), el("b", { class: "heavy" })
+        )),
+        el("div", { class: "ds-colophon" },
+          el("strong", { text: (meta.name || config.system) + "  ·  Design system poster" }),
+          el("div", { text: "Painted from " + state.seeds.primary + " and " + state.seeds.secondary + ". A3 landscape. Print colour exactly. " + currentDate() + "." })
+        )
+      )
+    );
+    poster.appendChild(sheet);
+  }
+
+  function openPoster() {
+    applyVars(state.system, "light");
+    renderPoster();
+    document.body.classList.add("ds-poster-mode");
+    var poster = $("#ds-poster");
+    if (poster) poster.removeAttribute("hidden");
+  }
+
+  function closePoster() {
+    document.body.classList.remove("ds-poster-mode");
+    applyVars(state.system, state.theme);
+  }
+
+  function printPoster() {
+    openPoster();
+    setTimeout(function () {
+      window.print();
+    }, 80);
   }
 
   function renderAll() {
@@ -656,6 +790,29 @@
         if (secondaryHex) secondaryHex.value = config.seeds.secondary;
       });
     }
+
+    var exitPosterBtn = $("#ds-poster-exit");
+    if (exitPosterBtn) {
+      exitPosterBtn.addEventListener("click", closePoster);
+    }
+    window.addEventListener("afterprint", function () {
+      /* Keep poster open so user can see result */
+    });
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && document.body.classList.contains("ds-poster-mode")) closePoster();
+    });
+  }
+
+  function bindPosterControls() {
+    var printPosterBtn = $("#ds-print-poster");
+    var previewPosterBtn = $("#ds-preview-poster");
+
+    if (printPosterBtn) {
+      printPosterBtn.addEventListener("click", printPoster);
+    }
+    if (previewPosterBtn) {
+      previewPosterBtn.addEventListener("click", openPoster);
+    }
   }
 
   function boot() {
@@ -664,10 +821,14 @@
     if (saved === "dark" || saved === "light") state.theme = saved;
     else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) state.theme = "dark";
 
+    var fallback = $("#ds-fallback-anchors");
+    if (fallback) fallback.remove();
+
     deriveAndApply();
     bindControls();
     updateThemeControls();
     renderAll();
+    bindPosterControls();
   }
 
   window.DesignSystemEasel = {
@@ -676,7 +837,10 @@
     setTheme: setTheme,
     getState: function () { return state; },
     cssExport: cssExport,
-    jsonExport: jsonExport
+    jsonExport: jsonExport,
+    openPoster: openPoster,
+    closePoster: closePoster,
+    printPoster: printPoster
   };
 
   if (document.readyState === "loading") {
