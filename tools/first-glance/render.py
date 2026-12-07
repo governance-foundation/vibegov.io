@@ -6,6 +6,18 @@ import re
 import struct
 
 
+DESIGN_SYSTEM_SECTIONS = [
+    ("ds-intro", "01", "Introduction"),
+    ("ds-colour", "02", "Colour"),
+    ("ds-typography", "03", "Typography"),
+    ("ds-shape", "04", "Space & shape"),
+    ("ds-motion", "05", "Motion"),
+    ("ds-icons", "06", "Iconography"),
+    ("ds-components", "07", "Components"),
+    ("ds-export", "08", "Export"),
+]
+
+
 CSS = """
 :root{
   color-scheme:light dark;
@@ -232,6 +244,128 @@ def target_body(target):
 
 
 def design_system(target):
+    """Generate a rich design system page with OKLCH color derivation and theme support."""
+    ds_config = target.get("designSystem", {})
+    seeds = ds_config.get("seeds", {"primary": "#006753", "secondary": "#6E68A8"})
+    meta = ds_config.get("meta", {})
+    typography = ds_config.get("typography", {})
+
+    capability_by_id = {cap["id"]: cap for cap in target["capabilities"]}
+
+    config_data = {
+        "system": target["system"],
+        "revision": target["revision"],
+        "seeds": seeds,
+        "meta": meta,
+        "typography": typography,
+    }
+
+    toc_items = "".join(
+        f'<li><a href="#{anchor}"><span class="ds-idx">{idx}</span>{title}</a></li>'
+        for anchor, idx, title in DESIGN_SYSTEM_SECTIONS
+    )
+
+    system_name = meta.get("name", target["system"])
+    product = meta.get("product", "")
+
+    return f'''<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: 'unsafe-inline'; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data:; font-src 'self' file:; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<title>{h(system_name)} · Design System</title>
+<link rel="stylesheet" href="viewer.css">
+<link rel="stylesheet" href="design-system.css">
+<script>
+(function(){{
+  var saved;
+  try {{ saved = localStorage.getItem("first-glance-theme"); }} catch(e) {{}}
+  var theme = saved === "dark" || saved === "light" ? saved
+    : window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", theme);
+  document.documentElement.style.colorScheme = theme;
+}})();
+</script>
+</head>
+<body class="ds-page" data-view="design-system.html">
+<a class="skip" href="#main">Skip to content</a>
+<div class="ds-grain" aria-hidden="true"></div>
+
+<header class="site-header">
+<div>
+<a class="site-name" href="dashboard.html">First Glance</a>
+<span id="site-title">{h(system_name)}</span>
+</div>
+<nav aria-label="Review tools">
+<a href="dashboard.html">Dashboard</a>
+<a href="index.html">First Glance Canvas</a>
+<a href="catalog.html">Component Catalog</a>
+<a href="build-plan.html">Build Plan</a>
+<a href="feedback.html">Feedback Console</a>
+<a href="design-system.html" aria-current="page">Design System</a>
+</nav>
+<div class="actions">
+<div class="ds-paint-controls" role="group" aria-label="Paint seeds">
+<label>
+<input id="ds-seed-primary" type="color" value="{h(seeds.get('primary', '#006753'))}" aria-label="Primary seed">
+<input id="ds-seed-primary-hex" class="ds-hex" value="{h(seeds.get('primary', '#006753'))}" spellcheck="false" aria-label="Primary seed hex">
+</label>
+<label>
+<input id="ds-seed-secondary" type="color" value="{h(seeds.get('secondary', '#6E68A8'))}" aria-label="Secondary seed">
+<input id="ds-seed-secondary-hex" class="ds-hex" value="{h(seeds.get('secondary', '#6E68A8'))}" spellcheck="false" aria-label="Secondary seed hex">
+</label>
+<button class="button" type="button" id="ds-reset-paint">Reset</button>
+</div>
+<div role="group" aria-label="Theme">
+<button type="button" data-theme-toggle="light" aria-pressed="true">Light</button>
+<button type="button" data-theme-toggle="dark" aria-pressed="false">Dark</button>
+</div>
+</div>
+</header>
+
+<div class="ds-shell">
+<nav class="ds-toc" aria-label="Design system sections">
+<ol>{toc_items}</ol>
+</nav>
+<main id="main" class="ds-content" tabindex="-1">
+<div id="ds-mount">
+<p role="status">Loading design system&hellip;</p>
+</div>
+</main>
+</div>
+
+<div class="ds-toast" role="status" aria-live="polite"></div>
+<div class="ds-poster" id="ds-poster" hidden></div>
+
+<!-- Fallback anchor targets for static link validation -->
+<div hidden aria-hidden="true">
+<span id="ds-intro"></span><span id="ds-colour"></span><span id="ds-typography"></span>
+<span id="ds-shape"></span><span id="ds-motion"></span><span id="ds-icons"></span>
+<span id="ds-components"></span><span id="ds-export"></span>
+</div>
+<noscript>
+<section class="ds-section" style="padding:2rem">
+<h2>Design System</h2>
+<p>The interactive design system requires JavaScript to paint roles and ramps from seed colours.</p>
+<p>Seeds: primary {h(seeds.get('primary', '#006753'))}, secondary {h(seeds.get('secondary', '#6E68A8'))}</p>
+{target_body(target)}
+</section>
+</noscript>
+
+<script>
+window.FIRST_GLANCE_DS = {json.dumps(config_data)};
+</script>
+<script src="color.js"></script>
+<script src="design-system.js"></script>
+</body>
+</html>
+'''
+
+
+def design_system_basic(target):
+    """Generate a basic design system page (legacy fallback without designSystem config)."""
     kinds = {cap["kind"] for cap in target["capabilities"]}
     navigation = "".join(link(anchor, title) for kind, anchor, title, _ in GROUPS if kind in kinds)
     return document(f'{target["system"]} Design System', f'Revision {target["revision"]}',

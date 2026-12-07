@@ -7,6 +7,29 @@
     main.textContent = 'Review data is unavailable. Regenerate the bundle and keep its files together.';
     return;
   }
+
+  function initThemeToggle() {
+    const updateButtons = () => {
+      document.querySelectorAll('[data-theme-toggle]').forEach(btn => {
+        const isActive = btn.dataset.themeToggle === document.documentElement.getAttribute('data-theme');
+        btn.setAttribute('aria-pressed', String(isActive));
+      });
+    };
+
+    document.querySelectorAll('[data-theme-toggle]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const theme = btn.dataset.themeToggle;
+        document.documentElement.setAttribute('data-theme', theme);
+        document.documentElement.style.colorScheme = theme;
+        try { localStorage.setItem('first-glance-theme', theme); } catch (e) { /* ignore */ }
+        updateButtons();
+      });
+    });
+
+    updateButtons();
+  }
+
+  initThemeToggle();
   document.querySelector('#site-title').textContent = data.site;
   const byId = items => new Map(items.map(item => [item.id, item]));
   const pages = byId(data.pages);

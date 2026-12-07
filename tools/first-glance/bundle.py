@@ -6,6 +6,19 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 GANTT_ASSETS = ("frappe-gantt.umd.js", "frappe-gantt.css", "frappe-gantt-license.txt")
+DS_DIR = HERE / "viewer" / "design-system"
+DS_FONTS = [
+    "Fraunces-400-normal.woff2",
+    "Fraunces-400-italic.woff2",
+    "Newsreader-400-normal.woff2",
+    "Newsreader-400-italic.woff2",
+    "IBMPlexSans-400-normal.woff2",
+    "IBMPlexSans-400-italic.woff2",
+    "IBMPlexMono-400-normal.woff2",
+    "IBMPlexMono-500-normal.woff2",
+    "SourceSans3-400-normal.woff2",
+    "SourceSans3-400-italic.woff2",
+]
 PAGES = {
     "dashboard.html": "Dashboard",
     "index.html": "First Glance Canvas",
@@ -30,9 +43,20 @@ def shell(path, title):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: 'unsafe-inline'; style-src 'self' file: 'unsafe-inline'; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
 <title>{escape(title)} · First Glance</title>
 {gantt}<link rel="stylesheet" href="viewer.css">
+<script>
+(function(){{
+  var saved;
+  try {{ saved = localStorage.getItem("first-glance-theme"); }} catch(e) {{}}
+  var theme = saved === "dark" || saved === "light" ? saved
+    : window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", theme);
+  document.documentElement.style.colorScheme = theme;
+}})();
+</script>
 <script defer src="data.js"></script>
 <script defer src="feedback.js"></script>
 <script defer src="viewer.js"></script>
@@ -40,12 +64,52 @@ def shell(path, title):
 <body data-view="{path}">
 <a class="skip" href="#content">Skip to content</a>
 <header class="site-header"><div><a class="site-name" href="dashboard.html">First Glance</a><span id="site-title"></span></div>
-<nav aria-label="Review tools">{navigation}<a href="design-system.html">Design System</a></nav></header>
+<nav aria-label="Review tools">{navigation}<a href="design-system.html">Design System</a></nav>
+<div class="actions theme-toggle" role="group" aria-label="Theme">
+<button type="button" class="button" data-theme-toggle="light" aria-pressed="true">Light</button>
+<button type="button" class="button" data-theme-toggle="dark" aria-pressed="false">Dark</button>
+</div>
+</header>
 <main id="content" tabindex="-1"><p role="status">Loading review…</p></main>
 <noscript><p>The interactive review requires JavaScript. The Design System and Build Plan JSON are available separately.</p></noscript>
 </body>
 </html>
 """
+
+
+def design_system_assets(target):
+    """Bundle design system assets (fonts, CSS, JS, color engine, hero image)."""
+    outputs = {}
+
+    outputs["viewer.css"] = (HERE / "viewer" / "viewer.css").read_bytes()
+
+    for name in ("design-system.css", "design-system.js", "color.js"):
+        path = DS_DIR / name
+        if path.is_file():
+            outputs[name] = path.read_bytes()
+
+    for font in DS_FONTS:
+        path = DS_DIR / "fonts" / font
+        if path.is_file():
+            outputs[f"fonts/{font}"] = path.read_bytes()
+
+    ds_config = target.get("designSystem", {})
+    meta = ds_config.get("meta", {})
+    hero = meta.get("hero", {})
+    hero_image = hero.get("image")
+    if hero_image:
+        hero_path = DS_DIR / "assets" / hero_image
+        if hero_path.is_file():
+            outputs[hero_image] = hero_path.read_bytes()
+        else:
+            for asset_file in (DS_DIR / "assets").glob("*.png"):
+                outputs[asset_file.name] = asset_file.read_bytes()
+                break
+            for asset_file in (DS_DIR / "assets").glob("*.jpg"):
+                outputs[asset_file.name] = asset_file.read_bytes()
+                break
+
+    return outputs
 
 
 def bundle(source, target, decisions, assets, plan):
@@ -72,4 +136,5 @@ def bundle(source, target, decisions, assets, plan):
         outputs[name] = (HERE / "viewer" / name).read_bytes()
     for name in GANTT_ASSETS:
         outputs[name] = (HERE / "viewer/vendor" / name).read_bytes()
+    outputs.update(design_system_assets(target))
     return outputs

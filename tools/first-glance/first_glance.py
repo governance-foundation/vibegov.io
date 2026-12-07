@@ -8,7 +8,7 @@ from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
 import render
-from bundle import bundle
+from bundle import bundle, design_system_assets
 
 HERE = Path(__file__).resolve().parent
 ACTIONS = {"extend", "new"}
@@ -261,6 +261,7 @@ def main():
         target = read(args.catalog, checks["target-catalog"], "target catalog")
         capabilities = catalogue(target)
         outputs = {"design-system.html": render.design_system(target)}
+        outputs.update(design_system_assets(target))
         if args.command == "review":
             source = read(args.inventory, checks["source-inventory"], "source inventory")
             nodes, images = inventory(source, args.inventory.resolve().parent)
@@ -273,15 +274,24 @@ def main():
             outputs["build-plan.json"] = json.dumps(plan, indent=2, ensure_ascii=False) + "\n"
         args.out.mkdir(parents=True)
         created = []
+        created_dirs = []
         try:
             for name, value in outputs.items():
                 path = args.out / name
+                if path.parent != args.out and not path.parent.exists():
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    created_dirs.append(path.parent)
                 with path.open("xb") as stream:
                     created.append(path)
                     stream.write(value.encode("utf-8") if isinstance(value, str) else value)
         except OSError:
             for path in created:
                 path.unlink()
+            for dir_path in reversed(created_dirs):
+                try:
+                    dir_path.rmdir()
+                except OSError:
+                    pass
             args.out.rmdir()
             raise
         print(f"Generated {', '.join(outputs)} in {args.out}")

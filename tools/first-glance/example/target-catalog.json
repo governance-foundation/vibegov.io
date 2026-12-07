@@ -2,6 +2,29 @@
   "schemaVersion": 1,
   "revision": "trail-library-v1",
   "system": "Trail Guide",
+  "designSystem": {
+    "seeds": {
+      "primary": "#006753",
+      "secondary": "#6E68A8"
+    },
+    "meta": {
+      "name": "VibeGov",
+      "product": "Trail Guide",
+      "tagline": "Human judgment, machine precision.",
+      "hero": {
+        "image": "vibegov-hero.jpg",
+        "alt": "A robotic hand and a human hand reach toward one another across a soft lavender field, after Michelangelo's Creation of Adam.",
+        "caption": "The meeting of stewardship and system. Mood still for the VibeGov easel."
+      }
+    },
+    "typography": {
+      "families": {
+        "display": ["Fraunces", "Iowan Old Style", "Palatino Linotype", "Palatino", "Georgia", "serif"],
+        "sans": ["IBM Plex Sans", "Source Sans 3", "ui-sans-serif", "system-ui", "sans-serif"],
+        "mono": ["IBM Plex Mono", "ui-monospace", "Menlo", "Consolas", "monospace"]
+      }
+    }
+  },
   "capabilities": [
     {
       "id": "forest",
