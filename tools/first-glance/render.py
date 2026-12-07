@@ -81,7 +81,7 @@ def target_body(target):
     for cap in target["capabilities"]:
         groups.setdefault(cap["kind"], []).append(cap)
     body = []
-    for kind, title in (("token", "Foundations"), ("template", "Templates"), ("slot", "Slots"),
+    for kind, title in (("token", "Tokens"), ("typography", "Typography"), ("template", "Templates"), ("slot", "Slots"),
                         ("primitive", "Primitives"), ("component", "Components"),
                         ("composition", "Compositions")):
         cards = []
@@ -90,6 +90,9 @@ def target_body(target):
             details = []
             if "value" in cap:
                 details.append(f"<p>Value <code>{h(cap['value'])}</code></p>")
+            if "typography" in cap:
+                type_style = cap["typography"]
+                details.append("<p>" + " · ".join(h(type_style[key]) for key in ("family", "size", "weight", "lineHeight")) + "</p>")
             if "parent" in cap:
                 details.append(f"<p>Template {link('target-' + cap['parent'], capability_by_id[cap['parent']]['name'])}</p>")
             for key, label in (("allows", "Allows"), ("dependencies", "Depends on")):
