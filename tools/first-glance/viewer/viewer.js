@@ -202,7 +202,7 @@
       opener?.focus();
     });
     function giveFeedback(page, section) {
-      const context = section?.zone === 'body'
+      const context = section
         ? { kind: 'section', id: section.id, page: page.id }
         : { kind: 'page', id: page.id, page: page.id };
       let selectedText = '';
@@ -313,6 +313,8 @@
       const title = el('h2', { tabindex: -1 }, selected.instance ? selected.name
         : section?.zone === 'body' ? labels.get(id) + ' · ' + section.title : section?.title || page.title);
       const global = ordered.filter(s => s.zone === 'chrome');
+      const related = section?.reuseKey ? [...source.values()].filter(item => !item.instance
+        && item.section?.id !== section.id && item.section?.reuseKey === section.reuseKey) : [];
       details.replaceChildren(el('div', null,
         el('div', { class: 'inspector-head' }, title, giveFeedback(page, section)),
         el('p', { class: 'muted' }, link(canvasLink(page.id), 'Page overview'), ' · ', page.publication),
@@ -323,6 +325,8 @@
           link(catalogLink('family', selected.instance.type), 'Open in Component Catalog'),
           para(link(canvasLink(section.id), 'Back to ' + labels.get(section.id)))] : null,
         section && !selected.instance ? [heading(3, 'Section components'), tree(section.id)] : null,
+        related.length ? [heading(3, 'Other uses of this Section'),
+          list(related.map(item => link(canvasLink(item.section.id), item.page.title + ' · ' + item.section.title)))] : null,
         id === page.id ? [heading(3, 'Page Sections'), list(ordered.filter(s => s.zone === 'body')
           .map(s => link(canvasLink(s.id), labels.get(s.id) + ' · ' + s.title)))] : null,
         heading(3, 'Mapping'), decisionDetails(id),
@@ -338,18 +342,35 @@
     update();
   }
 
-  function crop(item, viewport) {
+  function cropEvidence(item, viewport) {
     const { instance, page } = item;
     const capture = page.captures.find(c => c.viewportId === viewport);
     if (capture.status !== 'captured') return null;
     const rect = capture.rectangles.find(r => r.sourceId === instance.id);
-    if (!rect) return null;
+    return rect ? { item, viewport, capture, rect } : null;
+  }
+
+  function crop({ item: { instance, page }, viewport, capture, rect }) {
     const image = el('img', { src: capturePath(page, viewport), loading: 'lazy', alt: instance.type + ' at ' + viewport });
     Object.assign(image.style, { width: 100 * capture.width / rect.width + '%', left: -100 * rect.x / rect.width + '%',
       top: -100 * rect.y / rect.height + '%' });
     const view = el('div', { class: 'crop' }, image);
     view.style.setProperty('--crop-ratio', rect.width + ' / ' + rect.height);
     return view;
+  }
+
+  function representativeCrop(items) {
+    const publicItems = items.filter(item => item.page.publication === 'public');
+    const otherItems = items.filter(item => item.page.publication !== 'public');
+    for (const candidates of [publicItems, otherItems]) {
+      for (const viewport of data.viewports) {
+        for (const item of candidates) {
+          const evidence = cropEvidence(item, viewport.id);
+          if (evidence) return evidence;
+        }
+      }
+    }
+    return null;
   }
 
   function catalogue() {
@@ -367,7 +388,7 @@
       el('label', null, 'Source variant', variant), el('label', null, 'Source theme', theme));
     const labels = ['Search', 'View', 'Disposition'];
     [search, type, filter].forEach((input, i) => input.setAttribute('aria-label', labels[i]));
-    const results = el('div', { class: 'grid' });
+    const results = el('div', { class: 'grid catalog-cards' });
     let activeCard;
     const detail = detailDialog('component details', () => [...results.querySelectorAll('button')]
       .find(button => button.dataset.card === activeCard) || search);
@@ -410,24 +431,35 @@
           selection.target ? [para(selection.target.description),
             para(link('design-system.html#target-' + selection.target.id, 'Open in Design System'))] : null,
           evidenceFilters, el('p', { role: 'status' }, matches.length + ' of ' + selection.instances.length + ' source occurrences'),
-          matches.length ? el('div', { class: 'grid' }, matches.map(entity =>
-            el('article', { class: 'card' }, heading(3, entity.page.title),
-              crop(entity, viewport.value) || para('No focused capture for this occurrence at ' + viewport.value + '.'),
+          matches.length ? el('div', { class: 'grid' }, matches.map(entity => {
+            const evidence = cropEvidence(entity, viewport.value);
+            return el('article', { class: 'card' }, heading(3, entity.page.title),
+              evidence ? crop(evidence) : para('No focused capture for this occurrence at ' + viewport.value + '.'),
               para([entity.instance.variant, entity.instance.theme].filter(Boolean).join(' · ') || 'Default presentation'),
               para(link(canvasLink(entity.instance.id), 'Open exact source occurrence')),
-              decisionDetails(entity.instance.id)))) : para('No source occurrences match these filters.'));
+              decisionDetails(entity.instance.id));
+          })) : para('No source occurrences match these filters.'));
         if ([viewport, variant, theme].includes(focus)) focus.focus();
       } else detail.hide();
       results.replaceChildren(...cards.flatMap(card => {
         if (type.value !== 'all' && type.value !== card.kind) return [];
-        const matching = card.instances.filter(entity => hits(card, entity)).length;
-        if (!matching && (card.instances.length || filter.value || !card.name.toLocaleLowerCase().includes(term))) return [];
+        const matching = card.instances.filter(entity => hits(card, entity));
+        if (!matching.length && (card.instances.length || filter.value || !card.name.toLocaleLowerCase().includes(term))) return [];
+        const evidence = representativeCrop(matching);
+        const example = evidence?.item || matching[0];
+        const dispositions = [...new Set(matching.map(item => data.decisions[item.instance.id].disposition))];
         visible += 1;
         return [el('article', { class: 'card' }, heading(2, el('button', { type: 'button',
           'data-card': card.kind + ':' + card.id, onClick: () => { location.hash = catalogLink(card.kind, card.id).split('#')[1]; } },
           card.name)),
           para(card.target ? card.target.kind + ' · ' + card.target.availability : 'Source family'),
-          para(matching + ' of ' + card.instances.length + ' occurrences'))];
+          dispositions.length ? el('p', { class: 'card-status' }, dispositions.map(status)) : null,
+          evidence ? el('figure', { class: 'catalog-example' }, crop(evidence),
+            el('figcaption', null, evidence.item.page.title + ' · ' + evidence.viewport + ' · ' + evidence.capture.capturedFrom))
+            : para(matching.length ? 'No measured component crop.' : 'No mapped source occurrence.'),
+          example ? para(link(canvasLink(example.instance.id), 'Open in Canvas',
+            { 'aria-label': 'Open ' + card.name + ' in Canvas on ' + example.page.title })) : null,
+          para(matching.length + ' of ' + card.instances.length + ' occurrences'))];
       }));
       count.textContent = visible + ' catalogue entries';
     }
@@ -510,7 +542,8 @@
         page: id => pages.get(id)?.title,
         section: id => {
           const item = source.get(id);
-          if (item?.section?.id !== id || item.section.zone !== 'body') return undefined;
+          if (item?.section?.id !== id) return undefined;
+          if (item.section.zone === 'chrome') return item.page.title + ' · Global · ' + item.section.title;
           const ordered = orderedSections(item.page).filter(section => section.zone === 'body');
           return item.page.title + ' · Section ' + (ordered.indexOf(item.section) + 1) + ' · ' + item.section.title;
         },

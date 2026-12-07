@@ -13,10 +13,10 @@ python tools/first-glance/first_glance.py review --catalog tools/first-glance/ex
 
 Open `dist/trail-guide-scaffold/dashboard.html` in a browser. Keep the generated files together. For review across multiple tabs, a local server can provide a common storage origin. From inside the generated directory, run `python -m http.server 8765 --bind 127.0.0.1` and open `http://127.0.0.1:8765/dashboard.html`.
 
-1. Open the Canvas and choose **Find a trail**. Select **Section 2**, then **Linked tiles**. The selected Section spans the capture width and stays highlighted across all three views. Open **Global** in the inspector to find the shared header and footer.
-2. Open the Component Catalog from the inspector. Switch the evidence viewport to **tablet** to see the explicit missing crop for the safety page.
+1. Open the Canvas and choose **Find a trail**. Select **Section 2**, then **Linked tiles**. The selected Section spans the capture width and stays highlighted across all three views. Under **Global**, select Header or Footer to inspect its components, see its other uses, or give feedback on that page's Section.
+2. Open the Component Catalog from the inspector. Cards show a representative measured component crop and link to its exact Canvas occurrence. Open the detail dialog and switch the evidence viewport to **tablet** to see the missing crop for the safety page.
 3. Open **Support secondary labels in tile lists** in the Build Plan. It is one shared change with evidence from both routes. The directory assembly has a separate feed blocker.
-4. Return to the Canvas. Select **Give Feedback** on the page overview or a numbered Section. The modal displays the page or Section it belongs to and preserves the Canvas selection when closed. Use **Export Feedback** to download JSON, then import it in a clean session to reopen the same page or Section.
+4. Return to the Canvas. Select **Give Feedback** on the page overview, a numbered Section, or a Global Section. The modal displays the page or Section it belongs to and preserves the Canvas selection when closed. Use **Export Feedback** to download JSON, then import it in a clean session to reopen the same page or Section.
 
 The same dashboard links to the independent **Design System**. Use the `catalog` command for a standalone catalogue generated without a source inventory.
 
