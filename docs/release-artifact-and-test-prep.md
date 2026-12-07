@@ -117,7 +117,12 @@ Notes:
 
 ### Try Trail Guide in your browser
 
-Open the [hosted Trail Guide dashboard](https://vibegov.io/examples/trail-guide/dashboard.html). Inspect **Find a trail** in the Canvas, compare the linked tiles with their target component, then open **Support secondary labels in tile lists** in the Build Plan to see which pages depend on that change. The Design System shows the colour and type specimens. Feedback is saved in your browser for this review and can be exported from the Feedback Console.
+Open the [hosted Trail Guide dashboard](https://vibegov.io/examples/trail-guide/dashboard.html).
+
+1. In the **First Glance Canvas**, open **Find a trail** and select **Trail results**. Compare the available desktop, tablet and mobile captures.
+2. Open **Linked tiles** in the **Component Catalog**. Compare the directory and safety occurrences, then follow the mapping to the target tile list. Open the **Design System** to see the colour and typography specimens.
+3. In the **Build Plan**, open **Support secondary labels in tile lists**. Follow its dependency arrows and review the linked evidence and acceptance criteria. The directory assembly also has a separate trail feed blocker.
+4. Use **Give Feedback** on a page, section, component or work item. Open the **Feedback Console** to jump back to the linked item or export the saved feedback as JSON. The hosted example stores feedback in your browser.
 
 The Pages workflow generates this example from the same synthetic catalog, inventory and mapping included in the download. To reproduce the hosted output, run `npm run build`, install the First Glance Python requirements, then run `npm run build:trail-guide`. The dashboard and its assets are generated under `build/examples/trail-guide/`.
 
