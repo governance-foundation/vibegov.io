@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "revision": "trail-library-v1",
+  "system": "Trail Guide",
+  "capabilities": [
+    {
+      "id": "forest",
+      "kind": "token",
+      "name": "Forest green",
+      "description": "Semantic interactive accent.",
+      "availability": "available",
+      "evidence": [
+        {
+          "kind": "declared",
+          "reference": "Design library: Forest green",
+          "note": "Synthetic record for the offline workflow."
+        }
+      ],
+      "value": "#155941"
+    },
+    {
+      "id": "landing",
+      "kind": "template",
+      "name": "Trail landing",
+      "description": "Page template for trail discovery and safety.",
+      "availability": "available",
+      "evidence": [
+        {
+          "kind": "declared",
+          "reference": "Design library: Trail landing",
+          "note": "Synthetic record for the offline workflow."
+        }
+      ],
+      "allows": [
+        "body"
+      ]
+    },
+    {
+      "id": "body",
+      "kind": "slot",
+      "name": "Landing body",
+      "description": "Main authorable content.",
+      "availability": "available",
+      "evidence": [
+        {
+          "kind": "declared",
+          "reference": "Design library: Landing body",
+          "note": "Synthetic record for the offline workflow."
+        }
+      ],
+      "parent": "landing",
+      "allows": [
+        "heading",
+        "tile-list",
+        "filter-bar",
+        "notice"
+      ]
+    },
+    {
+      "id": "heading",
+      "kind": "primitive",
+      "name": "Heading",
+      "description": "Text with a semantic heading level.",
+      "availability": "available",
+      "evidence": [
+        {
+          "kind": "declared",
+          "reference": "Design library: Heading",
+          "note": "Synthetic record for the offline workflow."
+        }
+      ],
+      "fields": [
+        {
+          "id": "text",
+          "type": "text",
+          "required": true,
+          "description": "Visible title."
+        }
+      ]
+    },
+    {
+      "id": "tile-list",
+      "kind": "component",
+      "name": "Tile list",
+      "description": "Ordered linked trail or safety tiles.",
+      "availability": "available",
+      "evidence": [
+        {
+          "kind": "declared",
+          "reference": "Design library: Tile list",
+          "note": "Synthetic record for the offline workflow."
+        }
+      ],
+      "dependencies": [
+        "forest"
+      ],
+      "fields": [
+        {
+          "id": "tiles",
+          "type": "list",
+          "required": true,
+          "description": "Labels and destinations."
+        }
+      ],
+      "variants": [
+        {
+          "id": "standard",
+          "name": "Standard",
+          "description": "Responsive linked tiles."
+        }
+      ],
+      "states": [
+        "Empty lists display a message.",
+        "Tile links retain visible keyboard focus."
+      ],
+      "examples": [
+        "Library scenario: three linked tiles"
+      ]
+    },
+    {
+      "id": "filter-bar",
+      "kind": "component",
+      "name": "Filter bar",
+      "description": "Proposed difficulty selectors.",
+      "availability": "candidate",
+      "evidence": [
+        {
+          "kind": "unverified",
+          "reference": "Proposed filter capability",
+          "note": "Synthetic record for the offline workflow."
+        }
+      ],
+      "dependencies": [
+        "tile-list"
+      ]
+    },
+    {
+      "id": "notice",
+      "kind": "component",
+      "name": "Notice",
+      "description": "An available advisory with no occurrence in this source inventory.",
+      "availability": "available",
+      "evidence": [
+        {
+          "kind": "declared",
+          "reference": "Design library: Notice",
+          "note": "Synthetic record for the offline workflow."
+        }
+      ]
+    }
+  ]
+}
