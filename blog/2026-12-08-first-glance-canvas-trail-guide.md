@@ -25,4 +25,4 @@ Trail Guide is a synthetic site that makes that question easy to explore. Its di
 
 The versioned bundle includes two agent skills. **Design System Discovery** catalogs what the target system offers. **Site Import Analysis** inventories the source site and maps its pages and components to that catalog. Their shared workflow produces the evidence and dependencies that First Glance displays. The bundle includes the same Trail Guide inputs as the hosted walkthrough and runs locally after Python dependencies are installed.
 
-[Download the First Glance bundle](https://github.com/governance-foundation/vibegov.io/releases/latest/download/vibegov-first-glance.zip) · [Read the run guide](/docs/release-artifact-and-test-prep/#first-glance-skills-bundle) · [Find both skills in the agent index](/skills/index.json).
+[Download the First Glance bundle](https://github.com/governance-foundation/vibegov.io/releases/latest/download/vibegov-first-glance.zip) · [Copy the prompt for your agent](/docs/release-artifact-and-test-prep/#copy-a-prompt-for-your-agent) · [Find both skills in the agent index](/skills/index.json).

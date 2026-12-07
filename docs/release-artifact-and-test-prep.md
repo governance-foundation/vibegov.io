@@ -121,6 +121,25 @@ Open the [hosted Trail Guide dashboard](https://vibegov.io/examples/trail-guide/
 
 The Pages workflow generates this example from the same synthetic catalog, inventory and mapping included in the download. To reproduce the hosted output, run `npm run build`, install the First Glance Python requirements, then run `npm run build:trail-guide`. The dashboard and its assets are generated under `build/examples/trail-guide/`.
 
+### Copy a prompt for your agent
+
+Replace the bracketed inputs, then give this prompt to your coding agent.
+
+```text
+Create a First Glance Canvas (FGC) for my project using the VibeGov First Glance blueprint.
+
+Source site, export or repository: [URL or path]
+Pages and viewports to review: [routes and viewport sizes]
+Target design system or implementation: [URL or path and revision, if known]
+Local output folder: [path to a fresh folder]
+
+Find the First Glance bundle at https://vibegov.io/skills/index.json. Download a versioned release, record the version from VERSION.txt, and follow both SKILL.md files and skills/first-glance/WORKFLOW.md. Use the included Trail Guide example to check that the generator runs.
+
+Use Design System Discovery to build the target catalog, including its templates, slots, components, variants and tokens. Use Site Import Analysis to inventory the approved source pages and responsive evidence, then map their sections and component occurrences to the target. Use stable IDs and source evidence. Flag missing captures and uncertain mappings. Consolidate shared changes and record what blocks each page assembly.
+
+Generate and verify the local review using the bundle's Python scaffold. Return links to the Dashboard, Design System, Canvas, Component Catalog, Build Plan and Feedback Console, plus the target catalog, source inventory, mapping and Build Plan JSON. Summarize the review scope, evidence gaps and blockers. Keep the review files local and use read-only access to the source and target.
+```
+
 To pin a version, download the same named asset from a specific [VibeGov release](https://github.com/governance-foundation/vibegov.io/releases). The ZIP contains `VERSION.txt` with the release version and exact source commit.
 
 Extract the entire ZIP. From the extracted folder, use Python 3.10 or newer:
