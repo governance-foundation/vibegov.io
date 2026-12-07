@@ -1,6 +1,6 @@
 'use strict';
 
-window.renderFeedback = ({ el, link, heading, para, main, data, references, referenceLink,
+window.renderFeedback = ({ el, link, heading, para, main, data, references, referenceLink, feedbackEvidence,
   modal = false, actions, context: originalContext = null, quote: initialQuote = '', signal }) => {
   const schema = 'first-glance-feedback';
   const storageKey = schema + ':1:' + data.snapshot;
@@ -79,6 +79,9 @@ window.renderFeedback = ({ el, link, heading, para, main, data, references, refe
   const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
   const warning = el('p', { role: 'alert' }, storageError);
   const reference = el('p');
+  const evidenceVisual = el('div');
+  const evidence = el('aside', { class: 'feedback-evidence', 'aria-label': 'Review evidence' },
+    reference, evidenceVisual);
   const rows = el('tbody');
   const table = el('div', { class: 'table-scroll feedback-table', role: 'region',
     'aria-label': 'Saved feedback', tabindex: 0 }, el('table', null, el('thead', null, el('tr', null,
@@ -89,13 +92,14 @@ window.renderFeedback = ({ el, link, heading, para, main, data, references, refe
   const label = (labelText, control) => el('label', null, labelText, control);
   const cancel = el('button', { type: 'button', onClick: () => editor.close() }, 'Cancel edit');
   const submit = el('button', { type: 'submit', class: 'primary', form: 'feedback-entry-form' }, 'Save feedback');
-  const form = el('form', { id: 'feedback-entry-form', class: 'feedback-form' }, reference,
+  const form = el('form', { id: 'feedback-entry-form', class: 'feedback-form' },
     label('Reviewer (optional)', reviewer), label('Subject', subject), label('Decision', decision),
     label('Comment', comment), label('Quote', quote));
   const editorMessage = el('p', { role: 'alert' });
-  const editor = modal ? null : el('dialog', { class: 'feedback-dialog', 'aria-labelledby': 'feedback-editor-title' },
+  const editor = modal ? null : el('dialog', { class: 'feedback-dialog feedback-with-evidence', 'aria-labelledby': 'feedback-editor-title' },
     el('header', null, el('h2', { id: 'feedback-editor-title' }, 'Edit feedback')),
-    el('div', { class: 'feedback-body' }, editorMessage, form),
+    el('div', { class: 'feedback-body' }, el('div', { class: 'feedback-layout' },
+      evidence, el('div', { class: 'feedback-fields' }, editorMessage, form))),
     el('footer', { class: 'feedback-dialog-actions' }, submit, cancel));
   let editedId;
 
@@ -143,6 +147,9 @@ window.renderFeedback = ({ el, link, heading, para, main, data, references, refe
     comment.value = entry.comment;
     quote.value = entry.quote;
     reference.replaceChildren(referenceNode(entry.context, entry.snapshot));
+    evidenceVisual.replaceChildren(entry.context && entry.snapshot === data.snapshot
+      && references[entry.context.kind](entry.context.id) ? feedbackEvidence(entry.context)
+      : para('No capture is available for this review reference.'));
     editor.showModal();
     subject.focus();
   }
@@ -152,6 +159,19 @@ window.renderFeedback = ({ el, link, heading, para, main, data, references, refe
     return el('th', { scope: 'row' }, el('small', { class: 'feedback-scope' }, scopes.get(entry.context?.kind) || 'General review'),
       location.textContent === entry.subject ? location
         : [entry.subject, el('div', { class: 'feedback-location' }, location)]);
+  }
+
+  function editButton(entry) {
+    const namespace = 'http://www.w3.org/2000/svg';
+    const icon = document.createElementNS(namespace, 'svg');
+    icon.setAttribute('viewBox', '0 0 24 24');
+    icon.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS(namespace, 'path');
+    path.setAttribute('d', 'm15 5 4 4M4 20l4.5-1L20 7.5a2.8 2.8 0 0 0-4-4L4.5 15 4 20Z');
+    icon.append(path);
+    return el('button', { type: 'button', class: 'feedback-edit', title: 'Edit feedback',
+      'data-feedback-edit': entry.id, 'aria-label': 'Edit feedback: ' + entry.subject,
+      onClick: () => edit(entry) }, icon);
   }
 
   function render() {
@@ -178,8 +198,7 @@ window.renderFeedback = ({ el, link, heading, para, main, data, references, refe
       el('td', { class: 'feedback-content' }, entry.comment || '—', entry.quote ? el('blockquote', null, entry.quote) : null),
       el('td', null, entry.reviewer || 'Anonymous'),
       el('td', null, el('time', { datetime: entry.updatedAt }, dateFormat.format(new Date(entry.updatedAt)))),
-      el('td', null, el('button', { type: 'button', 'data-feedback-edit': entry.id,
-        'aria-label': 'Edit feedback: ' + entry.subject, onClick: () => edit(entry) }, 'Edit'))))
+      el('td', null, editButton(entry))))
       : [el('tr', null, el('td', { colspan: 6, class: 'feedback-empty' }, emptyText,
         entries.length ? null : el('div', null, link('index.html', 'Open Canvas to give feedback'))))]));
   }
@@ -250,7 +269,9 @@ window.renderFeedback = ({ el, link, heading, para, main, data, references, refe
     event.returnValue = '';
   }, { signal });
   if (modal) {
-    main.replaceChildren(message, warning, form);
+    evidenceVisual.replaceChildren(feedbackEvidence(originalContext));
+    main.replaceChildren(el('div', { class: 'feedback-layout' },
+      evidence, el('div', { class: 'feedback-fields' }, message, warning, form)));
     actions.replaceChildren(submit, exportButton);
     exportButton.hidden = true;
   } else {

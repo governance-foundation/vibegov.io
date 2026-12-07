@@ -185,7 +185,7 @@
     }, 'Close feedback');
     const feedbackBody = el('div', { class: 'feedback-body' });
     const feedbackActions = el('footer', { class: 'feedback-dialog-actions' });
-    const dialog = el('dialog', { class: 'feedback-dialog', 'aria-labelledby': 'feedback-dialog-title' },
+    const dialog = el('dialog', { class: 'feedback-dialog feedback-with-evidence', 'aria-labelledby': 'feedback-dialog-title' },
       el('header', null, el('h2', { id: 'feedback-dialog-title' }, 'Give Feedback'), closeFeedback), feedbackBody, feedbackActions);
     main.after(dialog);
     let opener;
@@ -356,7 +356,11 @@
   }
 
   function crop({ item: { instance, page }, viewport, capture, rect }) {
-    const image = el('img', { src: capturePath(page, viewport), loading: 'lazy', alt: instance.type + ' at ' + viewport });
+    return captureCrop(page, viewport, capture, rect, instance.type + ' at ' + viewport);
+  }
+
+  function captureCrop(page, viewport, capture, rect, alternative) {
+    const image = el('img', { src: capturePath(page, viewport), loading: 'lazy', alt: alternative });
     Object.assign(image.style, { width: 100 * capture.width / rect.width + '%', left: -100 * rect.x / rect.width + '%',
       top: -100 * rect.y / rect.height + '%' });
     const view = el('div', { class: 'crop' }, image);
@@ -585,7 +589,10 @@
     const roadmap = el('div', { class: 'gantt-scroll', role: 'region', 'aria-label': 'Build schedule', tabindex: 0 });
     const rows = el('tbody');
     const empty = el('p', { role: 'status' });
-    let graphObserver;
+    const chartError = el('p', { role: 'alert', hidden: true },
+      'The dependency chart could not load. Use the work items table below.');
+    let chart;
+    let renderedItems;
     let activeWork;
     let opener;
     const position = item => 'Wave ' + (item.wave || 1) + ' · Step ' + item.step;
@@ -600,7 +607,22 @@
     const actions = { new: 'New component', extend: 'Extend component', change: 'Shared change', assembly: 'Page assembly' };
     const ordered = [...data.plan].sort((a, b) => (a.wave || 1) - (b.wave || 1) || a.step - b.step);
     const slots = [...groups(ordered, position).values()].map(items => items[0]);
-    const waves = [...groups(slots, item => item.wave || 1)];
+    const slotIndexes = new Map(slots.map((item, index) => [batchKey(item), index]));
+    const startDate = Date.UTC(2000, 0, 1);
+    const dayMs = 86400000;
+    // The chart uses one internal day for each dependency position.
+    const chartView = {
+      name: 'Build sequence',
+      step: '1d',
+      padding: '0d',
+      date_format: 'YYYY-MM-DD',
+      lower_text: date => {
+        const index = (Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - startDate) / dayMs;
+        return slots[index] ? position(slots[index]) : '';
+      },
+      upper_text: () => ' ',
+      upper_text_frequency: 100,
+    };
     const workLink = (item, surface, label = item.title, options = {}) => link(planLink(item.id), label, {
       'data-work': item.id, 'data-surface': surface,
       onClick: surface ? () => { opener = { id: item.id, surface }; } : undefined,
@@ -641,103 +663,97 @@
       return el('details', { class: 'issue-draft' }, el('summary', null, 'Issue draft'), input, copy, message);
     }
 
-    function drawConnectors(canvas, chartRows, bars) {
-      const svg = (tag, attributes, ...children) => {
-        const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
-        Object.entries(attributes).forEach(([key, value]) => node.setAttribute(key, value));
-        node.append(...children);
-        return node;
-      };
-      const bounds = canvas.getBoundingClientRect();
-      const sourceLanes = groups([...new Set(bars.values())], bar => Math.round(bar.getBoundingClientRect().right));
-      const connections = [];
-      chartRows.forEach(({ items, key }) => {
-        const target = bars.get(key);
-        const prerequisites = new Set(items.flatMap(item => item.dependsOn).map(id => bars.get(id)));
-        prerequisites.delete(undefined);
-        prerequisites.delete(target);
-        const end = target.getBoundingClientRect();
-        [...prerequisites].forEach((prerequisite, index) => {
-          const start = prerequisite.getBoundingClientRect();
-          const x1 = start.right - bounds.left;
-          const y1 = start.top + start.height / 2 - bounds.top;
-          const x2 = end.left - bounds.left - 2;
-          const y2 = end.top + end.height * (0.25 + 0.5 * (index + 0.5) / prerequisites.size) - bounds.top;
-          const lane = sourceLanes.get(Math.round(start.right));
-          const elbow = x1 + Math.min(18, x2 - x1) * (lane.indexOf(prerequisite) + 1) / (lane.length + 1);
-          connections.push(svg('path', {
-            class: 'gantt-edge', 'data-from': prerequisite.dataset.work, 'data-to': target.dataset.work,
-            d: 'M ' + x1 + ' ' + y1 + ' H ' + elbow + ' V ' + y2 + ' H ' + x2,
-            fill: 'none', stroke: 'currentColor', 'stroke-width': 1.5, 'marker-end': 'url(#gantt-arrow)',
-          }));
-        });
-      });
-      const arrow = svg('marker', {
-        id: 'gantt-arrow', viewBox: '0 0 8 8', markerWidth: 6, markerHeight: 6,
-        refX: 8, refY: 4, orient: 'auto',
-      }, svg('path', { d: 'M 0 0 L 8 4 L 0 8 Z', fill: 'currentColor' }));
-      return svg('svg', {
-        class: 'gantt-connectors', 'aria-hidden': 'true', focusable: 'false',
-        width: bounds.width, height: bounds.height, viewBox: '0 0 ' + bounds.width + ' ' + bounds.height,
-      }, svg('defs', {}, arrow), ...connections);
-    }
-
     function schedule(visible, batches) {
-      const chartRows = [];
-      const addedBatches = new Set();
-      visible.forEach(item => {
+      const chartRows = new Map();
+      const visibleKeys = new Map();
+      for (const item of visible) {
         const slot = batchKey(item);
-        if (item.kind !== 'assembly' || !batches.has(slot)) {
-          chartRows.push({ items: [item], key: item.id });
-        } else if (!addedBatches.has(slot)) {
-          addedBatches.add(slot);
-          chartRows.push({ items: batches.get(slot), key: 'batch-' + slot, batch: slot });
-        }
+        const batch = item.kind === 'assembly' && batches.has(slot) ? slot : null;
+        const key = batch ? 'batch-' + slot : item.id;
+        visibleKeys.set(item.id, key);
+        if (chartRows.has(key)) continue;
+
+        const items = batch ? batches.get(slot) : [item];
+        const blocked = items.filter(task => state(task) === 'Blocked').length;
+        const caption = blocked === items.length ? 'Blocked' : blocked ? blocked + ' blocked' : 'Proposed';
+        chartRows.set(key, {
+          items, batch, caption, blocked,
+          title: batch ? 'Assemble ' + items.length + ' pages' : item.title,
+          slotIndex: slotIndexes.get(slot),
+        });
+      }
+
+      const tasks = Array.from(chartRows, ([id, row]) => {
+        const date = new Date(startDate + row.slotIndex * dayMs).toISOString().slice(0, 10);
+        const dependencies = new Set(row.items.flatMap(item => item.dependsOn).map(key => visibleKeys.get(key)));
+        dependencies.delete(undefined);
+        dependencies.delete(id);
+        return {
+          id, name: '', start: date, end: date, progress: 0,
+          custom_class: 'is-' + action(row.items[0]), dependencies: [...dependencies],
+        };
       });
-      const bars = new Map();
-      const table = el('table', { class: 'gantt-table' },
-        el('colgroup'), waves.map(([, items]) => el('colgroup', { span: items.length })),
-        el('thead', null,
-          el('tr', { class: 'gantt-waves' },
-            el('th', { class: 'gantt-task', scope: 'col', rowspan: 2 }, 'Work item'),
-            waves.map(([wave, items]) => el('th', { scope: 'colgroup', colspan: items.length }, 'Wave ' + wave))),
-          el('tr', { class: 'gantt-steps' },
-            slots.map(slot => el('th', { scope: 'col' }, 'Step ' + slot.step)))),
-        el('tbody', null, chartRows.map(({ items, key, batch }) => {
-          const [item] = items;
-          const blocked = items.filter(task => state(task) === 'Blocked').length;
-          const caption = blocked === items.length ? 'Blocked' : blocked ? blocked + ' blocked' : 'Proposed';
-          const title = batch ? 'Assemble ' + items.length + ' pages' : item.title;
-          const style = 'gantt-bar is-' + action(item)
-            + (blocked === items.length ? ' is-blocked' : blocked ? ' has-blocked' : '');
-          const label = el('span', null, title, el('small', { class: 'gantt-bar-caption' }, caption));
-          const attributes = { class: style, 'aria-label': title + ' · ' + caption };
-          const bar = batch
-            ? link(route('build-plan.html', { batch }), label, {
-              ...attributes, 'data-work': key, 'data-surface': 'roadmap',
-              onClick: () => { opener = { id: key, surface: 'roadmap' }; },
-            })
-            : workLink(item, 'roadmap', label, attributes);
-          bars.set(key, bar);
-          items.forEach(task => bars.set(task.id, bar));
-          return el('tr', null,
-            el('th', { class: 'gantt-task', scope: 'row' }, title,
-              el('span', { class: 'gantt-type' }, actions[action(item)])),
-            slots.map(slot => position(slot) === position(item)
-              ? el('td', { class: 'gantt-slot is-scheduled' }, bar)
-              : el('td', { class: 'gantt-slot' })));
-        })));
-      const canvas = el('div', { class: 'gantt-canvas' }, table);
-      roadmap.replaceChildren(canvas);
-      const updateGraph = () => {
-        const previous = canvas.querySelector('.gantt-connectors');
-        const next = drawConnectors(canvas, chartRows, bars);
-        if (previous) previous.replaceWith(next);
-        else canvas.append(next);
-      };
-      updateGraph();
-      graphObserver = new ResizeObserver(updateGraph);
-      graphObserver.observe(table);
+      // Keep filtered tasks in their original columns and preserve empty slots at each end.
+      chartView.padding = [
+        chartRows.values().next().value.slotIndex + 'd',
+        slots.length - 1 - chartRows.get(tasks[tasks.length - 1].id).slotIndex + 'd',
+      ];
+      const scrollLeft = chart?.$container.scrollLeft || 0;
+      try {
+        // A fresh host keeps delayed hover callbacks attached to their original chart.
+        const host = el('div');
+        roadmap.replaceChildren(host);
+        chart = new window.Gantt(host, tasks, {
+          view_modes: [chartView],
+          view_mode: chartView.name,
+          column_width: 320,
+          bar_height: 36,
+          upper_header_height: 8,
+          lower_header_height: 34,
+          container_height: 'auto',
+          readonly: true,
+          infinite_padding: false,
+          move_dependencies: false,
+          today_button: false,
+          view_mode_select: false,
+          scroll_to: 'start',
+          holidays: {},
+          popup: false,
+        });
+
+        chart.$container.scrollLeft = scrollLeft;
+        roadmap.querySelectorAll('.bar-wrapper').forEach(bar => {
+          const id = bar.dataset.id;
+          const row = chartRows.get(id);
+          const { title, caption, batch, blocked, items } = row;
+          const label = title + ' · ' + caption;
+          bar.querySelector('.bar-label').textContent = label;
+          bar.setAttribute('role', 'button');
+          bar.setAttribute('tabindex', '0');
+          bar.setAttribute('aria-label', label);
+          bar.dataset.work = id;
+          bar.dataset.surface = 'roadmap';
+          if (blocked) bar.classList.add(blocked === items.length ? 'is-blocked' : 'has-blocked');
+          const open = () => {
+            opener = { id, surface: 'roadmap' };
+            const href = batch ? route('build-plan.html', { batch }) : planLink(id);
+            location.hash = href.slice(href.indexOf('#'));
+          };
+          bar.addEventListener('click', open);
+          bar.addEventListener('keydown', event => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              open();
+            }
+          });
+        });
+        chartError.hidden = true;
+      } catch {
+        chart = undefined;
+        roadmap.replaceChildren();
+        roadmap.hidden = true;
+        chartError.hidden = false;
+      }
     }
 
     main.replaceChildren(heading(1, 'Build Plan'),
@@ -754,7 +770,7 @@
       el('ul', { class: 'gantt-legend', 'aria-label': 'Chart legend' },
         [...new Set(ordered.map(action))].map(type => el('li', { class: 'gantt-key is-' + type }, actions[type])),
         ordered.some(item => item.blockedBy.length) ? el('li', { class: 'gantt-key is-blocked' }, 'Blocked') : null),
-      empty, roadmap, heading(2, 'Work items'),
+      empty, chartError, roadmap, heading(2, 'Work items'),
       el('div', { class: 'table-scroll', tabindex: 0 }, el('table', null,
         el('thead', null, el('tr', null, ['Work item', 'Status', 'Wave / step', 'Required prerequisites', 'Pages affected']
           .map(label => el('th', { scope: 'col' }, label)))), rows)));
@@ -772,17 +788,19 @@
       for (const [key, items] of batches) {
         if (items.length < 2) batches.delete(key);
       }
-      graphObserver?.disconnect();
-      graphObserver = undefined;
-      roadmap.hidden = !visible.length;
-      if (visible.length) schedule(visible, batches);
-      else roadmap.replaceChildren();
-      empty.hidden = !!visible.length;
-      empty.textContent = visible.length ? '' : ordered.length ? 'No work items match these filters.' : 'No work items are planned.';
-      rows.replaceChildren(...visible.map(item => el('tr', null, el('th', { scope: 'row' }, workLink(item, 'table')),
-        el('td', null, status(state(item)), item.blockedBy.length ? list(item.blockedBy) : null),
-        el('td', null, position(item)), el('td', null, dependencies(item)),
-        el('td', null, new Set(item.sourceIds.map(id => source.get(id).page.id)).size))));
+      if (!renderedItems || visible.length !== renderedItems.length
+        || visible.some((item, index) => item !== renderedItems[index])) {
+        renderedItems = visible;
+        roadmap.hidden = !visible.length;
+        if (visible.length) schedule(visible, batches);
+        else chartError.hidden = true;
+        empty.hidden = !!visible.length;
+        empty.textContent = visible.length ? '' : ordered.length ? 'No work items match these filters.' : 'No work items are planned.';
+        rows.replaceChildren(...visible.map(item => el('tr', null, el('th', { scope: 'row' }, workLink(item, 'table')),
+          el('td', null, status(state(item)), item.blockedBy.length ? list(item.blockedBy) : null),
+          el('td', null, position(item)), el('td', null, dependencies(item)),
+          el('td', null, new Set(item.sourceIds.map(id => source.get(id).page.id)).size))));
+      }
       const batchItems = batches.get(batch);
       if (!selection && batchItems) {
         activeWork = 'batch-' + batch;
@@ -817,6 +835,31 @@
     update();
   }
 
+  function feedbackEvidence(context) {
+    const isWork = context.kind === 'work';
+    const item = ['page', 'section', 'source'].includes(context.kind) ? source.get(context.id) : undefined;
+    const references = isWork ? work.get(context.id).sourceIds.map(id => source.get(id)) : [item];
+    const sourceItems = references.filter(Boolean);
+    const candidates = isWork
+      ? [...sourceItems.filter(entry => entry.instance), ...sourceItems.filter(entry => !entry.instance)]
+      : sourceItems;
+    for (const { page, section, instance, name } of candidates) {
+      for (const { id: viewport } of data.viewports) {
+        const capture = page.captures.find(entry => entry.viewportId === viewport && entry.status === 'captured');
+        if (!capture || !capturePath(page, viewport)) continue;
+        const rect = instance ? capture.rectangles.find(entry => entry.sourceId === instance.id)
+          : section ? sectionGeometry(page, section, capture) : null;
+        if ((section || instance) && !rect) continue;
+        const image = rect ? captureCrop(page, viewport, capture, rect, name + ' at ' + viewport)
+          : el('img', { src: capturePath(page, viewport), alt: page.title + ' at ' + viewport, loading: 'lazy' });
+        const caption = [isWork ? 'Related source capture' : 'Source capture', viewport, capture.capturedFrom,
+          rect?.partial ? 'Partial section bounds' : null].filter(Boolean).join(' · ');
+        return el('figure', null, el('div', { class: 'feedback-image' }, image), el('figcaption', null, caption));
+      }
+    }
+    return para('No focused capture is available for this item.');
+  }
+
   function feedbackOptions(container, options = {}) {
     const sectionName = (page, section) => {
       if (section.zone === 'chrome') return 'Global · ' + section.title;
@@ -824,7 +867,7 @@
       return 'Section ' + (ordered.indexOf(section) + 1) + ' · ' + section.title;
     };
     return {
-      el, link, heading, para, main: container, data, referenceLink, ...options,
+      el, link, heading, para, main: container, data, referenceLink, feedbackEvidence, ...options,
       references: {
         page: id => pages.get(id)?.title,
         section: id => {

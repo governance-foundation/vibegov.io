@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+GANTT_ASSETS = ("frappe-gantt.umd.js", "frappe-gantt.css", "frappe-gantt-license.txt")
 PAGES = {
     "dashboard.html": "Dashboard",
     "index.html": "First Glance Canvas",
@@ -20,6 +21,10 @@ def shell(path, title):
         f'<a href="{name}"{selected if name == path else ""}>{label}</a>'
         for name, label in PAGES.items()
     )
+    gantt = (
+        '<link rel="stylesheet" href="frappe-gantt.css">\n<script defer src="frappe-gantt.umd.js"></script>\n'
+        if path == "build-plan.html" else ""
+    )
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -27,7 +32,7 @@ def shell(path, title):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file:; base-uri 'none'; form-action 'none'">
 <title>{escape(title)} · First Glance</title>
-<link rel="stylesheet" href="viewer.css">
+{gantt}<link rel="stylesheet" href="viewer.css">
 <script defer src="data.js"></script>
 <script defer src="feedback.js"></script>
 <script defer src="viewer.js"></script>
@@ -65,4 +70,6 @@ def bundle(source, target, decisions, assets, plan):
     outputs["data.js"] = f"window.FIRST_GLANCE = {json.dumps(data)};\n"
     for name in ("viewer.css", "viewer.js", "feedback.js"):
         outputs[name] = (HERE / "viewer" / name).read_bytes()
+    for name in GANTT_ASSETS:
+        outputs[name] = (HERE / "viewer/vendor" / name).read_bytes()
     return outputs
