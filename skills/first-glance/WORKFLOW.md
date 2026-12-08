@@ -23,6 +23,15 @@ The viewer numbers body Sections from the first usable viewport measurement in t
 
 The Canvas links to the same source IDs that the mapping and Build Plan use. Catalog cards show a representative measured crop of the component and link to the exact occurrence. The renderer reads local inputs and copies approved capture images into the generated directory. Review evidence before sharing a bundle that may contain unpublished or restricted material.
 
+## Section boundaries
+
+- Attach Section 1 to the header in every captured viewport. With an in-flow header, start Section 1 at the header’s bottom edge and include any leading space before the first component. With an overlaid header, start Section 1 behind it at the top of the underlying page content. The header remains independently selectable under Global. For a page without a header, start at the top of the page content.
+- Measure the full semantic region, including its background and internal spacing. Use the authored region when available and corroborate its edges in the rendered view. Record a Section rectangle under the Section’s own ID. Measure its children separately. Track floating or transient UI, such as a cookie banner, independently of the Section geometry.
+- Give adjacent body Sections one shared edge at each viewport. The bottom of Section 1 is the top of Section 2, and the same applies to each pair after that. Use the authored or visible transition to locate the edge. Include any space between the contents in the Section that owns it, and record which Section owns the spacing and how much space it contributes. Keep Sections distinct even when they share a colour or background. End the last body Section at the in-flow footer or, without one, the end of the page content.
+- Keep Section IDs consistent across viewports while measuring each viewport independently. Verify that each measured pair meets at the same document-pixel coordinate. Where a shared edge or spacing ownership cannot be established, report the evidence gap and omit any rectangle whose bounds are uncertain.
+
+For example, a tall hero image starts behind the shared navigation and ends where an introductory content band begins. The hero’s heading and call to action sit close to its bottom edge. Section 1 covers the whole hero, including its space below the call to action. Section 2 starts at the same edge and includes its own space above the introduction. The header remains a separate Global Section.
+
 ## Synthetic walkthrough
 
 The fictional **Trail Guide** maps a trail directory and a safety page to an independent target catalogue. The directory extends an existing tile list and proposes a filter bar. Both pages require the tile-list change, so it has one draft. A missing tablet capture and an unresolved trail feed demonstrate separate evidence and planning gaps. The example includes desktop, tablet, and mobile geometry and a target capability that neither source page uses.
