@@ -1,0 +1,14 @@
+'use strict';
+const assert = require('node:assert/strict');
+const {lint} = require('./lint-vcsl');
+const good = '<!-- vcsl:begin -->\n## REQ-TEST-001\nActor: Service\nCondition: On save\nRequirement: The service MUST save the value.\nOutcome: Value persists.\nVerification: Reload and compare.\n<!-- vcsl:end -->';
+assert.deepEqual(lint(good, 'good'), []);
+assert.equal(lint(good.replace('MUST','must'), 'bad')[0].line, 5);
+assert.ok(lint(good.replace('Verification: Reload and compare.\n',''), 'bad').some(x => x.message === 'Missing Verification'));
+assert.ok(lint(good+'\n'+good, 'bad').some(x => x.message.includes('Duplicate ID')));
+assert.ok(lint(good.replace('REQ-TEST-001','bad'), 'bad').some(x => x.message.includes('Malformed')));
+assert.deepEqual(lint('```md\n'+good+'\n```', 'excluded'), []);
+assert.deepEqual(lint(good.split('\n').map(x=>'> '+x).join('\n'), 'quoted'), []);
+assert.deepEqual(lint('unstructured legacy document', 'legacy'), []);
+assert.ok(lint(good.replace('<!-- vcsl:end -->',''), 'bad').some(x => x.message.includes('Unclosed')));
+console.log('9 VCSL fixture checks passed');
