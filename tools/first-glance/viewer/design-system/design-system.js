@@ -72,9 +72,10 @@
     });
     var typo = config.typography || {};
     var fam = typo.families || {};
-    if (fam.display) rootEl.style.setProperty("--ds-font-display", familyStack(fam.display));
-    if (fam.sans) rootEl.style.setProperty("--ds-font-sans", familyStack(fam.sans));
-    if (fam.mono) rootEl.style.setProperty("--ds-font-mono", familyStack(fam.mono));
+    var pageStyle = document.body.style;
+    if (fam.display) pageStyle.setProperty("--ds-font-display", familyStack(fam.display));
+    if (fam.sans) pageStyle.setProperty("--ds-font-sans", familyStack(fam.sans));
+    if (fam.mono) pageStyle.setProperty("--ds-font-mono", familyStack(fam.mono));
   }
 
   function familyStack(list) {
@@ -259,7 +260,7 @@
       h1: "Section heading",
       h2: "A quieter title",
       lead: config.meta.tagline || "",
-      body: "Every decision should leave time to reach the summit before dark.",
+      body: "Use body text for descriptions, instructions, and longer passages that readers need to scan comfortably.",
       small: "Secondary annotations, helper text, and footnotes.",
       caption: config.meta.product || "Caption",
       mono: "0123456789  ·  --color-accent  ·  " + state.seeds.primary
@@ -428,13 +429,13 @@
     var fields = el("div", { class: "ds-comp-block" },
       el("h3", { text: "Inputs" }),
       el("div", { class: "ds-field-row" },
-        el("label", { class: "ds-label" }, el("span", { text: "Default" }), el("input", { class: "ds-field", value: "Summit Track", "aria-label": "Default input" })),
+        el("label", { class: "ds-label" }, el("span", { text: "Default" }), el("input", { class: "ds-field", value: config.meta.product || config.meta.name || config.system, "aria-label": "Default input" })),
         el("label", { class: "ds-label" }, el("span", { text: "Disabled" }), el("input", { class: "ds-field", value: "Read only", disabled: true, "aria-label": "Disabled input" })),
         el("label", { class: "ds-label" }, el("span", { text: "Error" }), el("input", { class: "ds-field", value: "", "aria-invalid": "true", "aria-label": "Invalid input" }), el("span", { class: "ds-field-error", text: "A name is required." }))
       )
     );
 
-    var filters = ["All", "Easy", "Moderate", "Hard"];
+    var filters = ["All", "Available", "Candidate", "Unknown"];
     var chipRow = el("div", { class: "ds-chips", role: "group", "aria-label": "Filters" });
     filters.forEach(function (f, i) {
       chipRow.appendChild(el("button", { class: "ds-chip-filter", type: "button", "aria-pressed": i === 0, text: f, onClick: function (ev) {
@@ -445,9 +446,9 @@
 
     var cardGrid = el("div", { class: "ds-card-grid" });
     [
-      { title: "Pine Ridge Loop", meta: "6 km  ·  Moderate", note: "A closed circuit through stringybark." },
-      { title: "Fern Creek Walk", meta: "3 km  ·  Easy", note: "Boardwalk and shade. Suitable after rain." },
-      { title: "Summit Track", meta: "9 km  ·  Hard", note: "Exposed ridge. Carry water and a warm layer." }
+      { title: "Component", meta: "Available", note: "An item ready to use in a page." },
+      { title: "Section", meta: "Candidate", note: "A reusable grouping of components." },
+      { title: "Template", meta: "Unknown", note: "A layout for a family of pages." }
     ].forEach(function (c) {
       cardGrid.appendChild(el("a", { class: "ds-product-card", href: "#components" },
         el("h4", { text: c.title }),
@@ -462,12 +463,12 @@
     );
 
     var thead = el("tr");
-    ["Trail", "Distance", "Grade", "Status"].forEach(function (c) { thead.appendChild(el("th", { text: c, scope: "col" })); });
+    ["Item", "Type", "Status"].forEach(function (c) { thead.appendChild(el("th", { text: c, scope: "col" })); });
     var tbody = el("tbody");
     [
-      ["Pine Ridge Loop", "6 km", "Moderate", "Open"],
-      ["Fern Creek Walk", "3 km", "Easy", "Open"],
-      ["Summit Track", "9 km", "Hard", "Wind advisory"]
+      ["Example input", "Component", "Available"],
+      ["Example content area", "Section", "Candidate"],
+      ["Example detail page", "Template", "Unknown"]
     ].forEach(function (row) {
       var tr = el("tr");
       row.forEach(function (cell, i) {
@@ -482,14 +483,14 @@
 
     var noticeBlock = el("div", { class: "ds-comp-block" },
       el("h3", { text: "Notice" }),
-      el("aside", { class: "ds-notice", role: "note" }, el("h4", { text: "Park advisory" }), el("p", { text: "High winds on the ridge after 15:00. Plan to descend in daylight." }))
+      el("aside", { class: "ds-notice", role: "note" }, el("h4", { text: "Review required" }), el("p", { text: "Check the details before publishing." }))
     );
 
     return el("section", { id: "ds-components", class: "ds-section" },
       el("div", { class: "ds-section-head" },
         el("div", null,
           el("p", { class: "ds-section-idx", text: "07  ·  Components" }),
-          el("h2", { text: "Working parts" })
+          el("h2", { text: "Component specimens" })
         ),
         el("p", { text: "Every control is built from the roles: fill, ink, line, soft, danger, focus. Change the seed and the gallery repaints. Hover, disabled and invalid states are first-class." })
       ),
