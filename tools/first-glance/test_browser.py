@@ -40,6 +40,7 @@ def exercise(browser, origin):
     expect(page.get_by_text("The fixture has no tablet capture for this route.", exact=True)).to_be_visible()
     page.get_by_role("link", name="Find a trail", exact=False).click()
     expect_captures(page)
+    expect(page.get_by_role("heading", name="Capture evidence", exact=True)).to_have_count(0)
     fit = page.locator("output").inner_text()
     page.get_by_role("button", name="Zoom in").click()
     assert int(page.locator("output").inner_text().rstrip("%")) > int(fit.rstrip("%"))
@@ -348,6 +349,8 @@ def exercise_design_system(browser, origin):
 
     expect(page.locator("#ds-intro")).to_be_visible()
     expect(page.locator("#ds-intro").get_by_role("heading", name="Design System", level=1)).to_be_visible()
+    expect(page.locator("#ds-intro .ds-kicker")).to_have_text("VibeGov · Trail Guide")
+    expect(page.locator("#ds-intro .ds-hero-image")).to_have_attribute("src", "vibegov-swiss-poster.jpg")
 
     sidebar = page.get_by_role("complementary", name="Design System sidebar")
     seeds = page.get_by_role("group", name="Colour seeds")
@@ -357,6 +360,7 @@ def exercise_design_system(browser, origin):
     primary = seeds.get_by_role("textbox", name="Primary seed hex")
     secondary = seeds.get_by_role("textbox", name="Secondary seed hex")
     original = (primary.input_value(), secondary.input_value())
+    assert original == ("#006753", "#6E68A8")
     initial_ramp = page.locator(".ds-ramp").first.inner_text()
     primary.fill("#224466")
     primary.press("Tab")
@@ -369,7 +373,9 @@ def exercise_design_system(browser, origin):
 
     toc.locator("a", has_text="Typography").click()
     expect(page.locator("#ds-typography")).to_be_visible()
-    expect(page.locator(".ds-type-sample[data-style='display']")).to_be_visible()
+    display_sample = page.locator(".ds-type-sample[data-style='display']")
+    expect(display_sample).to_be_visible()
+    expect(display_sample).to_have_css("font-family", re.compile("Palatino Linotype"))
 
     toc.locator("a", has_text="Components").click()
     expect(page.locator("#ds-components")).to_be_visible()
