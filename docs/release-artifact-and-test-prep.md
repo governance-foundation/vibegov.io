@@ -136,11 +136,14 @@ Create a First Glance Canvas (FGC) for my project using the VibeGov First Glance
 Source site, export or repository: [URL or path]
 Pages and viewports to review: [routes and viewport sizes]
 Target design system or implementation: [URL or path and revision, if known]
+Project brand and approved brand references: [brand name and guidelines, asset paths or URL]
 Local output folder: [path to a fresh folder]
 
 Find the First Glance bundle at https://vibegov.io/skills/index.json. Download a versioned release, record the version from VERSION.txt, and follow both SKILL.md files and skills/first-glance/WORKFLOW.md. Use the included Trail Guide example to check that the generator runs.
 
 Use Design System Discovery to build the target catalog, including its templates, slots, components, variants and tokens. Use Site Import Analysis to inventory the approved source pages and responsive evidence, then map their sections and component occurrences to the target. Use stable IDs and source evidence. Flag missing captures and uncertain mappings. Consolidate shared changes and record what blocks each page assembly.
+
+Brand the generated Design System for this project. Verify its name, colours, typography, imagery, tokens and examples against the approved references. Remove sample branding and flag any missing brand inputs. Omit the Capture Evidence section and keep responsive screenshots and crop previews. Keep agent and agent provider names, logos and credits out of the generated review and its shareable files.
 
 Generate and verify the local review using the bundle's Python scaffold. Return links to the Dashboard, Design System, Canvas, Component Catalog, Build Plan and Feedback Console, plus the target catalog, source inventory, mapping and Build Plan JSON. Summarize the review scope, evidence gaps and blockers. Keep the review files local and use read-only access to the source and target.
 ```

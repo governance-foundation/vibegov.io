@@ -338,7 +338,6 @@
       const tree = sid => el('ul', { class: 'tree' }, (children.get(sid) || []).map(instance => el('li', null,
         link(canvasLink(instance.id), instance.type, { 'aria-current': instance.id === id ? 'true' : undefined }),
         children.has(instance.id) ? tree(instance.id) : null)));
-      const evidence = selected.instance?.evidence || page.evidence;
       const section = selected.section;
       const hadFocus = details.contains(document.activeElement);
       const title = el('h2', { tabindex: -1 }, selected.instance ? selected.name
@@ -364,9 +363,6 @@
         id === page.id ? [heading(3, 'Page Sections'), list(ordered.filter(s => s.zone === 'body')
           .map(s => link(canvasLink(s.id), labels.get(s.id) + ' · ' + s.title)))] : null,
         heading(3, 'Mapping'), decisionDetails(id),
-        heading(3, 'Capture evidence'), list(page.captures.map(c => c.viewportId + ' · ' +
-          (c.status === 'captured' ? c.capturedFrom + ' · ' + c.finalUrl : c.status + ' · ' + c.reason))),
-        list(evidence.map(e => e.kind + ' · ' + e.reference + ' · ' + e.note)),
         page.dependencies.length ? [heading(3, 'Source dependencies'), list(page.dependencies)] : null,
         work.has('page-' + page.id) ? para(link(planLink('page-' + page.id), 'Open page assembly')) : null));
       details.scrollTop = 0;

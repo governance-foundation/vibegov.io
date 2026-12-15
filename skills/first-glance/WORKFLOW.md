@@ -23,6 +23,13 @@ The viewer numbers body Sections from the first usable viewport measurement in t
 
 The Canvas links to the same source IDs that the mapping and Build Plan use. Catalog cards show a representative measured crop of the component and link to the exact occurrence. The renderer reads local inputs and copies approved capture images into the generated directory. Review evidence before sharing a bundle that may contain unpublished or restricted material.
 
+## Reviewer-facing output and project branding
+
+- Omit the Capture Evidence section from the Canvas inspector and accompanying review documents. Keep responsive screenshots, component crops, and the per-viewport status for unavailable captures. Retain provenance in the source inventory.
+- Keep agent and agent provider names, logos, bylines and credits out of the generated review, including captions, notes, reports and example reviewer names. Describe capture origins by their role, such as “Public site”, “Staging”, or “Approved export”. Review shared screenshots and assets for tool chrome, overlays or watermarks before including them.
+- Set the Design System identity to the brand the review is for. For a rebrand, use the agreed destination brand and preserve the source pages as captured. Use `target-catalog.json` to set `designSystem.meta` for the brand name and product, `designSystem.seeds` for approved brand colours, and `designSystem.typography.families` for display, body and mono font stacks. Include approved brand imagery with alt text when available. Set `designSystem.meta.hero.image` to the asset filename and place the file in `tools/first-glance/viewer/design-system/assets/` before generating. Remove example branding and imagery from project inputs.
+- Populate the catalogue with the project's actual tokens, typography, templates and component examples. Use approved offline fonts or an agreed fallback. Record missing brand inputs, unverified choices and derived colour ramps clearly. Open the generated Design System and check its name, imagery, colour and type against the approved brand references, then inspect the other review views and shareable files for tool attribution and leftover example branding.
+
 ## Section boundaries
 
 - Attach Section 1 to the header in every captured viewport. With an in-flow header, start Section 1 at the header’s bottom edge and include any leading space before the first component. With an overlaid header, start Section 1 behind it at the top of the underlying page content. The header remains independently selectable under Global. For a page without a header, start at the top of the page content.
