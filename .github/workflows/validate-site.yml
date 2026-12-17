@@ -18,6 +18,10 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: VCSL document checker fixtures
+        run: node scripts/lint-vcsl.test.js
+      - name: VCSL pilot report
+        run: node scripts/lint-vcsl.js .governance/specs/VCSL_REQUIREMENT_TEMPLATE.md
       - name: Typecheck
         run: npm run typecheck
       - name: Build and validate all page heroes

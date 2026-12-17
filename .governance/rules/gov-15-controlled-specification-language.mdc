@@ -1,0 +1,46 @@
+---
+description: Controlled specification language for authoritative documents
+alwaysApply: false
+---
+# VibeGov Controlled Specification Language (VCSL)
+
+VCSL is inspired by ASD-STE100 Issue 9. It is not an STE compliance standard.
+
+## Scope
+Apply this profile to specifications that explicitly adopt VCSL. Existing governance precedence, permissions and approval requirements remain unchanged. Historical records, code, logs and external quotations are outside its scope.
+
+## Writing modes
+- Descriptive: explain facts, architecture and definitions. Target 25 words per sentence.
+- Procedural: describe a bounded activity in chronological order. Target 20 words per sentence.
+- Normative: identify a responsible actor and one obligation, prohibition or permission. Target 20 words per sentence.
+- Verification: specify observable evidence and expected results.
+
+## Six layers
+1. Meaning: preserve intent and explicitly define scope.
+2. Vocabulary: use one canonical term per concept. Define extensions with their scope; do not silently redefine shared terms.
+3. Syntax: prefer active voice, short sentences, one topic per paragraph and conditions before actions. Prefer lists to nested clauses. Treat six sentences per paragraph and three-word noun clusters as advisory targets. Preserve exact technical identifiers.
+4. Behaviour: identify actors, triggers, preconditions, outcomes and relevant failure behaviour.
+5. Normative semantics: distinguish obligation, prohibition, recommendation and permission. Identify applicable authority and exceptions; retain existing precedence.
+6. Verification: assign stable requirement identifiers and link each mandatory requirement to observable evidence.
+
+## Normative keywords
+Use uppercase MUST for obligations, MUST NOT for prohibitions, SHOULD for recommendations, SHOULD NOT for discouraged behaviour and MAY for permissions. Describe the justification for deviations from recommendations. These words do not grant authority beyond existing policy.
+
+## Glossary
+| Term | Meaning |
+|---|---|
+| Requirement | A uniquely identified normative statement. |
+| Acceptance criterion | An observable condition for satisfying a requirement. |
+| Verification evidence | A recorded observation or test result tied to a requirement. |
+| Exception | A documented departure from a writing convention, with rationale and scope. |
+| Specification | An authoritative statement of intended software behaviour. |
+
+Extend the glossary in project documentation using term, definition, scope and source. Resolve conflicts explicitly before adopting a conflicting definition.
+
+## Review and exceptions
+Short wording does not prove semantic correctness. Review scope, contradictions, reference clarity, and testability separately. Record exceptions for exact names, quotations or necessary precision. A style diagnostic is advisory, not a new approval condition.
+
+## References
+- https://www.asd-ste100.org/assets/files/ASD-STE100_ISSUE9.pdf
+- https://www.rfc-editor.org/rfc/rfc2119
+- https://www.rfc-editor.org/rfc/rfc8174

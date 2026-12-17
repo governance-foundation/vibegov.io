@@ -151,3 +151,9 @@ Before publishing or approving public content, check:
 - [Output Quality and Anti-Slop Guidance](/docs/output-quality-and-anti-slop)
 - [Workflow Quality Rubric](/docs/workflow-quality-rubric)
 - [Checkpoint Reporting](/docs/checkpoint-reporting)
+
+## Controlled specification language
+
+[Read the VCSL guide](/docs/controlled-specification-language) for examples and validation instructions.
+
+VCSL is an optional writing profile for authoritative specifications. It distinguishes descriptions, procedures, normative requirements and verification evidence. See the [canonical standard](https://github.com/governance-foundation/vibegov.io/blob/develop/.governance/rules/gov-15-controlled-specification-language.mdc) and [requirement template](https://github.com/governance-foundation/vibegov.io/blob/develop/.governance/specs/VCSL_REQUIREMENT_TEMPLATE.md). The document checker reports structural issues; it does not prove semantic correctness.
