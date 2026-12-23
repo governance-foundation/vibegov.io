@@ -2,7 +2,7 @@
 import hashlib
 from html import escape
 import json
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 HERE = Path(__file__).resolve().parent
 GANTT_ASSETS = ("frappe-gantt.umd.js", "frappe-gantt.css", "frappe-gantt-license.txt")
@@ -100,21 +100,17 @@ def design_system_assets(target):
     hero = meta.get("hero", {})
     hero_image = hero.get("image")
     if hero_image:
+        if Path(hero_image).name != hero_image or PureWindowsPath(hero_image).name != hero_image:
+            raise ValueError("Design System hero image must be an asset filename")
         hero_path = DS_DIR / "assets" / hero_image
-        if hero_path.is_file():
-            outputs[hero_image] = hero_path.read_bytes()
-        else:
-            for asset_file in (DS_DIR / "assets").glob("*.png"):
-                outputs[asset_file.name] = asset_file.read_bytes()
-                break
-            for asset_file in (DS_DIR / "assets").glob("*.jpg"):
-                outputs[asset_file.name] = asset_file.read_bytes()
-                break
+        if not hero_path.is_file():
+            raise ValueError(f"Design System hero image is missing: {hero_image}")
+        outputs[hero_image] = hero_path.read_bytes()
 
     return outputs
 
 
-def bundle(source, target, decisions, assets, plan):
+def bundle(source, target, decisions, assets, plan, site=None):
     captures = {}
     outputs = {}
     for number, ((page, viewport), image) in enumerate(assets.items(), 1):
@@ -128,6 +124,8 @@ def bundle(source, target, decisions, assets, plan):
         "target": target["capabilities"], "decisions": decisions,
         "captures": captures, "plan": plan["items"],
     }
+    if site is not None:
+        data["siteDesignSystemRevision"] = site["revision"]
     fingerprint = hashlib.sha256(json.dumps(data, sort_keys=True).encode("utf-8"))
     for content in assets.values():
         fingerprint.update(hashlib.sha256(content).digest())
@@ -138,5 +136,5 @@ def bundle(source, target, decisions, assets, plan):
         outputs[name] = (HERE / "viewer" / name).read_bytes()
     for name in GANTT_ASSETS:
         outputs[name] = (HERE / "viewer/vendor" / name).read_bytes()
-    outputs.update(design_system_assets(target))
+    outputs.update(design_system_assets(site if site is not None else target))
     return outputs

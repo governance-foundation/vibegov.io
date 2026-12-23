@@ -145,6 +145,7 @@
       el('div', { class: 'grid dashboard-actions' },
         card('First Glance Canvas', 'Inspect source evidence and composition across viewports.', 'index.html', 'Open Canvas'),
         card('Component Catalog', 'Compare occurrences, target capabilities and recorded gaps.', 'catalog.html', 'Open Catalog'),
+        card('Design System', 'Review the site’s evidenced brand, typography, tokens and components.', 'design-system.html', 'Open Design System'),
         card('Build Plan', 'Inspect shared changes and the page assemblies they enable.', 'build-plan.html', 'Open Build Plan'),
         card('Feedback Console', 'Find saved reviews and jump to their exact locations.', 'feedback.html', 'Open Feedback Console')),
       heading(2, 'Review workflow'),

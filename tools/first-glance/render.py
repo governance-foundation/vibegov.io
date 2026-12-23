@@ -15,6 +15,7 @@ DESIGN_SYSTEM_SECTIONS = [
     ("ds-icons", "06", "Iconography"),
     ("ds-components", "07", "Components"),
     ("ds-export", "08", "Export"),
+    ("ds-capabilities", "09", "Capability reference"),
 ]
 
 
@@ -128,8 +129,8 @@ def evidence(records):
     return list_items([f"{h(e['kind'])} · {h(e['reference'])} · {h(e['note'])}" for e in records])
 
 
-def capability_link(cap):
-    return link("target-" + cap["id"], cap["name"])
+def capability_link(cap, prefix=""):
+    return link(prefix + "target-" + cap["id"], cap["name"])
 
 
 def token_specimen(value):
@@ -163,7 +164,7 @@ def type_specimen(cap):
     return f'<figure class="specimen">{specimen}<figcaption>{label}</figcaption></figure>'
 
 
-def structure_specimen(cap, capabilities):
+def structure_specimen(cap, capabilities, prefix=""):
     allowed = cap.get("allows", [])
     if cap["kind"] == "template":
         declared_slots = [item["id"] for item in capabilities.values() if item.get("parent") == cap["id"]]
@@ -175,15 +176,15 @@ def structure_specimen(cap, capabilities):
         child = capabilities[cid]
         nested = []
         if cap["kind"] == "template" and child["kind"] == "slot":
-            nested = [capability_link(capabilities[item]) for item in child.get("allows", [])]
-        groups.append(capability_link(child) + list_items(nested))
+            nested = [capability_link(capabilities[item], prefix) for item in child.get("allows", [])]
+        groups.append(capability_link(child, prefix) + list_items(nested))
     return (
         '<figure class="specimen schematic"><figcaption>Allowed composition · schematic</figcaption>'
         f'{list_items(groups)}</figure>'
     )
 
 
-def dependency_specimen(dependencies, capabilities):
+def dependency_specimen(dependencies, capabilities, prefix=""):
     items = []
     for cid in dependencies:
         capability = capabilities[cid]
@@ -192,11 +193,11 @@ def dependency_specimen(dependencies, capabilities):
             f'<span class="dependency-color" aria-hidden="true" style="background-color:{h(value)}"></span>'
             if capability["kind"] == "token" and COLOR.fullmatch(value) else ""
         )
-        items.append(f'<li>{preview}{capability_link(capability)}</li>')
+        items.append(f'<li>{preview}{capability_link(capability, prefix)}</li>')
     return '<div class="specimen"><h4>Depends on</h4><ul class="capability-dependencies">' + "".join(items) + "</ul></div>"
 
 
-def target_body(target):
+def target_body(target, prefix=""):
     capability_by_id = {cap["id"]: cap for cap in target["capabilities"]}
     groups = {}
     for cap in target["capabilities"]:
@@ -213,10 +214,10 @@ def target_body(target):
             if "typography" in cap:
                 details.append(type_specimen(cap))
             if "parent" in cap:
-                details.append(f"<p>Template {capability_link(capability_by_id[cap['parent']])}</p>")
-            details.append(structure_specimen(cap, capability_by_id))
+                details.append(f"<p>Template {capability_link(capability_by_id[cap['parent']], prefix)}</p>")
+            details.append(structure_specimen(cap, capability_by_id, prefix))
             if cap.get("dependencies"):
-                details.append(dependency_specimen(cap["dependencies"], capability_by_id))
+                details.append(dependency_specimen(cap["dependencies"], capability_by_id, prefix))
             if cap.get("fields"):
                 fields = []
                 for field in cap["fields"]:
@@ -232,29 +233,28 @@ def target_body(target):
                 if cap.get(key):
                     details.append(f"<h4>{label}</h4>" + list_items([h(item) for item in cap[key]]))
             cards.append(
-                f'<article id="target-{h(cid)}"><h3>{h(cap["name"])}</h3>'
+                f'<article class="card" id="{prefix}target-{h(cid)}"><h3>{h(cap["name"])}</h3>'
                 f'<p class="muted">{h(cap["availability"])} · <code>{h(cid)}</code></p>'
                 f'<p>{h(cap["description"])}</p>{"".join(details)}'
                 f"<details><summary>Evidence</summary>{evidence(cap['evidence'])}</details></article>"
             )
         if cards:
             introduction = f"<p>{description}</p>" if description else ""
-            body.append(f'<section id="{anchor}"><h2>{title}</h2>{introduction}<div class="grid">{"".join(cards)}</div></section>')
+            body.append(f'<section id="{prefix}{anchor}"><h2>{title}</h2>{introduction}<div class="grid">{"".join(cards)}</div></section>')
     return "".join(body)
 
 
-def design_system(target):
+def design_system(target, site=None):
     """Generate a rich design system page with OKLCH color derivation and theme support."""
-    ds_config = target.get("designSystem", {})
+    reviewed = site if site is not None else target
+    ds_config = reviewed.get("designSystem", {})
     seeds = ds_config.get("seeds", {"primary": "#006753", "secondary": "#6E68A8"})
     meta = ds_config.get("meta", {})
     typography = ds_config.get("typography", {})
 
-    capability_by_id = {cap["id"]: cap for cap in target["capabilities"]}
-
     config_data = {
-        "system": target["system"],
-        "revision": target["revision"],
+        "system": reviewed["system"],
+        "revision": reviewed["revision"],
         "seeds": seeds,
         "meta": meta,
         "typography": typography,
@@ -265,8 +265,25 @@ def design_system(target):
         for anchor, idx, title in DESIGN_SYSTEM_SECTIONS
     )
 
-    system_name = meta.get("name", target["system"])
-    product = meta.get("product", "")
+    system_name = meta.get("name", reviewed["system"])
+    reference_body = target_body(reviewed, "site-" if site is not None else "")
+    target_reference = (
+        f'<section aria-label="Migration target capability reference"><h2>Migration target · {h(target["system"])}</h2>'
+        f'{target_body(target)}</section>' if site is not None else ""
+    )
+    missing_brand = ""
+    capabilities = [cap for cap in reviewed["capabilities"] if cap["availability"] == "available"]
+    requirements = {
+        "brand identity": bool(meta.get("name")),
+        "brand colours": bool(ds_config.get("seeds")),
+        "font families": bool(typography.get("families", {}).get("display") and typography.get("families", {}).get("sans")),
+        "token values": any(cap["kind"] == "token" and "value" in cap for cap in capabilities),
+        "typography specimens": any(cap["kind"] == "typography" and "typography" in cap for cap in capabilities),
+        "components": any(cap["kind"] == "component" for cap in capabilities),
+    }
+    missing = [name for name, present in requirements.items() if not present]
+    if missing:
+        missing_brand = f'<p class="surface" role="status">Provisional Design System. Missing catalogue inputs: {h(", ".join(missing))}.</p>'
 
     return f'''<!doctype html>
 <html lang="en">
@@ -337,9 +354,16 @@ def design_system(target):
 </nav>
 </aside>
 <main id="main" class="ds-content" tabindex="-1">
+{missing_brand}
 <div id="ds-mount">
 <p role="status">Loading design system&hellip;</p>
 </div>
+<section class="ds-section" id="ds-capabilities">
+<h2>{h(system_name)} · Capability reference</h2>
+<p>Catalogue revision {h(reviewed["revision"])}. Review the declared and observed values, specimens and component evidence below.</p>
+{reference_body}
+{target_reference}
+</section>
 </main>
 </div>
 
@@ -358,7 +382,6 @@ def design_system(target):
 <h2>Design System</h2>
 <p>The interactive design system requires JavaScript to paint roles and ramps from seed colours.</p>
 <p>Seeds: primary {h(seeds.get('primary', '#006753'))}, secondary {h(seeds.get('secondary', '#6E68A8'))}</p>
-{target_body(target)}
 </section>
 </noscript>
 

@@ -24,6 +24,8 @@ The dashboard links to the visual **Design System** reference, including token a
 
 Supply files matching the [shared contracts](../../skills/first-glance/WORKFLOW.md#artifact-contract), using `example/` as a worked fixture. Keep stable page, Section, instance and capability IDs. Approved PNG evidence resolves relative to the inventory. The tool checks geometry and mappings and emits separate capture assets so each view loads only the evidence it needs.
 
+Every FGC requires a Design System for the actual reviewed site. Provide the site's observed brand, typography, token values and component catalogue. If the target catalogue describes a different system, use `review --site-design-system site-design-system.json` with a separate site catalogue using the same schema. Open the generated Design System and verify the rendered identity and capability reference against the site. See the [completion requirements](../../skills/first-glance/WORKFLOW.md#reviewer-facing-output-and-project-branding).
+
 `wave` is an optional rollout grouping for source pages and shared changes. Required dependencies determine steps and propagate blockers. Recommended coordination has no effect on step ordering. Missing evidence, incomplete authoring, and delivery acceptance can be reviewed independently.
 
 The Build Plan uses [Frappe Gantt 1.2.2](https://www.npmjs.com/package/frappe-gantt/v/1.2.2). The generator copies the pinned JavaScript, stylesheet, and MIT notice from `viewer/vendor/` into each review. The chart runs from those local files and uses wave and step positions.

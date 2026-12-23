@@ -351,6 +351,8 @@ def exercise_design_system(browser, origin):
     expect(page.locator("#ds-intro").get_by_role("heading", name="Design System", level=1)).to_be_visible()
     expect(page.locator("#ds-intro .ds-kicker")).to_have_text("VibeGov · Trail Guide")
     expect(page.locator("#ds-intro .ds-hero-image")).to_have_attribute("src", "vibegov-swiss-poster.jpg")
+    expect(page.locator("#ds-capabilities #target-forest .swatch")).to_be_visible()
+    expect(page.locator("#ds-capabilities #target-notice")).to_be_visible()
 
     sidebar = page.get_by_role("complementary", name="Design System sidebar")
     seeds = page.get_by_role("group", name="Colour seeds")
