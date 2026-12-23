@@ -27,11 +27,11 @@ Do not place governance files outside `.governance/` unless explicitly requested
 
 ## Precedence
 
-1. Human intent in the current session
+1. Human intent in the current session within granted authority and binding constraints
 2. Project and spec intent (`.governance/project`, `.governance/specs`)
 3. Governance rules (`.governance/rules` and any detected provider-native mirror)
 
-If two instructions conflict, prefer the more specific, project-scoped guidance and document the conflict explicitly.
+Resolve authority first. A request cannot waive a protected control without the required authority. For equally authorised instructions, prefer the more specific, project-scoped guidance and document the conflict explicitly.
 
 ## Default Delivery Loop
 

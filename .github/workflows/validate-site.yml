@@ -18,6 +18,11 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Verify V2 records and bootstrap scenarios
+        run: |
+          npm run test:v2
+          npm run bootstrap-validator -- --suite core
+          npm run bootstrap-validator -- --suite phase1
       - name: Typecheck
         run: npm run typecheck
       - name: Build and validate all page heroes

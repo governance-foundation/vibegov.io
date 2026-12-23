@@ -31,7 +31,7 @@ function writeReport({ validatorDir, scenarioId, transcript, manifestBefore, man
     passed: !hardFailure,
     hardFailure,
     score,
-    classification: classify(score),
+    classification: adapterId === 'local-stub' ? 'fixture-only' : classify(score),
     durationMs,
     exitKind,
     rawOutput,

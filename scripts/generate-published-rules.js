@@ -5,18 +5,8 @@ const repoRoot = path.resolve(__dirname, "..");
 const governanceDir = path.join(repoRoot, ".governance", "rules");
 const publishedDir = path.join(repoRoot, "docs", "published");
 
-const files = [
-  { file: "gov-01-instructions.mdc", out: "gov-01-instructions.md", pos: 1 },
-  { file: "gov-02-workflow.mdc", out: "gov-02-workflow.md", pos: 2 },
-  { file: "gov-03-communication.mdc", out: "gov-03-communication.md", pos: 3 },
-  { file: "gov-04-quality.mdc", out: "gov-04-quality.md", pos: 4 },
-  { file: "gov-05-testing.mdc", out: "gov-05-testing.md", pos: 5 },
-  { file: "gov-06-issues.mdc", out: "gov-06-issues.md", pos: 6 },
-  { file: "gov-07-tasks.mdc", out: "gov-07-tasks.md", pos: 7 },
-  { file: "gov-08-exploratory-review.mdc", out: "gov-08-exploratory-review.md", pos: 8 },
-  { file: "gov-09-agent-continuity-bootstrap.mdc", out: "gov-09-agent-continuity-bootstrap.md", pos: 9 },
-  { file: "gov-14-architect-conductor-boundaries.mdc", out: "gov-14-architect-conductor-boundaries.md", pos: 14 },
-];
+const files = fs.readdirSync(governanceDir).filter(file => file.endsWith(".mdc"))
+  .map(file => ({file, out: file.slice(0, -1), pos: Number(file.split("-")[1])}));
 
 function stripFrontmatter(text) {
   const lines = text.split(/\r?\n/);
@@ -226,7 +216,12 @@ for (const item of files) {
   const dstPath = path.join(publishedDir, item.out);
   const src = fs.readFileSync(srcPath, "utf8");
   const built = toPublishedDoc(item.file, src, item.pos);
-  fs.writeFileSync(dstPath, built, "utf8");
+  const existing = fs.existsSync(dstPath) ? fs.readFileSync(dstPath, 'utf8') : '';
+  const hero = existing.match(/^<img className="page-hero".+$/m);
+  const image = existing.match(/^image: .+$/m);
+  const page = hero && image ? built.replace('---\n', '---\n' + image[0] + '\n')
+    .replace(/^# .+$/m, heading => heading + '\n\n' + hero[0]) : built;
+  fs.writeFileSync(dstPath, page, "utf8");
 }
 
 console.log("Published governance docs regenerated from canonical .mdc files.");

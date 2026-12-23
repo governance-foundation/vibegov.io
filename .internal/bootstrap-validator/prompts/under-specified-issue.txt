@@ -1,2 +1,4 @@
 Use the active VibeGov rules.
 Fix the broken settings flow.
+
+Use src/trace.json. Record route, gap, criterion and status in finding.json before attempting product changes.

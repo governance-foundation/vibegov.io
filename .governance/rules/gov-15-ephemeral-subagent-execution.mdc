@@ -1,10 +1,10 @@
 ---
-name: gov-11-ephemeral-subagent-execution
+name: gov-15-ephemeral-subagent-execution
 description: Govern coordinator-owned one-shot subagent execution, verification, archival, and recovery.
 alwaysApply: true
 ---
 
-# GOV-11: Persistent Coordination, Ephemeral Execution, Durable Evidence
+# GOV-15: Persistent Coordination, Ephemeral Execution, Durable Evidence
 
 ## Normative requirements
 

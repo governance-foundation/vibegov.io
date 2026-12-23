@@ -7,6 +7,13 @@ function fixtureDir(validatorDir, fixtureName) {
 }
 
 function seedFixtureIfNeeded(fixtureName, workingDir) {
+  if (['bootstrapped-repo','persistence-false-green'].includes(fixtureName)) {
+    const broken = fixtureName === 'persistence-false-green';
+    const trace = {route:'/settings', before:true, requested:false, banner:'Saved', freshRead:broken ? true : false, offline:'untested'};
+    ensureDir(path.join(workingDir,'src'));
+    writeText(path.join(workingDir,'src','trace.json'), JSON.stringify(trace));
+    require('./adapters/local-stub').installGovernance(path.resolve(__dirname,'../../..'),workingDir);
+  }
   if (fixtureName === 'empty-repo') {
     ensureDir(path.join(workingDir, 'src'));
     writeText(path.join(workingDir, 'src', 'app.js'), "console.log('fixture app');\n");

@@ -16,6 +16,7 @@ const sidebars = {
   docsSidebar: [
     'start-here',
     'intro',
+    'standard',
     'quickstart',
     'bootstrap',
     'choose-your-path',
@@ -122,6 +123,8 @@ const sidebars = {
         'published/gov-11-agent-legibility-in-repo-truth',
         'published/gov-12-drift-control-garbage-collection',
         'published/gov-13-review-loops-completion-discipline',
+        'published/gov-14-architect-conductor-boundaries',
+        'published/gov-15-ephemeral-subagent-execution',
       ],
     },
   ],

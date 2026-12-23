@@ -3,6 +3,8 @@
   "version": "1.1.0",
   "private": true,
   "scripts": {
+    "test:v2": "node scripts/test-v2.js",
+    "assess": "node scripts/validate-work.js",
     "docusaurus": "docusaurus",
     "start": "docusaurus start --host localhost",
     "start:3005": "docusaurus start --host localhost --port 3005",
@@ -41,6 +43,7 @@
   "devDependencies": {
     "@docusaurus/module-type-aliases": "2.4.3",
     "@tsconfig/docusaurus": "^1.0.5",
+    "ajv": "^6.12.6",
     "cypress": "^13.17.0",
     "node-pty": "^1.1.0",
     "typescript": "^4.7.4"

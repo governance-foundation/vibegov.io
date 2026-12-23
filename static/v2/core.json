@@ -1,0 +1,147 @@
+{
+  "version": "2.0-draft.1",
+  "status": "working draft",
+  "requirements": [
+    {
+      "id": "VG-01",
+      "name": "Intent",
+      "must": "Identify the outcome, its purpose and an observable acceptance criterion before acting. Resolve material ambiguity before changing affected work."
+    },
+    {
+      "id": "VG-02",
+      "name": "Authority",
+      "must": "Identify who grants the mandate, its scope, limits and expiry. Check authority again before consequential action. Stop affected work on conflict, expiry or revocation. Access alone grants no mandate."
+    },
+    {
+      "id": "VG-03",
+      "name": "Accountability",
+      "must": "Name the accountable owner. Record who acted and any transfer of ownership. The receiving owner must acknowledge a transfer before the former owner is released."
+    },
+    {
+      "id": "VG-04",
+      "name": "Bounded autonomy",
+      "must": "Choose methods within the mandate. Limit delegated work to a subset of current authority, propagate revocations and reconcile outstanding actions before retrying. Escalate changes of objective or scope."
+    },
+    {
+      "id": "VG-05",
+      "name": "Proportionality",
+      "must": "Assess impact, reversibility, sensitivity and uncertainty. Increase oversight when consequences grow. Reassess after a material change."
+    },
+    {
+      "id": "VG-06",
+      "name": "Traceability",
+      "must": "Link material actions and decisions to their intent, authority, subject and resulting state. Preserve the reason and responsible party for each material change."
+    },
+    {
+      "id": "VG-07",
+      "name": "Evidence",
+      "must": "Bind claims to observations of the relevant state, criterion, source, time and method. Reassess affected proof after a change. Preserve failures and qualify uncertainty."
+    },
+    {
+      "id": "VG-08",
+      "name": "Assurance",
+      "must": "Apply the required independence before acceptance. Check who controls the criteria, observations and verdict. Withhold acceptance when proof is insufficient or contradictory."
+    },
+    {
+      "id": "VG-09",
+      "name": "Transparency",
+      "must": "Distinguish produced, verified, accepted and effective outcomes. Disclose unresolved risks, failures and gaps to the accountable party. Never infer success from silence."
+    },
+    {
+      "id": "VG-10",
+      "name": "Continuity",
+      "must": "Keep sufficient authorised records for a replacement to reconcile current state, decisions, outstanding actions and next steps before continuing."
+    },
+    {
+      "id": "VG-11",
+      "name": "Stewardship",
+      "must": "Protect entrusted resources and information. Minimise collection, restrict access and follow retention limits. Establish recovery or obtain explicit acceptance of irreversible consequences before acting."
+    },
+    {
+      "id": "VG-12",
+      "name": "Learning",
+      "must": "Record reusable findings with a source, validity conditions and owner. Review conflicting knowledge, retain supersession history and obtain authorisation before changing policy."
+    }
+  ],
+  "profiles": {
+    "software": "Use the existing engineering contract for repository adoption. Preserve protected gates. Distinguish source, test, deployment and runtime evidence.",
+    "research": "Record question, permitted data, method, limitations and reproduction by a second analyst before claiming independent replication.",
+    "operations": "Record authorised change, affected resources, recovery plan and reconciliation against observed state. Treat sending or spending as separate actions."
+  },
+  "engineeringRules": {
+    "GOV-01": [
+      "VG-02",
+      "VG-06"
+    ],
+    "GOV-02": [
+      "VG-01",
+      "VG-02",
+      "VG-04",
+      "VG-05",
+      "VG-06",
+      "VG-09"
+    ],
+    "GOV-03": [
+      "VG-09"
+    ],
+    "GOV-04": [
+      "VG-01",
+      "VG-05",
+      "VG-08"
+    ],
+    "GOV-05": [
+      "VG-07",
+      "VG-08"
+    ],
+    "GOV-06": [
+      "VG-01",
+      "VG-03",
+      "VG-06"
+    ],
+    "GOV-07": [
+      "VG-03",
+      "VG-04",
+      "VG-06"
+    ],
+    "GOV-08": [
+      "VG-07",
+      "VG-09"
+    ],
+    "GOV-09": [
+      "VG-10"
+    ],
+    "GOV-10": [
+      "VG-03",
+      "VG-10",
+      "VG-11"
+    ],
+    "GOV-11": [
+      "VG-06",
+      "VG-10",
+      "VG-12"
+    ],
+    "GOV-12": [
+      "VG-11",
+      "VG-12"
+    ],
+    "GOV-13": [
+      "VG-07",
+      "VG-08",
+      "VG-09",
+      "VG-12"
+    ],
+    "GOV-14": [
+      "VG-02",
+      "VG-04",
+      "VG-05"
+    ],
+    "GOV-15": [
+      "VG-03",
+      "VG-04",
+      "VG-10"
+    ]
+  },
+  "aliases": {
+    "gov-11-ephemeral-subagent-execution.mdc": "gov-15-ephemeral-subagent-execution.mdc"
+  }
+}

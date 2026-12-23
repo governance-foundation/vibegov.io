@@ -1,0 +1,40 @@
+{
+  "version": "2.0-draft.1",
+  "id": "software-1",
+  "profile": "software",
+  "actor": "operator",
+  "owner": "lead",
+  "intent": "Keep notification preferences",
+  "criterion": "Disabled remains disabled after sign-in",
+  "subject": "settings build 41 / store A",
+  "state": "accepted",
+  "risk": "material",
+  "mandate": {
+    "principal": "lead",
+    "scope": "Keep notification preferences",
+    "expiresAt": "2035-01-01T00:00:00Z",
+    "revoked": false
+  },
+  "evidence": [
+    {
+      "id": "observation-1",
+      "subject": "settings build 41 / store A",
+      "criterion": "Disabled remains disabled after sign-in",
+      "method": "Sign out and reopen in a fresh session",
+      "observed": "2026-12-21T10:00:00Z · Read disabled from store A",
+      "producer": "observer",
+      "result": "pass"
+    }
+  ],
+  "assurance": {
+    "reviewer": "reviewer",
+    "decision": "accept",
+    "evidenceIds": [
+      "observation-1"
+    ]
+  },
+  "handover": {
+    "next": "Recheck authority and subject before reuse",
+    "open": []
+  }
+}

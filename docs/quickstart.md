@@ -9,6 +9,8 @@ image: /img/heroes/docs/quickstart-hero.jpg
 
 <img className="page-hero" src="/img/heroes/docs/quickstart-hero.jpg" srcSet="/img/heroes/docs/quickstart-hero-640.webp 640w, /img/heroes/docs/quickstart-hero-1280.webp 1280w" sizes="(max-width: 640px) 100vw, (max-width: 996px) 90vw, 960px" width="1280" height="720" alt={"a short three-step cyan glass ramp leading directly into a single precision metal docking socket, quick dependable start"} decoding="async" />
 
+**Trying V2?** [Copy the one-prompt adoption request](/docs/standard#one-prompt-adoption) for the working draft. The established 1.1 path continues below.
+
 Use this to install VibeGov, a repo-local governance framework for AI-assisted software delivery, quickly with the hardened bootstrap contract.
 
 Quick Start is the action path. Use [Start Here](/docs/start-here) only when you still need to choose between orientation, install, operating guidance, and deeper governance reading.
@@ -57,7 +59,7 @@ Do not fork or weaken the pass gate by mode.
 
 Fast contract summary:
 1) Create/normalize `.governance/rules/`, `.governance/project/`, and `.governance/specs/`.
-2) Install the active VibeGov rule set (`GOV-01` through `GOV-13`) in `.governance/rules/`.
+2) Install the active VibeGov rule set (`GOV-01` through `GOV-15`) in `.governance/rules/`.
 3) Detect existing provider-native rules dirs and mirror only when already present.
 4) Create/normalize `PROJECT_INTENT.md`.
 5) Create `SPEC-001` (feature spec, or bootstrap/governance-setup spec when product intent is still vague).
