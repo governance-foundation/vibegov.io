@@ -77,6 +77,12 @@ const installItems: InstallItem[] = [
 
 const promptCards: PromptCard[] = [
   {
+    title: 'Try VibeGov V2',
+    description: 'Adopt the draft standard in one prompt. Keep your local decisions and check what your agent can verify.',
+    prompt: 'Adopt VibeGov V2 from https://vibegov.io/agent.txt for this project. Inspect existing work and authority, preserve local decisions, apply the appropriate profile within my permissions, verify adoption and report gaps. Ask only about material decisions you cannot resolve from records.',
+    href: '/docs/standard',
+  },
+  {
     title: 'Bootstrap Init Prompt (BI)',
     description:
       'Install the governance contract before agents begin product-code implementation.',

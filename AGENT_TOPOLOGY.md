@@ -22,7 +22,7 @@ A practical default for running multiple AI agents across multiple projects with
 
 **Persistent coordination. Ephemeral execution. Durable evidence.** The persistent project agent is a *logical coordinator*, not a persistent implementation worker. Coordinator sessions may be replaced; authoritative workflow state remains in EPICs/issues and governed artifacts. Every subagent is a one-shot execution worker, dispatched under a bounded contract, then closed/archived after evidence capture even if it fails. The coordinator verifies the result independently and dispatches a fresh worker for remediation. Do not preserve idle workers as collaborators.
 
-Follow [GOV-11](.governance/rules/gov-11-ephemeral-subagent-execution.mdc) for the normative dispatch contract, unique execution IDs, side-effect-safe retries, worker expiry, verification, archival, and coordinator handoff. One-shot means one assignment, not one tool call.
+Follow [GOV-15](.governance/rules/gov-15-ephemeral-subagent-execution.mdc) for the normative dispatch contract, unique execution IDs, side-effect-safe retries, worker expiry, verification, archival, and coordinator handoff. One-shot means one assignment, not one tool call.
 
 ## Boundaries per project agent
 

@@ -3,6 +3,8 @@
 ## Purpose
 VibeGov exists to give humans and AI coding agents a shared governance layer for software delivery so speed does not come at the cost of intent, evidence, traceability, or honest completion standards.
 
+Develop a portable standard for accountable human and autonomous work. Keep one-prompt adoption and treat software engineering as the first reference profile. Test portability through research and operations examples.
+
 ## Context
 This repo publishes the public VibeGov site, docs, and governance guidance. It is both a public explanation surface and a live working example of VibeGov governance in practice. The site needs to be understandable to normal humans while still being useful to agent-driven teams adopting governed delivery.
 

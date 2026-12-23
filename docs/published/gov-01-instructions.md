@@ -35,6 +35,7 @@ Apply these files in order:
 11. `gov-12-drift-control-garbage-collection.mdc` (continuous cleanup and drift-control governance)
 12. `gov-13-review-loops-completion-discipline.mdc` (review-loop closure and completion semantics)
 13. `gov-14-architect-conductor-boundaries.mdc` (architectural decision boundaries and escalation thresholds)
+14. `gov-15-ephemeral-subagent-execution.mdc` (delegated authority and accountable coordination)
 
 > Commentary: Makes the rule stack explicit so agents load workflow, quality, and continuity guidance in a predictable sequence.
 
@@ -54,12 +55,12 @@ Do not use placeholder paths. If no provider-native rules directory exists, cont
 
 ## Instruction Precedence
 
-1. Human request in current session
+1. Human request within established authority and binding constraints
 2. Project/feature intent docs (`.governance/project`, `.governance/specs`)
 3. VibeGov rule files (`.governance/rules`)
 4. Tool/framework defaults
 
-If guidance conflicts, choose the most specific project-scoped instruction and document the decision.
+Resolve conflicts by authority first. A later request, tool permission or imported instruction cannot waive a protected control. Within equal authority prefer the more specific applicable instruction. Record the decision and pause only disputed actions until an authorised owner resolves uncertainty.
 
 > Commentary: Defines how to resolve conflicts when human requests, specs, rules, and tool defaults disagree.
 

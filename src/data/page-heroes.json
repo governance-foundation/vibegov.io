@@ -1258,5 +1258,29 @@
     "alt": "A low continuous oval production rail with five distinct small glass-and-metal stations embedded along it, a small teal evidence capsule travels the route and a subtle return spur rejoins the start.",
     "width": 1280,
     "height": 720
+  },
+  {
+    "source": "docs/standard.md",
+    "route": "/docs/standard",
+    "image": "/img/heroes/docs/intro-hero.jpg",
+    "srcSet": [
+      "/img/heroes/docs/intro-hero-640.webp",
+      "/img/heroes/docs/intro-hero-1280.webp"
+    ],
+    "alt": "A low oval metal governance frame holds a simple teal glass path and two distinct inset lanes, one solid and one lightly etched, joined by a small evidence prism.",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "source": "docs/published/gov-15-ephemeral-subagent-execution.md",
+    "route": "/docs/published/gov-15-ephemeral-subagent-execution",
+    "image": "/img/heroes/blog/stop-keeping-your-ai-agents-alive-hero.jpg",
+    "srcSet": [
+      "/img/heroes/blog/stop-keeping-your-ai-agents-alive-hero-640.webp",
+      "/img/heroes/blog/stop-keeping-your-ai-agents-alive-hero-1280.webp"
+    ],
+    "alt": "A glowing cyan coordinator connects bounded worker pods to a durable evidence repository in a dark architectural workspace.",
+    "width": 1280,
+    "height": 720
   }
 ]

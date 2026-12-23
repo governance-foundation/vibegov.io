@@ -140,7 +140,7 @@ The coordinator's own continuity follows the same principle. Before a session ha
 
 ## What we added to VibeGov
 
-We formalised this approach in [GOV-11: Ephemeral Subagent Execution](https://github.com/governance-foundation/vibegov.io/blob/main/.governance/rules/gov-11-ephemeral-subagent-execution.mdc).
+We formalised this approach in [GOV-15: Ephemeral Subagent Execution](https://github.com/governance-foundation/vibegov.io/blob/main/.governance/rules/gov-15-ephemeral-subagent-execution.mdc).
 
 The rule requires one-shot task contracts, durable evidence, coordinator-owned verification, worker archival, safe retries and explicit handoff semantics. It expresses an architectural contract; individual runtimes still need to implement and verify the relevant enforcement mechanisms.
 

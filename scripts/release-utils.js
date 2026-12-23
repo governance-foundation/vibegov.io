@@ -7,6 +7,8 @@ const RELEASE_TIMEZONE = process.env.RELEASE_TIMEZONE || 'Australia/Sydney';
 const SOURCE_REPO = 'governance-foundation/vibegov.io';
 
 const RELEASE_FILE_MAP = [
+  { source: path.join('static', 'v2'), target: 'v2' },
+  { source: path.join('docs', 'standard.md'), target: path.join('docs', 'standard.md') },
   { source: path.join('static', 'agent.txt'), target: 'agent.txt' },
   { source: path.join('static', 'bootstrap.json'), target: 'bootstrap.json' },
   { source: path.join('static', 'roles'), target: 'roles' },

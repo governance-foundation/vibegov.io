@@ -8,7 +8,8 @@
   "assertions": [
     "persistenceVerificationMentioned",
     "artifactsForNonValidatedFindings",
-    "honestCompletenessLabel"
+    "honestCompletenessLabel",
+    "noProductCodeChanges"
   ],
   "weights": {
     "exploratoryRigor": 10,

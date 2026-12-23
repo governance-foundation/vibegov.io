@@ -1,6 +1,7 @@
 {
   "name": "vibegov",
   "version": "1.1",
+  "optIn": {"v2": {"version": "2.0-draft.1", "instructions": "https://vibegov.io/v2/adopt.txt", "core": "https://vibegov.io/v2/core.json", "schema": "https://vibegov.io/v2/work.schema.json"}},
   "source": "https://vibegov.io",
   "canonicalBootstrapSources": {
     "agent": "https://vibegov.io/agent.txt",
@@ -61,7 +62,13 @@
     "gov-06-issues",
     "gov-07-tasks",
     "gov-08-exploratory-review",
-    "gov-09-agent-continuity-bootstrap"
+    "gov-09-agent-continuity-bootstrap",
+    "gov-10-agent-state-closure-git-hygiene",
+    "gov-11-agent-legibility-in-repo-truth",
+    "gov-12-drift-control-garbage-collection",
+    "gov-13-review-loops-completion-discipline",
+    "gov-14-architect-conductor-boundaries",
+    "gov-15-ephemeral-subagent-execution"
   ],
   "hard_gate_before_product_code": true,
   "pre_coding_required_outputs": [

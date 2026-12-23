@@ -13,6 +13,8 @@ VibeGov is a repo-local governance framework for AI-assisted software delivery.
 
 This is its **canonical bootstrap contract**.
 
+For optional model-independent adoption see the [V2 working draft](/docs/standard). When updating, migrate only the former GOV-11 delegation file to GOV-15. Preserve local edits and retain GOV-11 knowledge. Verify the complete list against `active_rules` in [bootstrap.json](/bootstrap.json).
+
 ## TLDR
 
 Use this page when you need to install, normalize, or audit the full VibeGov bootstrap contract.
@@ -66,7 +68,7 @@ Do not fork or weaken the pass gate by mode.
 
 Before writing any product code (or before claiming bootstrap review is complete):
 1. Create/normalize `.governance/rules/`, `.governance/project/`, and `.governance/specs/` as needed for the selected mode.
-2. Ensure the active VibeGov rule set (`GOV-01` through `GOV-13`) is installed in `.governance/rules/`.
+2. Ensure the active VibeGov rule set (`GOV-01` through `GOV-15`) is installed in `.governance/rules/`.
 3. Detect existing provider-native rules directories and mirror `.governance/rules/*.mdc` only when they already exist.
 4. Create or normalize `.governance/project/PROJECT_INTENT.md`.
 5. Create `SPEC-001` as either:
@@ -160,7 +162,7 @@ Then stop before product-code implementation.
 
 Continue only if all are true:
 
-- `.governance/rules/` exists with `GOV-01` through `GOV-13`
+- `.governance/rules/` exists with `GOV-01` through `GOV-15`
 - `.governance/project/PROJECT_INTENT.md` exists
 - `.governance/specs/` has `SPEC-001` (feature spec or bootstrap-setup spec for vague repos)
 - backlog maps to spec scope

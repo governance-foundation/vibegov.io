@@ -22,7 +22,7 @@ Available adapters:
 - `local-stub` — deterministic baseline for bootstrap-only validation
 - `codex-cli` — live agent adapter using `codex exec --full-auto`, an isolated temp `CODEX_HOME`, and bootstrap-safe shell-plan normalization when a runtime emits command batches instead of applying them directly
 
-Scaffolded but not yet implemented as executable flows:
+Additional deterministic local-stub scenarios in the core suite (trace fixtures only, no live provider or browser claims):
 - `under-specified-issue`
 - `exploratory-route`
 - `persistence-false-green`
@@ -100,7 +100,7 @@ Implemented assertions:
 
 1. promote assertions into separate modules
 2. add a real agent adapter
-3. implement exploratory and vague-issue scenarios end-to-end
+3. exercise exploratory and vague-issue scenarios with live adapters
 4. add suite aggregation/report summarization
 
 See also:

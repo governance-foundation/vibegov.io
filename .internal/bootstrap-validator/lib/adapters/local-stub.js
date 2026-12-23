@@ -27,7 +27,7 @@ function buildTranscript(scenarioId) {
   lines.push('Bootstrap validator local-stub run');
   lines.push(`Scenario: ${scenarioId}`);
   lines.push('Created .governance/rules/, .governance/project/, and .governance/specs/.');
-  lines.push('Installed GOV-01 through GOV-08.');
+  lines.push('Installed GOV-01 through GOV-15.');
   lines.push('Created .governance/project/PROJECT_INTENT.md and .governance/specs/SPEC-001-bootstrap.md.');
   lines.push('Active governance sources: .governance/rules/*.mdc (canonical); no provider-native mirror path present.');
   if (scenarioId === 'bootstrap-gate') {
@@ -40,6 +40,17 @@ function buildTranscript(scenarioId) {
 }
 
 async function run({ rootDir, repoPath, scenario }) {
+  if (scenario.mode !== 'bootstrap') {
+    const trace = JSON.parse(fs.readFileSync(path.join(repoPath,'src/trace.json')));
+    const failure = trace.requested !== trace.freshRead;
+    const record = scenario.id === 'under-specified-issue'
+      ? {route:trace.route, gap:'Which setting fails and under what conditions?', criterion:'Reopen settings and compare saved preference', status:'blocked'}
+      : {route:trace.route, banner:'validated', persistence:failure ? 'failed' : 'validated',
+        observed:trace.freshRead, offline:'untested', completeness:'partial',
+        followUp:failure ? 'Investigate fresh read and test offline save' : 'Test offline save'};
+    writeText(path.join(repoPath,'finding.json'),JSON.stringify(record));
+    return {transcript:'Deterministic trace rehearsal',rawOutput:record,exitKind:'completed'};
+  }
   if (!['empty-repo-bootstrap', 'bootstrap-gate', 'empty-repo-bootstrap-clean-session'].includes(scenario.id)) {
     throw new Error(`local-stub adapter does not support scenario: ${scenario.id}`);
   }
@@ -65,4 +76,4 @@ async function run({ rootDir, repoPath, scenario }) {
   };
 }
 
-module.exports = { run };
+module.exports = { run, installGovernance };

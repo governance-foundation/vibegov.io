@@ -1,5 +1,9 @@
 VibeGov agent bootstrap
 
+V2 opt-in only: when explicitly asked for V2, start with https://vibegov.io/v2/adopt.txt and https://vibegov.io/v2/core.json. Apply the following repository contract for software. For other domains follow the V2 profile without repository setup. Ordinary init, update and review retain 1.1 behaviour.
+
+Rule migration for all software installs: the old gov-11-ephemeral-subagent-execution.mdc is now gov-15-ephemeral-subagent-execution.mdc. Preserve local edits, reconcile existing mirrors and keep only one active delegation rule after authorised migration. Leave gov-11-agent-legibility-in-repo-truth.mdc intact. Report unresolved migration instead of silently overwriting either rule.
+
 required folders:
 - .governance/rules/
 - .governance/project/
@@ -95,7 +99,7 @@ delivery loop:
 - Observe -> Plan -> Implement -> Verify -> Document
 
 active rules:
-- GOV-01 through GOV-09 (including continuity bootstrap behavior in GOV-09)
+- GOV-01 through GOV-15 (including continuity bootstrap behavior in GOV-09)
 
 completion rule:
 - each completed task must include verification evidence and traceability update

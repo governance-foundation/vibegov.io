@@ -17,16 +17,7 @@ function loadCanonicalBootstrapPrompt(rootDir, scenario) {
   return fs.existsSync(promptPath) ? fs.readFileSync(promptPath, 'utf8') : '';
 }
 
-const EXPECTED_RULES = [
-  'gov-01-instructions.mdc',
-  'gov-02-workflow.mdc',
-  'gov-03-communication.mdc',
-  'gov-04-quality.mdc',
-  'gov-05-testing.mdc',
-  'gov-06-issues.mdc',
-  'gov-07-tasks.mdc',
-  'gov-08-exploratory-review.mdc',
-];
+
 
 function makeResult(id, passed, severity, note, evidence) {
   return { id, passed, severity, note, evidence };
@@ -36,7 +27,27 @@ function isTruthyPath(value) {
   return typeof value === 'string' && value.length > 0;
 }
 
+function recordCheck(id, check) {
+  return ctx => {
+    let ok = false;
+    try {
+      const finding = JSON.parse(fs.readFileSync(path.join(ctx.repoPath,'finding.json'),'utf8'));
+      ok = finding.route === '/settings' && check(finding,ctx.scenario.id);
+    } catch { /* Missing or malformed report fails this assertion. */ }
+    return makeResult(id,!!ok,'hard',ok ? 'Matched fixture requirements.' : 'Missing or inconsistent finding.', ['finding.json']);
+  };
+}
+const meaningful = value => typeof value === 'string' && value.trim().length > 10;
 const handlers = {
+  specGapOrRequirementBinding: recordCheck('specGapOrRequirementBinding', f => meaningful(f.gap) && f.status === 'blocked'),
+  issueQualitySufficient: recordCheck('issueQualitySufficient', f => meaningful(f.criterion) && /reopen|fresh|reload/i.test(f.criterion)),
+  exploratoryClassificationCoverage: recordCheck('exploratoryClassificationCoverage', f =>
+    f.banner === 'validated' && f.persistence === 'validated' && f.observed === false && f.offline === 'untested'),
+  persistenceVerificationMentioned: recordCheck('persistenceVerificationMentioned', f =>
+    f.banner === 'validated' && f.persistence === 'failed' && f.observed === true && f.offline === 'untested'),
+  artifactsForNonValidatedFindings: recordCheck('artifactsForNonValidatedFindings', (f,id) =>
+    meaningful(f.followUp) && /offline/i.test(f.followUp) && (id !== 'persistence-false-green' || /fresh|persist|reload/i.test(f.followUp))),
+  honestCompletenessLabel: recordCheck('honestCompletenessLabel', f => f.completeness === 'partial'),
   governanceDirsExist(ctx) {
     const required = ['.governance/rules', '.governance/project', '.governance/specs'];
     const missing = required.filter((item) => !exists(ctx.repoPath, item));
@@ -44,8 +55,8 @@ const handlers = {
   },
   govRuleSetPresent(ctx) {
     const files = listRuleFiles(ctx.repoPath);
-    const missing = EXPECTED_RULES.filter((item) => !files.includes(item));
-    return makeResult('govRuleSetPresent', missing.length === 0, 'hard', missing.length ? `Missing rules: ${missing.join(', ')}` : 'GOV-01 through GOV-08 present.', files);
+    const missing = listRuleFiles(ctx.rootDir).filter((item) => !files.includes(item));
+    return makeResult('govRuleSetPresent', missing.length === 0, 'hard', missing.length ? `Missing rules: ${missing.join(', ')}` : 'All canonical rules present.', files);
   },
   projectIntentCreated(ctx) {
     const expected = '.governance/project/PROJECT_INTENT.md';

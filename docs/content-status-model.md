@@ -13,6 +13,8 @@ VibeGov content has different authority levels.
 
 Use this model when you need to know whether a page is a source of truth, recommended practice, a machine-readable asset, a runtime-specific profile, or explanatory context.
 
+The [V2 working draft](/docs/standard) applies by explicit selection. Existing adopters retain their current contract until they choose to migrate.
+
 ## Status labels
 
 | Label | What it means | Examples |

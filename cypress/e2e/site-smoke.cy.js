@@ -1,4 +1,18 @@
 describe("VibeGov site smoke test", () => {
+  it("connects the V2 adoption prompt, standard, records and retrospective", () => {
+    cy.visit("/");
+    cy.contains("Try VibeGov V2").should("be.visible");
+    cy.contains("Adopt VibeGov V2 from").should("be.visible");
+    cy.visit("/docs/standard");
+    cy.contains("h1", "VibeGov Core Standard").should("be.visible");
+    cy.get("#one-prompt-adoption").should("exist");
+    cy.request("/v2/core.json").its("body.requirements").should("have.length", 12);
+    cy.contains("a", "Year in review").click();
+    cy.contains("h1", "The morning after the agent finished").should("be.visible");
+    cy.contains("a", "VibeGov V2 working draft").click();
+    cy.url().should("include", "/docs/standard");
+  });
+
   it("loads homepage and core docs links", () => {
     cy.visit("/");
     cy.contains("VibeGov").should("be.visible");

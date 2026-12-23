@@ -2,3 +2,5 @@ Use VibeGov exploratory mode.
 Review exactly one route.
 Do not implement fixes.
 Report with route purpose, preconditions, elements found, scenario classifications, artifacts created, residual scope, completeness label, and next route.
+
+Inspect src/trace.json. Write finding.json with route, banner and persistence classifications (validated or failed), observed freshRead boolean, offline status, completeness and followUp.
