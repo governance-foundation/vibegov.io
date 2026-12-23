@@ -253,6 +253,8 @@ def main():
         if name == "review":
             command.add_argument("--inventory", type=Path, required=True)
             command.add_argument("--mapping", type=Path, required=True)
+            command.add_argument("--site-design-system", type=Path,
+                                 help="Reviewed site catalogue when it differs from the migration target")
     args = parser.parse_args()
 
     try:
@@ -260,8 +262,12 @@ def main():
         checks = validators()
         target = read(args.catalog, checks["target-catalog"], "target catalog")
         capabilities = catalogue(target)
-        outputs = {"design-system.html": render.design_system(target)}
-        outputs.update(design_system_assets(target))
+        site = None
+        if args.command == "review" and args.site_design_system:
+            site = read(args.site_design_system, checks["target-catalog"], "site design system")
+            catalogue(site)
+        outputs = {"design-system.html": render.design_system(target, site)}
+        outputs.update(design_system_assets(site if site is not None else target))
         if args.command == "review":
             source = read(args.inventory, checks["source-inventory"], "source inventory")
             nodes, images = inventory(source, args.inventory.resolve().parent)
@@ -270,7 +276,7 @@ def main():
                                          capabilities, nodes)
             plan = build_plan(mappings, decisions, changes, nodes, source)
             validate(checks["build-plan"], plan, "build plan")
-            outputs.update(bundle(source, target, decisions, images, plan))
+            outputs.update(bundle(source, target, decisions, images, plan, site))
             outputs["build-plan.json"] = json.dumps(plan, indent=2, ensure_ascii=False) + "\n"
         args.out.mkdir(parents=True)
         created = []

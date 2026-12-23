@@ -27,7 +27,8 @@
     ["ds-motion", "05", "Motion"],
     ["ds-icons", "06", "Iconography"],
     ["ds-components", "07", "Components"],
-    ["ds-export", "08", "Export"]
+    ["ds-export", "08", "Export"],
+    ["ds-capabilities", "09", "Capability reference"]
   ];
 
   var ROLE_KEYS = ["paper", "surface", "ink", "muted", "line", "line-strong", "accent", "accent-fill", "on-accent", "soft", "bloom", "focus", "danger"];
@@ -229,7 +230,8 @@
         el("p", { class: "ds-kicker", text: meta.product ? (meta.name || config.system) + "  ·  " + meta.product : (meta.name || config.system) + "  ·  Design system" }),
         el("h1", { html: "Design <em>System</em>" }),
         el("p", { class: "ds-lede", text: meta.tagline || "" }),
-        el("p", { class: "ds-system-note", text: "Seeds are painted in OKLCH. Colour roles derive automatically for AA contrast. The same craft holds for any brand." })
+        el("p", { class: "ds-system-note", text: "The derived colour ramps and illustrative specimens show possible uses of the brand inputs." }),
+        el("a", { href: "#ds-capabilities", class: "button" }, "View evidenced tokens, typography and components")
       ),
       plate
     );

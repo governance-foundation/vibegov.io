@@ -10,6 +10,7 @@ import unittest
 
 from bundle import DS_FONT_ASSETS, GANTT_ASSETS, PAGES, bundle
 from first_glance import HERE, build_plan, catalogue, inventory, mapping, validators
+from render import design_system
 
 
 class ReviewLinks(HTMLParser):
@@ -86,6 +87,39 @@ class FirstGlanceTest(unittest.TestCase):
             self.assertTrue(work["page-directory"]["blockedBy"])
             self.assertFalse(work["page-safety"]["blockedBy"])
             self.assertEqual(work["page-safety"]["wave"], 2)
+
+    def test_distinct_reviewed_site_design_system(self):
+        site = deepcopy(self.target)
+        site["system"] = "Reviewed Site"
+        site["revision"] = "reviewed-site-v1"
+        site["designSystem"]["meta"] = {"name": "Reviewed Site"}
+        site["designSystem"]["seeds"] = {"primary": "#224466", "secondary": "#994422"}
+        site["capabilities"][0]["name"] = "Reviewed site colour"
+        with TemporaryDirectory() as scratch:
+            directory = Path(scratch)
+            catalogue_path = directory / "site.json"
+            catalogue_path.write_text(json.dumps(site), encoding="utf-8")
+            output = directory / "review"
+            subprocess.run([sys.executable, "-B", str(HERE / "first_glance.py"), "review",
+                            "--catalog", str(self.sample / "target-catalog.json"),
+                            "--site-design-system", str(catalogue_path),
+                            "--inventory", str(self.sample / "source-inventory.json"),
+                            "--mapping", str(self.sample / "mapping.json"), "--out", str(output)],
+                           check=True, capture_output=True, text=True)
+            design = (output / "design-system.html").read_text(encoding="utf-8")
+            links = ReviewLinks()
+            links.feed(design)
+            self.assertEqual(len(links.ids), len(set(links.ids)))
+            self.assertEqual(set(links.fragments) - set(links.ids), set())
+            self.assertIn("site-target-forest", links.ids)
+            self.assertIn("target-forest", links.ids)
+            self.assertIn("Reviewed site colour", design)
+            self.assertIn("Migration target · Trail Guide", design)
+            self.assertIn("<title>Reviewed Site · Design System</title>", design)
+            self.assertNotIn("Provisional Design System", design)
+            self.assertFalse((output / "vibegov-swiss-poster.jpg").exists())
+        site.pop("designSystem")
+        self.assertIn("Provisional Design System", design_system(self.target, site))
 
     def test_rejects_stale_mapping_and_incomplete_dispositions(self):
         stale = {**self.maps, "targetRevision": "wrong"}
