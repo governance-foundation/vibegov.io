@@ -1,5 +1,5 @@
 {
-  "version": "2.0-draft.1",
+  "version": "2.0-draft.2",
   "id": "research-1",
   "profile": "research",
   "actor": "operator",
@@ -13,17 +13,40 @@
     "principal": "lead",
     "scope": "Reproduce the eligible response count",
     "expiresAt": "2035-01-01T00:00:00Z",
-    "revoked": false
+    "revoked": false,
+    "actor": "operator",
+    "subject": "survey snapshot 8",
+    "permittedActions": [
+      "analyse"
+    ],
+    "restrictedActions": [
+      "publish"
+    ],
+    "criterion": "Count 42 consenting responses",
+    "kind": "replication",
+    "components": [
+      "survey 8"
+    ],
+    "requirements": [
+      "Count 42 consenting responses"
+    ],
+    "risk": "material",
+    "source": "approvals/research-1"
   },
   "evidence": [
     {
       "id": "observation-1",
       "subject": "survey snapshot 8",
       "criterion": "Count 42 consenting responses",
-      "method": "Recompute excluding withdrawn responses",
-      "observed": "2026-12-21T10:00:00Z · 42 eligible rows and 3 excluded",
+      "method": "independent-reproduction",
+      "observed": "42 eligible rows and 3 excluded",
       "producer": "observer",
-      "result": "pass"
+      "result": "pass",
+      "components": [
+        "survey 8"
+      ],
+      "observedAt": "2026-12-21T10:00:00Z",
+      "source": "observations/research-1"
     }
   ],
   "assurance": {
@@ -31,10 +54,61 @@
     "decision": "accept",
     "evidenceIds": [
       "observation-1"
+    ],
+    "available": true,
+    "context": "isolated",
+    "inputs": [
+      "contract",
+      "artifact",
+      "originals"
+    ],
+    "canReject": true,
+    "executorCanOverride": false,
+    "challenge": "Were withdrawn responses included?",
+    "findings": [],
+    "verdicts": [
+      {
+        "reviewer": "reviewer",
+        "decision": "accept"
+      }
+    ],
+    "rounds": [
+      {
+        "evidenceIds": [
+          "observation-1"
+        ],
+        "hypothesis": "Were withdrawn responses included?"
+      }
     ]
   },
   "handover": {
     "next": "Recheck authority and subject before reuse",
-    "open": []
-  }
+    "open": [],
+    "source": "records/research-1",
+    "chatRequired": false
+  },
+  "action": "analyse",
+  "claim": {
+    "kind": "replication",
+    "components": [
+      "survey 8"
+    ]
+  },
+  "specification": {
+    "requirements": [
+      "Count 42 consenting responses"
+    ],
+    "unresolved": [],
+    "interpretation": "sufficient"
+  },
+  "baseline": {
+    "project": "existing",
+    "working": [
+      "Snapshot 8 is readable"
+    ],
+    "broken": [],
+    "unknown": [],
+    "source": "baseline/research-1"
+  },
+  "assumptions": []
 }

@@ -1,7 +1,7 @@
 {
   "name": "vibegov",
   "version": "1.1",
-  "optIn": {"v2": {"version": "2.0-draft.1", "instructions": "https://vibegov.io/v2/adopt.txt", "core": "https://vibegov.io/v2/core.json", "schema": "https://vibegov.io/v2/work.schema.json"}},
+  "optIn": {"v2": {"version": "2.0-draft.2", "instructions": "https://vibegov.io/v2/adopt.txt", "core": "https://vibegov.io/v2/core.json", "schema": "https://vibegov.io/v2/work.schema.json"}},
   "source": "https://vibegov.io",
   "canonicalBootstrapSources": {
     "agent": "https://vibegov.io/agent.txt",

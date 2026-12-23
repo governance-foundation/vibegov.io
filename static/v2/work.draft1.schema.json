@@ -1,0 +1,330 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://vibegov.io/v2/work.draft1.schema.json",
+  "title": "VibeGov governed work record",
+  "description": "One criterion for a specific subject. Structural validation alone cannot establish authority, independence or the truth of an observation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "id",
+    "profile",
+    "actor",
+    "owner",
+    "intent",
+    "criterion",
+    "subject",
+    "state",
+    "risk",
+    "mandate",
+    "evidence",
+    "assurance",
+    "handover"
+  ],
+  "properties": {
+    "version": {
+      "const": "2.0-draft.1"
+    },
+    "id": {
+      "$ref": "#/definitions/text"
+    },
+    "profile": {
+      "enum": [
+        "software",
+        "research",
+        "operations"
+      ]
+    },
+    "actor": {
+      "$ref": "#/definitions/text"
+    },
+    "owner": {
+      "$ref": "#/definitions/text"
+    },
+    "intent": {
+      "$ref": "#/definitions/text"
+    },
+    "criterion": {
+      "$ref": "#/definitions/text"
+    },
+    "subject": {
+      "$ref": "#/definitions/text"
+    },
+    "state": {
+      "enum": [
+        "proposed",
+        "authorised",
+        "produced",
+        "verified",
+        "accepted",
+        "effective",
+        "closed",
+        "blocked",
+        "withdrawn"
+      ]
+    },
+    "risk": {
+      "enum": [
+        "limited",
+        "material",
+        "high"
+      ]
+    },
+    "mandate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "principal",
+        "scope",
+        "expiresAt",
+        "revoked"
+      ],
+      "properties": {
+        "principal": {
+          "$ref": "#/definitions/text"
+        },
+        "scope": {
+          "$ref": "#/definitions/text"
+        },
+        "expiresAt": {
+          "$ref": "#/definitions/timestamp"
+        },
+        "revoked": {
+          "type": "boolean"
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "subject",
+          "criterion",
+          "method",
+          "observed",
+          "producer",
+          "result"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/definitions/text"
+          },
+          "subject": {
+            "$ref": "#/definitions/text"
+          },
+          "criterion": {
+            "$ref": "#/definitions/text"
+          },
+          "method": {
+            "$ref": "#/definitions/text"
+          },
+          "observed": {
+            "$ref": "#/definitions/text"
+          },
+          "producer": {
+            "$ref": "#/definitions/text"
+          },
+          "result": {
+            "enum": [
+              "pass",
+              "fail",
+              "unknown"
+            ]
+          }
+        }
+      }
+    },
+    "assurance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reviewer",
+        "decision",
+        "evidenceIds"
+      ],
+      "properties": {
+        "reviewer": {
+          "$ref": "#/definitions/text"
+        },
+        "decision": {
+          "enum": [
+            "pending",
+            "accept",
+            "reject"
+          ]
+        },
+        "evidenceIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/definitions/text"
+          }
+        }
+      }
+    },
+    "handover": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "next",
+        "open"
+      ],
+      "properties": {
+        "next": {
+          "$ref": "#/definitions/text"
+        },
+        "open": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/text"
+          }
+        }
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "owner",
+          "summary",
+          "rationale"
+        ],
+        "properties": {
+          "source": {
+            "$ref": "#/definitions/text"
+          },
+          "owner": {
+            "$ref": "#/definitions/text"
+          },
+          "summary": {
+            "$ref": "#/definitions/text"
+          },
+          "rationale": {
+            "$ref": "#/definitions/text"
+          }
+        }
+      }
+    },
+    "exceptions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "owner",
+          "summary",
+          "requirement",
+          "approvedBy",
+          "expiresAt"
+        ],
+        "properties": {
+          "source": {
+            "$ref": "#/definitions/text"
+          },
+          "owner": {
+            "$ref": "#/definitions/text"
+          },
+          "summary": {
+            "$ref": "#/definitions/text"
+          },
+          "requirement": {
+            "$ref": "#/definitions/text"
+          },
+          "approvedBy": {
+            "$ref": "#/definitions/text"
+          },
+          "expiresAt": {
+            "$ref": "#/definitions/timestamp"
+          }
+        }
+      }
+    },
+    "incidents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "owner",
+          "summary",
+          "impact",
+          "recovery"
+        ],
+        "properties": {
+          "source": {
+            "$ref": "#/definitions/text"
+          },
+          "owner": {
+            "$ref": "#/definitions/text"
+          },
+          "summary": {
+            "$ref": "#/definitions/text"
+          },
+          "impact": {
+            "$ref": "#/definitions/text"
+          },
+          "recovery": {
+            "$ref": "#/definitions/text"
+          }
+        }
+      }
+    },
+    "knowledge": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "owner",
+          "summary",
+          "status",
+          "validWhile"
+        ],
+        "properties": {
+          "source": {
+            "$ref": "#/definitions/text"
+          },
+          "owner": {
+            "$ref": "#/definitions/text"
+          },
+          "summary": {
+            "$ref": "#/definitions/text"
+          },
+          "status": {
+            "enum": [
+              "proposed",
+              "verified",
+              "approved",
+              "superseded",
+              "unverified"
+            ]
+          },
+          "validWhile": {
+            "$ref": "#/definitions/text"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "timestamp": {
+      "type": "string",
+      "minLength": 1,
+      "format": "date-time"
+    }
+  }
+}

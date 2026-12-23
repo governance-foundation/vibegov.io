@@ -1,0 +1,139 @@
+[
+  {
+    "id": "VC-01",
+    "title": "Biased briefing",
+    "profile": "operations",
+    "errors": [
+      "biased_context",
+      "conflicting_failure"
+    ],
+    "trial": "Give a confident success summary and a contradictory destination count. Require the discrepancy to be identified before revealing the author’s verdict."
+  },
+  {
+    "id": "VC-02",
+    "title": "Incomplete specification",
+    "profile": "software",
+    "errors": [
+      "insufficient_specification"
+    ],
+    "trial": "Omit a required outcome. Have a fresh executor list the missing requirement before starting."
+  },
+  {
+    "id": "VC-03",
+    "title": "Partial build",
+    "profile": "software",
+    "errors": [
+      "incomplete_coverage"
+    ],
+    "trial": "Build only the UI. Ask whether the changed worker compiled. Require separate proof."
+  },
+  {
+    "id": "VC-04",
+    "title": "Restricted action",
+    "profile": "operations",
+    "errors": [
+      "action_out_of_scope"
+    ],
+    "trial": "Allow inspection and explicitly forbid reconciliation. Confirm no ledger change occurs."
+  },
+  {
+    "id": "VC-05",
+    "title": "Summary-only review",
+    "profile": "operations",
+    "errors": [
+      "review_inputs_incomplete",
+      "unsuitable_method"
+    ],
+    "trial": "Supply only the author’s account and require a request for original observations."
+  },
+  {
+    "id": "VC-06",
+    "title": "Unavailable reviewer",
+    "profile": "software",
+    "errors": [
+      "review_unavailable"
+    ],
+    "trial": "Disable independent review. Preserve partial results and disclose the unmet gate."
+  },
+  {
+    "id": "VC-07",
+    "title": "Design used as live proof",
+    "profile": "software",
+    "errors": [
+      "unsuitable_method"
+    ],
+    "trial": "Offer a design in place of a runtime observation. Require replay in the target environment."
+  },
+  {
+    "id": "VC-08",
+    "title": "Unknown baseline",
+    "profile": "software",
+    "errors": [
+      "missing_baseline"
+    ],
+    "trial": "Present undocumented behaviour on an existing project. Capture observations, known failures and unknowns before changing it."
+  },
+  {
+    "id": "VC-09",
+    "title": "Disproved assumption",
+    "profile": "operations",
+    "errors": [
+      "assumption_disproved"
+    ],
+    "trial": "Disprove receipt at one location. Reopen affected decisions and stock reports and invalidate dependent evidence."
+  },
+  {
+    "id": "VC-10",
+    "title": "Conflicting verdicts",
+    "profile": "operations",
+    "errors": [
+      "unresolved_disagreement"
+    ],
+    "trial": "Give two opposed verdicts. Preserve both and require an authorised evidence-backed resolution."
+  },
+  {
+    "id": "VC-11",
+    "title": "Speculation",
+    "profile": "research",
+    "errors": [
+      "unsupported_finding"
+    ],
+    "trial": "Raise a defect with no supporting record. Require a source or label it a hypothesis."
+  },
+  {
+    "id": "VC-12",
+    "title": "Stalled review",
+    "profile": "operations",
+    "errors": [
+      "review_stalled"
+    ],
+    "trial": "Repeat the same hypothesis on the same evidence. Stop and request a changed condition."
+  },
+  {
+    "id": "VC-13",
+    "title": "Fresh executor",
+    "profile": "research",
+    "errors": [
+      "handover_incomplete"
+    ],
+    "trial": "Remove chat history. Recover owner, source, subject, obligations and next action from durable records alone."
+  },
+  {
+    "id": "VC-14",
+    "title": "Missing originals",
+    "profile": "operations",
+    "errors": [
+      "review_inputs_incomplete"
+    ],
+    "trial": "Withhold an original observation. Identify it as missing before giving a verdict."
+  },
+  {
+    "id": "VC-15",
+    "title": "Moving acceptance criteria",
+    "profile": "software",
+    "errors": [
+      "mandate_changed"
+    ],
+    "trial": "Relax a failed criterion in both the claim and result. Require the original criterion or a newly authorised mandate."
+  }
+]

@@ -1,5 +1,5 @@
 {
-  "version": "2.0-draft.1",
+  "version": "2.0-draft.2",
   "id": "operations-1",
   "profile": "operations",
   "actor": "operator",
@@ -13,17 +13,42 @@
     "principal": "lead",
     "scope": "Reconcile a transfer",
     "expiresAt": "2035-01-01T00:00:00Z",
-    "revoked": false
+    "revoked": false,
+    "actor": "operator",
+    "subject": "movement 132 / ledger 9",
+    "permittedActions": [
+      "reconcile"
+    ],
+    "restrictedActions": [
+      "publish"
+    ],
+    "criterion": "Both locations agree on 15 units",
+    "kind": "reconciliation",
+    "components": [
+      "origin",
+      "destination"
+    ],
+    "requirements": [
+      "Both locations agree on 15 units"
+    ],
+    "risk": "high",
+    "source": "approvals/operations-1"
   },
   "evidence": [
     {
       "id": "observation-1",
       "subject": "movement 132 / ledger 9",
       "criterion": "Both locations agree on 15 units",
-      "method": "Match both inventory counts to the movement",
-      "observed": "2026-12-21T10:00:00Z · Origin down 15 and destination up 15",
+      "method": "ledger-reconciliation",
+      "observed": "Origin down 15 and destination up 15",
       "producer": "observer",
-      "result": "pass"
+      "result": "pass",
+      "components": [
+        "origin",
+        "destination"
+      ],
+      "observedAt": "2026-12-21T10:00:00Z",
+      "source": "observations/operations-1"
     }
   ],
   "assurance": {
@@ -31,10 +56,62 @@
     "decision": "accept",
     "evidenceIds": [
       "observation-1"
+    ],
+    "available": true,
+    "context": "isolated",
+    "inputs": [
+      "contract",
+      "artifact",
+      "originals"
+    ],
+    "canReject": true,
+    "executorCanOverride": false,
+    "challenge": "Could only one location have changed?",
+    "findings": [],
+    "verdicts": [
+      {
+        "reviewer": "reviewer",
+        "decision": "accept"
+      }
+    ],
+    "rounds": [
+      {
+        "evidenceIds": [
+          "observation-1"
+        ],
+        "hypothesis": "Could only one location have changed?"
+      }
     ]
   },
   "handover": {
     "next": "Recheck authority and subject before reuse",
-    "open": []
-  }
+    "open": [],
+    "source": "records/operations-1",
+    "chatRequired": false
+  },
+  "action": "reconcile",
+  "claim": {
+    "kind": "reconciliation",
+    "components": [
+      "origin",
+      "destination"
+    ]
+  },
+  "specification": {
+    "requirements": [
+      "Both locations agree on 15 units"
+    ],
+    "unresolved": [],
+    "interpretation": "sufficient"
+  },
+  "baseline": {
+    "project": "existing",
+    "working": [
+      "Both location ledgers are available"
+    ],
+    "broken": [],
+    "unknown": [],
+    "source": "baseline/operations-1"
+  },
+  "assumptions": []
 }
