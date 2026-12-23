@@ -5,6 +5,8 @@ description: Inspect a target CMS, application, or component library and produce
 
 # Design System Discovery
 
+Design System Discovery is mandatory for every FGC. Establish the actual brand, typography, tokens and components of the site being reviewed. When a migration target differs, produce a separate site catalogue and retain the independent target capability catalogue.
+
 1. Establish the target scope and pin its revision or observation date. Inspect available definitions, implementation, authored configuration, examples, and runtime. Use evidence from current target artifacts when assessing availability.
 2. Catalogue templates and their slots, shared navigation and layout constraints. Catalogue primitives, components and compositions with fields, variants, themes, nesting, states, responsive and accessible behavior, dependencies and examples. Include tokens when their names and values are evidenced. Preserve authoring, storage and rendering observations as distinct evidence.
 3. Give each capability a stable ID and a status of available, candidate or unknown. Record what was declared, observed or unverified, along with its source and limits. A screenshot can establish a visible state. An external example can inform a candidate.
