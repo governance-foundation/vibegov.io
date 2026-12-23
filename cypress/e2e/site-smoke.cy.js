@@ -54,7 +54,8 @@ describe("VibeGov site smoke test", () => {
     cy.contains("Provider rules are tool-specific.").should("be.visible");
     cy.contains("Contribute").should("be.visible");
     cy.visit("/docs/governed-delivery-example");
-    cy.contains("Governed Delivery Example").should("be.visible");
+    cy.contains("main h1", "Governed Delivery Example").should("be.visible");
+    cy.contains("a.menu__link--active", "Governed Delivery Example").scrollIntoView().should("be.visible");
     cy.contains("The same request becomes a governed delivery path").should("be.visible");
     cy.visit("/docs/bootstrap");
     cy.contains("TLDR").should("be.visible");
