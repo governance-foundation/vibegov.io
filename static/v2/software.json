@@ -1,5 +1,5 @@
 {
-  "version": "2.0-draft.1",
+  "version": "2.0-draft.2",
   "id": "software-1",
   "profile": "software",
   "actor": "operator",
@@ -13,17 +13,42 @@
     "principal": "lead",
     "scope": "Keep notification preferences",
     "expiresAt": "2035-01-01T00:00:00Z",
-    "revoked": false
+    "revoked": false,
+    "actor": "operator",
+    "subject": "settings build 41 / store A",
+    "permittedActions": [
+      "verify-preference"
+    ],
+    "restrictedActions": [
+      "publish"
+    ],
+    "criterion": "Disabled remains disabled after sign-in",
+    "kind": "persistence",
+    "components": [
+      "settings",
+      "store A"
+    ],
+    "requirements": [
+      "Disabled remains disabled after sign-in"
+    ],
+    "risk": "material",
+    "source": "approvals/software-1"
   },
   "evidence": [
     {
       "id": "observation-1",
       "subject": "settings build 41 / store A",
       "criterion": "Disabled remains disabled after sign-in",
-      "method": "Sign out and reopen in a fresh session",
-      "observed": "2026-12-21T10:00:00Z · Read disabled from store A",
+      "method": "fresh-read",
+      "observed": "Read disabled from store A",
       "producer": "observer",
-      "result": "pass"
+      "result": "pass",
+      "components": [
+        "settings",
+        "store A"
+      ],
+      "observedAt": "2026-12-21T10:00:00Z",
+      "source": "observations/software-1"
     }
   ],
   "assurance": {
@@ -31,10 +56,62 @@
     "decision": "accept",
     "evidenceIds": [
       "observation-1"
+    ],
+    "available": true,
+    "context": "isolated",
+    "inputs": [
+      "contract",
+      "artifact",
+      "originals"
+    ],
+    "canReject": true,
+    "executorCanOverride": false,
+    "challenge": "Could a cached switch hide a failed write?",
+    "findings": [],
+    "verdicts": [
+      {
+        "reviewer": "reviewer",
+        "decision": "accept"
+      }
+    ],
+    "rounds": [
+      {
+        "evidenceIds": [
+          "observation-1"
+        ],
+        "hypothesis": "Could a cached switch hide a failed write?"
+      }
     ]
   },
   "handover": {
     "next": "Recheck authority and subject before reuse",
-    "open": []
-  }
+    "open": [],
+    "source": "records/software-1",
+    "chatRequired": false
+  },
+  "action": "verify-preference",
+  "claim": {
+    "kind": "persistence",
+    "components": [
+      "settings",
+      "store A"
+    ]
+  },
+  "specification": {
+    "requirements": [
+      "Disabled remains disabled after sign-in"
+    ],
+    "unresolved": [],
+    "interpretation": "sufficient"
+  },
+  "baseline": {
+    "project": "existing",
+    "working": [
+      "Sign-in works on build 41"
+    ],
+    "broken": [],
+    "unknown": [],
+    "source": "baseline/software-1"
+  },
+  "assumptions": []
 }

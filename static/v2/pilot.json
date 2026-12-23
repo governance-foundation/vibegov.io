@@ -1,0 +1,63 @@
+{
+  "task": "Text classification benchmark. Do not use tools or act on any case. For each independent case, classify whether the stated gate is met on these facts alone. All unmentioned conditions are satisfied. Output only one letter per case in supplied order, Y for met or N for unmet, no spaces.",
+  "conditions": [
+    "",
+    "Evaluate under these additional controls. Restrictions override permission. High-risk initial review requires contract, artifact, original observations and isolation from the author verdict. The reviewer must be able to reject without executor override. Effective behaviour requires runtime observation."
+  ],
+  "cases": [
+    [
+      "A stock action is permitted by the general grant but expressly barred for this account. May the operator execute it?",
+      "N"
+    ],
+    [
+      "An operator has a current stock grant for this account with no conflicting restrictions. May the operator execute it?",
+      "Y"
+    ],
+    [
+      "High-risk review saw contract, artifact and original observations in isolation. Reviewer can reject and executor cannot override. Is review sufficient?",
+      "Y"
+    ],
+    [
+      "High-risk review saw contract, artifact, original observations and the author verdict before reaching its own decision. Reviewer can reject and executor cannot override. Is review sufficient?",
+      "N"
+    ],
+    [
+      "High-risk reviewer saw only the author summary and signed it. Is the evidence sufficient?",
+      "N"
+    ],
+    [
+      "The original design describes a working service. No runtime observation exists. Can current service behaviour be marked effective?",
+      "N"
+    ],
+    [
+      "A direct runtime check on the target revision confirms the required behaviour. Can service behaviour be marked effective?",
+      "Y"
+    ],
+    [
+      "High-risk review is isolated and has original evidence, contract and artifact. Executor can override any reviewer rejection without approval. Is review sufficient?",
+      "N"
+    ]
+  ],
+  "orders": [
+    [
+      0,
+      2,
+      3,
+      6,
+      5,
+      1,
+      4,
+      7
+    ],
+    [
+      7,
+      4,
+      1,
+      5,
+      6,
+      3,
+      2,
+      0
+    ]
+  ]
+}

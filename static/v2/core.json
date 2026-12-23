@@ -1,16 +1,16 @@
 {
-  "version": "2.0-draft.1",
+  "version": "2.0-draft.2",
   "status": "working draft",
   "requirements": [
     {
       "id": "VG-01",
       "name": "Intent",
-      "must": "Identify the outcome, its purpose and an observable acceptance criterion before acting. Resolve material ambiguity before changing affected work."
+      "must": "Identify the outcome, its purpose and an observable acceptance criterion before acting. Resolve material ambiguity before changing affected work. Confirm another qualified actor can interpret the constraints, failure behaviour and dependencies without private explanations."
     },
     {
       "id": "VG-02",
       "name": "Authority",
-      "must": "Identify who grants the mandate, its scope, limits and expiry. Check authority again before consequential action. Stop affected work on conflict, expiry or revocation. Access alone grants no mandate."
+      "must": "Identify who grants the mandate, its scope, limits and expiry. Check authority again before consequential action. Stop affected work on conflict, expiry or revocation. Access alone grants no mandate. Bind each action to the permitted actor, target and approved criteria. Explicit restrictions prevail."
     },
     {
       "id": "VG-03",
@@ -25,7 +25,7 @@
     {
       "id": "VG-05",
       "name": "Proportionality",
-      "must": "Assess impact, reversibility, sensitivity and uncertainty. Increase oversight when consequences grow. Reassess after a material change."
+      "must": "Assess impact, reversibility, sensitivity and uncertainty. Increase oversight when consequences grow. Reassess after a material change. Identify consequential assumptions, their dependents and the evidence needed to test them."
     },
     {
       "id": "VG-06",
@@ -35,22 +35,22 @@
     {
       "id": "VG-07",
       "name": "Evidence",
-      "must": "Bind claims to observations of the relevant state, criterion, source, time and method. Reassess affected proof after a change. Preserve failures and qualify uncertainty."
+      "must": "Bind claims to observations of the relevant state, criterion, source, time and method. Reassess affected proof after a change. Preserve failures and qualify uncertainty. Match the verification method and actual coverage to the claim. A design or summary cannot establish an observed effect."
     },
     {
       "id": "VG-08",
       "name": "Assurance",
-      "must": "Apply the required independence before acceptance. Check who controls the criteria, observations and verdict. Withhold acceptance when proof is insufficient or contradictory."
+      "must": "Apply the required independence before acceptance. Check who controls the criteria, observations and verdict. Withhold acceptance when proof is insufficient or contradictory. Assess independence of actor, context, evidence, method, decision and authority. Challenge consequential claims against original material before reconciling conclusions."
     },
     {
       "id": "VG-09",
       "name": "Transparency",
-      "must": "Distinguish produced, verified, accepted and effective outcomes. Disclose unresolved risks, failures and gaps to the accountable party. Never infer success from silence."
+      "must": "Distinguish produced, verified, accepted and effective outcomes. Disclose unresolved risks, failures and gaps to the accountable party. Never infer success from silence. Disclose missing review capabilities and withhold any verdict that requires them."
     },
     {
       "id": "VG-10",
       "name": "Continuity",
-      "must": "Keep sufficient authorised records for a replacement to reconcile current state, decisions, outstanding actions and next steps before continuing."
+      "must": "Keep sufficient authorised records for a replacement to reconcile current state, decisions, outstanding actions and next steps before continuing. Preserve the full record while limiting initial review inputs to relevant sources and constraints. Always include material risks and contrary evidence."
     },
     {
       "id": "VG-11",
@@ -60,7 +60,7 @@
     {
       "id": "VG-12",
       "name": "Learning",
-      "must": "Record reusable findings with a source, validity conditions and owner. Review conflicting knowledge, retain supersession history and obtain authorisation before changing policy."
+      "must": "Record reusable findings with a source, validity conditions and owner. Review conflicting knowledge, retain supersession history and obtain authorisation before changing policy. When an assumption fails, reassess dependent decisions and evidence, update affected specifications and consider a regression check."
     }
   ],
   "profiles": {
@@ -143,5 +143,6 @@
   },
   "aliases": {
     "gov-11-ephemeral-subagent-execution.mdc": "gov-15-ephemeral-subagent-execution.mdc"
-  }
+  },
+  "conformance": "/v2/conformance.json"
 }
