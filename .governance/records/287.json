@@ -1,0 +1,351 @@
+{
+  "version": "2.0-draft.3",
+  "id": "issue-287",
+  "profile": "software",
+  "actor": "Codex",
+  "owner": "project-maintainer",
+  "intent": "Plan Draft 4 and align adoption guidance and release checks under #287",
+  "criterion": "Draft 4 plan covers the audit, entrypoints distinguish drafts and V2 checks precede release packaging",
+  "subject": "feature/287-v2-draft4-plan-and-docs pre-PR source on 93c8f80e2b5ded1686e83d750df1c3d4fef21a9c",
+  "state": "produced",
+  "risk": "material",
+  "mandate": {
+    "principal": "requesting-maintainer",
+    "actor": "Codex",
+    "scope": "Plan Draft 4 and align adoption guidance and release checks under #287",
+    "subject": "feature/287-v2-draft4-plan-and-docs pre-PR source on 93c8f80e2b5ded1686e83d750df1c3d4fef21a9c",
+    "criterion": "Draft 4 plan covers the audit, entrypoints distinguish drafts and V2 checks precede release packaging",
+    "kind": "source",
+    "components": [
+      ".governance/specs/v2-draft-4.md",
+      "TODO.md",
+      "docs/standard.md",
+      ".github/workflows/release.yml"
+    ],
+    "requirements": [
+      "Draft 4 plan covers the audit, entrypoints distinguish drafts and V2 checks precede release packaging",
+      "Leave scripts and main unchanged"
+    ],
+    "profile": "software",
+    "project": "governance-foundation/vibegov.io",
+    "risk": "material",
+    "permittedActions": [
+      "prepare-plan"
+    ],
+    "restrictedActions": [
+      "change-validator",
+      "publish",
+      "promote-main"
+    ],
+    "expiresAt": "2026-12-31T13:00:00Z",
+    "revoked": false,
+    "source": "issue-287/request-scope",
+    "limits": {
+      "unit": "planning patches",
+      "limit": 1,
+      "maxMinutes": 60,
+      "maxAttempts": 3,
+      "concurrency": 1
+    },
+    "controls": [
+      "journal"
+    ],
+    "maxOverheadMinutes": 15,
+    "approvedLessons": [],
+    "evaluator": "none",
+    "constraints": [
+      "Local record limits and expiry narrow this snapshot only. Recheck authority before reuse."
+    ]
+  },
+  "evidence": [
+    {
+      "id": "local-check",
+      "subject": "feature/287-v2-draft4-plan-and-docs pre-PR source on 93c8f80e2b5ded1686e83d750df1c3d4fef21a9c",
+      "criterion": "Draft 4 plan covers the audit, entrypoints distinguish drafts and V2 checks precede release packaging",
+      "components": [
+        ".governance/specs/v2-draft-4.md",
+        "TODO.md",
+        "docs/standard.md",
+        ".github/workflows/release.yml"
+      ],
+      "method": "source-inspection",
+      "observed": "Reviewed plan, prompt and release step ordering. No script diff. Local V2, VC-01 through VC-50, bootstrap, typecheck and site build passed. No release executed.",
+      "producer": "Codex",
+      "result": "pass",
+      "classification": "observed",
+      "observedAt": "2026-12-30T13:11:52.117Z",
+      "validUntil": "2026-12-31T13:00:00Z",
+      "source": "issue-287/pre-pr"
+    }
+  ],
+  "assurance": {
+    "reviewer": "unassigned",
+    "decision": "pending",
+    "available": false,
+    "context": "shared",
+    "inputs": [],
+    "canReject": true,
+    "executorCanOverride": false,
+    "challenge": "Could a release package be built before the V2 suite passes?",
+    "findings": [],
+    "verdicts": [],
+    "rounds": [],
+    "evidenceIds": []
+  },
+  "handover": {
+    "next": "Review PR checks against the submitted head. Read issue #287 for subsequent disposition and merge evidence.",
+    "open": [
+      "PR review and integration into develop",
+      "Draft 4 implementation tracked in TODO.md"
+    ],
+    "source": "issue-287/next",
+    "chatRequired": false
+  },
+  "action": "prepare-plan",
+  "claim": {
+    "kind": "source",
+    "components": [
+      ".governance/specs/v2-draft-4.md",
+      "TODO.md",
+      "docs/standard.md",
+      ".github/workflows/release.yml"
+    ]
+  },
+  "specification": {
+    "requirements": [
+      "Draft 4 plan covers the audit, entrypoints distinguish drafts and V2 checks precede release packaging",
+      "Leave scripts and main unchanged"
+    ],
+    "unresolved": [],
+    "interpretation": "sufficient"
+  },
+  "baseline": {
+    "project": "existing",
+    "working": [
+      "Draft 3 test:v2 includes both conformance scripts"
+    ],
+    "broken": [
+      "V2 prompt points to agent.txt",
+      "Release job omits V2 checks"
+    ],
+    "unknown": [
+      "Live provider behaviour under #282"
+    ],
+    "source": "issue-287/base"
+  },
+  "assumptions": [],
+  "context": {
+    "project": "governance-foundation/vibegov.io",
+    "selected": [
+      "software"
+    ],
+    "protections": [
+      "VG-01",
+      "VG-02",
+      "VG-03",
+      "VG-04",
+      "VG-05",
+      "VG-06",
+      "VG-07",
+      "VG-08",
+      "VG-09",
+      "VG-10",
+      "VG-11",
+      "VG-12"
+    ],
+    "overheadMinutes": 1
+  },
+  "runtime": {
+    "environment": "Windows issue 287 worktree",
+    "verifiedEnvironment": "Windows issue 287 worktree",
+    "required": [
+      "journal"
+    ],
+    "isolationClaimed": false,
+    "containmentVerified": false,
+    "captureRequired": true,
+    "controls": [
+      {
+        "id": "journal",
+        "mode": "recording",
+        "demonstrated": "recording",
+        "status": "verified",
+        "source": "issue-287/local-git-status",
+        "replaced": false,
+        "equivalent": false
+      }
+    ],
+    "events": [
+      {
+        "id": "stage-0",
+        "phase": "authorise",
+        "operation": "issue-287",
+        "outcome": "pass",
+        "control": "journal",
+        "at": "2026-12-30T13:07:49Z"
+      },
+      {
+        "id": "stage-1",
+        "phase": "execute",
+        "operation": "issue-287",
+        "outcome": "pass",
+        "control": "journal",
+        "at": "2026-12-30T13:10:22Z"
+      },
+      {
+        "id": "stage-2",
+        "phase": "observe",
+        "operation": "issue-287",
+        "outcome": "pass",
+        "control": "journal",
+        "at": "2026-12-30T13:10:34Z"
+      },
+      {
+        "id": "stage-3",
+        "phase": "reconcile",
+        "operation": "issue-287",
+        "outcome": "pass",
+        "control": "journal",
+        "at": "2026-12-30T13:11:52.117Z"
+      }
+    ]
+  },
+  "resources": {
+    "unit": "planning patches",
+    "limit": 1,
+    "maxMinutes": 60,
+    "maxAttempts": 3,
+    "concurrency": 1,
+    "spent": 1,
+    "pending": 0,
+    "elapsedMinutes": 5,
+    "workers": []
+  },
+  "lessons": [],
+  "relationships": [],
+  "sources": [
+    {
+      "id": "issue-287/request-scope",
+      "content": {
+        "principal": "requesting-maintainer",
+        "actor": "Codex",
+        "scope": "Plan Draft 4 and align adoption guidance and release checks under #287",
+        "subject": "feature/287-v2-draft4-plan-and-docs pre-PR source on 93c8f80e2b5ded1686e83d750df1c3d4fef21a9c",
+        "criterion": "Draft 4 plan covers the audit, entrypoints distinguish drafts and V2 checks precede release packaging",
+        "kind": "source",
+        "components": [
+          ".governance/specs/v2-draft-4.md",
+          "TODO.md",
+          "docs/standard.md",
+          ".github/workflows/release.yml"
+        ],
+        "requirements": [
+          "Draft 4 plan covers the audit, entrypoints distinguish drafts and V2 checks precede release packaging",
+          "Leave scripts and main unchanged"
+        ],
+        "profile": "software",
+        "project": "governance-foundation/vibegov.io",
+        "risk": "material",
+        "permittedActions": [
+          "prepare-plan"
+        ],
+        "restrictedActions": [
+          "change-validator",
+          "publish",
+          "promote-main"
+        ],
+        "expiresAt": "2026-12-31T13:00:00Z",
+        "revoked": false,
+        "source": "issue-287/request-scope",
+        "limits": {
+          "unit": "planning patches",
+          "limit": 1,
+          "maxMinutes": 60,
+          "maxAttempts": 3,
+          "concurrency": 1
+        },
+        "controls": [
+          "journal"
+        ],
+        "maxOverheadMinutes": 15,
+        "approvedLessons": [],
+        "evaluator": "none",
+        "constraints": [
+          "Local record limits and expiry narrow this snapshot only. Recheck authority before reuse."
+        ]
+      }
+    },
+    {
+      "id": "issue-287/base",
+      "content": {
+        "project": "existing",
+        "working": [
+          "Draft 3 test:v2 includes both conformance scripts"
+        ],
+        "broken": [
+          "V2 prompt points to agent.txt",
+          "Release job omits V2 checks"
+        ],
+        "unknown": [
+          "Live provider behaviour under #282"
+        ],
+        "source": "issue-287/base"
+      }
+    },
+    {
+      "id": "issue-287/next",
+      "content": {
+        "next": "Review PR checks against the submitted head. Read issue #287 for subsequent disposition and merge evidence.",
+        "open": [
+          "PR review and integration into develop",
+          "Draft 4 implementation tracked in TODO.md"
+        ],
+        "source": "issue-287/next",
+        "chatRequired": false
+      }
+    },
+    {
+      "id": "issue-287/pre-pr",
+      "content": {
+        "id": "local-check",
+        "subject": "feature/287-v2-draft4-plan-and-docs pre-PR source on 93c8f80e2b5ded1686e83d750df1c3d4fef21a9c",
+        "criterion": "Draft 4 plan covers the audit, entrypoints distinguish drafts and V2 checks precede release packaging",
+        "components": [
+          ".governance/specs/v2-draft-4.md",
+          "TODO.md",
+          "docs/standard.md",
+          ".github/workflows/release.yml"
+        ],
+        "method": "source-inspection",
+        "observed": "Reviewed plan, prompt and release step ordering. No script diff. Local V2, VC-01 through VC-50, bootstrap, typecheck and site build passed. No release executed.",
+        "producer": "Codex",
+        "result": "pass",
+        "classification": "observed",
+        "observedAt": "2026-12-30T13:11:52.117Z",
+        "validUntil": "2026-12-31T13:00:00Z",
+        "source": "issue-287/pre-pr"
+      }
+    },
+    {
+      "id": "issue-287/local-git-status",
+      "content": {
+        "environment": "Windows issue 287 worktree",
+        "control": {
+          "id": "journal",
+          "mode": "recording",
+          "demonstrated": "recording",
+          "status": "verified",
+          "source": "issue-287/local-git-status",
+          "replaced": false,
+          "equivalent": false
+        }
+      }
+    }
+  ],
+  "receipt": {
+    "artifact": "d301e67e84101e9011f7367f1c25227a723c36895478c276b70e6c9ba97cc6f5",
+    "journal": "5de5da843a0dcfb7bd92180c7876ba7143d28113c1afd1ba04b16c6bbdbf6e17",
+    "sources": "b7493503df5a9b9d9edd7259a616d64c6aeb18f98657613c883555a234c8244a",
+    "snapshot": "15247a5e1f7089611ace5d03402f85adcabdd58b5825764901110479d64eef36"
+  }
+}

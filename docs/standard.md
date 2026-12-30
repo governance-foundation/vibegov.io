@@ -15,7 +15,7 @@ A colleague takes over a job halfway through. Can they tell what you asked for, 
 Paste this into an assistant that can inspect your project.
 
 ```text
-Adopt VibeGov V2 from https://vibegov.io/agent.txt for this project. Inspect existing work and authority, preserve local decisions, apply the appropriate profile within my permissions, verify adoption and report gaps. Ask only about material decisions you cannot resolve from records.
+Adopt VibeGov V2 from https://vibegov.io/v2/adopt.txt for this project. Inspect existing work and authority, preserve local decisions, apply the appropriate profile within my permissions, verify adoption and report gaps. Ask only about material decisions you cannot resolve from records.
 ```
 
 The [adoption instructions](/v2/adopt.txt) start with discovery. On a new project the assistant records what it can establish. On an existing one it reconciles local policy before adding anything. Ask for **review** to inspect without changing anything. For offline use supply the versioned core, adoption instructions and relevant profile yourself. Missing access leaves an explicit gap. A model that cannot retain state needs an authorised human or runtime to keep the record.
@@ -242,6 +242,24 @@ Keep decisions, exceptions, incidents and knowledge with source and owner. Label
 
 Report the draft version, profile, system boundary, actor and date. For each VG identifier report **pass**, **fail** or **unknown** with evidence and limitations. Explain inapplicable conditions. Claim full conformance only when every applicable obligation passes. Report a fixture rehearsal separately from live behaviour. Reassess after material changes. Compare providers using the same starting state, permissions and criteria, keeping failed runs in the results.
 
+## Relationship to Existing Standards
+
+Draft 3 records who authorised a particular action and what evidence supports its outcome. The following comparisons guide Draft 4. They establish neither certification nor equivalence.
+
+| Reference | What to compare | What still needs separate evidence |
+| --- | --- | --- |
+| ISO/IEC 42001:2023 and ISO/IEC 23894:2023 | Ownership, risk decisions and corrective action | Organisation-wide management and risk processes |
+| NIST AI RMF 1.0 and AI 600-1 | Map risks to controls, measurements and incidents | Coverage of generative AI risks. Monitor the [draft SI RMF 2.0](https://www.nist.gov/news-events/news/2026/12/nist-drafts-updated-super-intelligence-risk-management-framework-seeks) separately. |
+| NIST [October 2026 agent identity tenets](https://www.nist.gov/blogs/cybersecurity-insights/design-tenets-agent-identity-management-systems) | Principal, actor, delegation and scope | Identity verification and enforcement of reduced permissions |
+| OECD AI Principles | Accountability and transparency in decisions | Impact on people and routes for redress |
+| W3C PROV | Subjects as entities, actions as activities and responsible agents | Provenance of original observations |
+| SLSA v1.2, in-toto and Sigstore | Link a subject digest to an attestation | Trusted builder, signer and verification policy |
+| OPA and OpenTelemetry GenAI | Correlate policy decisions with execution traces | Proof the decision was enforced and telemetry was complete |
+| MCP and A2A | Follow tool calls and delegated tasks across systems | Authority for each action and its observed effect |
+| AGENTS.md and Agent Skills | Discover instructions and load relevant guidance | Demonstrated behaviour after installation |
+
 ## Changing the standard
+
+Draft 4 plans a Standards Governance & Amendment Charter covering who decides, how objections are heard and where decisions are recorded. Until then, use the following process.
 
 Propose amendments through [the contribution process](/docs/contribute) with affected IDs, rationale, migration, examples and regression tests. Maintainers review compatibility and record the decision before publication. Never reuse a retired ID. Correct clarifications in a patch, add compatible capabilities in a minor version and change existing obligations only in a major version with a migration path. Drafts may change before ratification. Pin the exact draft when reporting results.

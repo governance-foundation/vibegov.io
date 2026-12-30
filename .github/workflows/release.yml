@@ -35,6 +35,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Validate V2 records and conformance before packaging
+        run: npm run test:v2
+
       - name: Compute release version
         id: version
         run: echo "version=$(node scripts/print-release-version.js)" >> "$GITHUB_OUTPUT"
