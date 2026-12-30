@@ -1,5 +1,7 @@
 'use strict';
 
+const identity = require('./identity');
+
 const methods = new Map([
   ['design', 'design-review'],
   ['source', 'source-inspection'],
@@ -28,23 +30,34 @@ module.exports = function proofFit(work, passing, now) {
   const errors = new Set();
   const covered = new Set();
   const independent = new Set();
-  if (work.state === 'effective' && !['runtime', 'replication', 'reconciliation'].includes(kind)) {
+  if (['effective', 'closed'].includes(work.state) && !['runtime', 'replication', 'reconciliation'].includes(kind)) {
     errors.add('effect_unproven');
+  }
+  let latestExecution = -Infinity;
+  for (const event of work.runtime.events) {
+    if (event.operation === work.id && event.phase === 'execute' && event.outcome === 'pass') {
+      latestExecution = Math.max(latestExecution, Date.parse(event.at));
+    }
   }
   for (const item of passing) {
     if (!validObservation(item.observedAt, now)) {
       errors.add('invalid_observation_time');
       continue;
     }
+    if (Date.parse(item.observedAt) < latestExecution) {
+      errors.add('evidence_predates_execution');
+      continue;
+    }
     if (!method || item.method !== method) continue;
+    const independentProducer = identity(item.producer) !== identity(work.actor);
     for (const component of item.components) {
       covered.add(component);
-      if (item.producer.trim() !== work.actor.trim()) independent.add(component);
+      if (independentProducer) independent.add(component);
     }
   }
   if (!covered.size) errors.add('unsuitable_method');
   if (components.some(id => !covered.has(id))) errors.add('incomplete_coverage');
-  if (work.risk === 'high' && work.assurance.decision === 'accept'
+  if (work.risk === 'high' && (work.state === 'verified' || work.assurance.decision === 'accept')
       && components.some(id => !independent.has(id))) {
     errors.add('independent_evidence_required');
   }

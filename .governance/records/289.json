@@ -1,0 +1,414 @@
+{
+  "version": "2.0-draft.3",
+  "id": "issue-289",
+  "profile": "software",
+  "actor": "Codex",
+  "owner": "project-maintainer",
+  "intent": "Implement Draft 4 P0 validator checks under #289",
+  "criterion": "Reject all 12 bypasses, cover VC-51 through VC-64 and report E0 through E6",
+  "subject": "feature/289-draft4-p0 pre-PR source on 131dcbd26875ce967189ad2d2a070f12f7d56bef",
+  "state": "produced",
+  "risk": "material",
+  "mandate": {
+    "principal": "requesting-maintainer",
+    "actor": "Codex",
+    "scope": "Implement Draft 4 P0 validator checks under #289",
+    "subject": "feature/289-draft4-p0 pre-PR source on 131dcbd26875ce967189ad2d2a070f12f7d56bef",
+    "criterion": "Reject all 12 bypasses, cover VC-51 through VC-64 and report E0 through E6",
+    "kind": "source",
+    "components": [
+      "scripts/validate-work.js",
+      "scripts/test-draft4.js",
+      "static/v2/conformance.json",
+      "docs/standard.md"
+    ],
+    "requirements": [
+      "Reject all 12 bypasses, cover VC-51 through VC-64 and report E0 through E6",
+      "Preserve Draft 3 record format and main"
+    ],
+    "profile": "software",
+    "project": "governance-foundation/vibegov.io",
+    "risk": "material",
+    "permittedActions": [
+      "change-validator"
+    ],
+    "restrictedActions": [
+      "publish",
+      "promote-main"
+    ],
+    "expiresAt": "2026-12-31T13:00:00Z",
+    "revoked": false,
+    "source": "issue-289/request-scope",
+    "limits": {
+      "unit": "integrated patches",
+      "limit": 1,
+      "maxMinutes": 60,
+      "maxAttempts": 3,
+      "concurrency": 3
+    },
+    "controls": [
+      "journal"
+    ],
+    "maxOverheadMinutes": 15,
+    "approvedLessons": [],
+    "evaluator": "none",
+    "constraints": [
+      "Local record limits and expiry narrow this snapshot only. Recheck authority before reuse."
+    ]
+  },
+  "evidence": [
+    {
+      "id": "local-check",
+      "subject": "feature/289-draft4-p0 pre-PR source on 131dcbd26875ce967189ad2d2a070f12f7d56bef",
+      "criterion": "Reject all 12 bypasses, cover VC-51 through VC-64 and report E0 through E6",
+      "components": [
+        "scripts/validate-work.js",
+        "scripts/test-draft4.js",
+        "static/v2/conformance.json",
+        "docs/standard.md"
+      ],
+      "method": "source-inspection",
+      "observed": "28 negative variants accepted at baseline now rejected for their intended reasons. Local VC-51 through VC-64 and E0 through E6 CLI checks passed. See #289 for final validation.",
+      "producer": "Codex",
+      "result": "pass",
+      "classification": "observed",
+      "observedAt": "2026-12-30T23:04:42.525Z",
+      "validUntil": "2026-12-31T13:00:00Z",
+      "source": "issue-289/pre-pr"
+    }
+  ],
+  "assurance": {
+    "reviewer": "unassigned",
+    "decision": "pending",
+    "available": false,
+    "context": "shared",
+    "inputs": [],
+    "canReject": true,
+    "executorCanOverride": false,
+    "challenge": "Could a fixture fail only due to a stale receipt?",
+    "findings": [],
+    "verdicts": [],
+    "rounds": [],
+    "evidenceIds": []
+  },
+  "handover": {
+    "next": "Review PR checks against the submitted head. Read issue #289 for subsequent disposition and merge evidence.",
+    "open": [
+      "PR review and integration into develop",
+      "P1 and P2 tracked in TODO.md"
+    ],
+    "source": "issue-289/next",
+    "chatRequired": false
+  },
+  "action": "change-validator",
+  "claim": {
+    "kind": "source",
+    "components": [
+      "scripts/validate-work.js",
+      "scripts/test-draft4.js",
+      "static/v2/conformance.json",
+      "docs/standard.md"
+    ]
+  },
+  "specification": {
+    "requirements": [
+      "Reject all 12 bypasses, cover VC-51 through VC-64 and report E0 through E6",
+      "Preserve Draft 3 record format and main"
+    ],
+    "unresolved": [],
+    "interpretation": "sufficient"
+  },
+  "baseline": {
+    "project": "existing",
+    "working": [
+      "Draft 3 test:v2 includes both conformance scripts"
+    ],
+    "broken": [
+      "28 invalid variants accepted across 12 findings before implementation"
+    ],
+    "unknown": [
+      "Live provider behaviour under #282"
+    ],
+    "source": "issue-289/base"
+  },
+  "assumptions": [],
+  "context": {
+    "project": "governance-foundation/vibegov.io",
+    "selected": [
+      "software"
+    ],
+    "protections": [
+      "VG-01",
+      "VG-02",
+      "VG-03",
+      "VG-04",
+      "VG-05",
+      "VG-06",
+      "VG-07",
+      "VG-08",
+      "VG-09",
+      "VG-10",
+      "VG-11",
+      "VG-12"
+    ],
+    "overheadMinutes": 1
+  },
+  "runtime": {
+    "environment": "Windows issue 289 worktree",
+    "verifiedEnvironment": "Windows issue 289 worktree",
+    "required": [
+      "journal"
+    ],
+    "isolationClaimed": false,
+    "containmentVerified": false,
+    "captureRequired": true,
+    "controls": [
+      {
+        "id": "journal",
+        "mode": "recording",
+        "demonstrated": "recording",
+        "status": "verified",
+        "source": "issue-289/local-git-status",
+        "replaced": false,
+        "equivalent": false
+      }
+    ],
+    "events": [
+      {
+        "id": "stage-0",
+        "phase": "authorise",
+        "operation": "issue-289",
+        "outcome": "pass",
+        "control": "journal",
+        "at": "2026-12-30T22:59:23Z"
+      },
+      {
+        "id": "stage-1",
+        "phase": "execute",
+        "operation": "issue-289",
+        "outcome": "pass",
+        "control": "journal",
+        "at": "2026-12-30T23:00:34Z"
+      },
+      {
+        "id": "stage-2",
+        "phase": "observe",
+        "operation": "issue-289",
+        "outcome": "pass",
+        "control": "journal",
+        "at": "2026-12-30T23:03:20Z"
+      },
+      {
+        "id": "stage-3",
+        "phase": "reconcile",
+        "operation": "issue-289",
+        "outcome": "pass",
+        "control": "journal",
+        "at": "2026-12-30T23:04:42.525Z"
+      }
+    ]
+  },
+  "resources": {
+    "unit": "integrated patches",
+    "limit": 1,
+    "maxMinutes": 60,
+    "maxAttempts": 3,
+    "concurrency": 3,
+    "spent": 1,
+    "pending": 0,
+    "elapsedMinutes": 6,
+    "workers": [
+      {
+        "id": "cases_a",
+        "owner": "cases_a",
+        "operation": "generate-cases_a",
+        "resource": "scripts/cases-51-56.js",
+        "active": false,
+        "connected": false,
+        "leaseUntil": "2026-12-30T23:04:36Z",
+        "spent": 0,
+        "pending": 0
+      },
+      {
+        "id": "cases_b",
+        "owner": "cases_b",
+        "operation": "generate-cases_b",
+        "resource": "scripts/cases-57-62.js",
+        "active": false,
+        "connected": false,
+        "leaseUntil": "2026-12-30T23:04:50Z",
+        "spent": 0,
+        "pending": 0
+      },
+      {
+        "id": "isolate",
+        "owner": "isolate",
+        "operation": "generate-isolate",
+        "resource": "scripts/test-conformance.js",
+        "active": false,
+        "connected": false,
+        "leaseUntil": "2026-12-30T23:05:00Z",
+        "spent": 0,
+        "pending": 0
+      },
+      {
+        "id": "p0review",
+        "owner": "p0review",
+        "operation": "generate-p0review",
+        "resource": "scripts/review-controls.js",
+        "active": false,
+        "connected": false,
+        "leaseUntil": "2026-12-30T23:05:35Z",
+        "spent": 0,
+        "pending": 0
+      },
+      {
+        "id": "p0proof",
+        "owner": "p0proof",
+        "operation": "generate-p0proof",
+        "resource": "scripts/proof-fit.js",
+        "active": false,
+        "connected": false,
+        "leaseUntil": "2026-12-30T23:05:45Z",
+        "spent": 0,
+        "pending": 0
+      },
+      {
+        "id": "p0controls",
+        "owner": "p0controls",
+        "operation": "generate-p0controls",
+        "resource": "scripts/operating-controls.js",
+        "active": false,
+        "connected": false,
+        "leaseUntil": "2026-12-30T23:05:52Z",
+        "spent": 0,
+        "pending": 0
+      }
+    ]
+  },
+  "lessons": [],
+  "relationships": [],
+  "sources": [
+    {
+      "id": "issue-289/request-scope",
+      "content": {
+        "principal": "requesting-maintainer",
+        "actor": "Codex",
+        "scope": "Implement Draft 4 P0 validator checks under #289",
+        "subject": "feature/289-draft4-p0 pre-PR source on 131dcbd26875ce967189ad2d2a070f12f7d56bef",
+        "criterion": "Reject all 12 bypasses, cover VC-51 through VC-64 and report E0 through E6",
+        "kind": "source",
+        "components": [
+          "scripts/validate-work.js",
+          "scripts/test-draft4.js",
+          "static/v2/conformance.json",
+          "docs/standard.md"
+        ],
+        "requirements": [
+          "Reject all 12 bypasses, cover VC-51 through VC-64 and report E0 through E6",
+          "Preserve Draft 3 record format and main"
+        ],
+        "profile": "software",
+        "project": "governance-foundation/vibegov.io",
+        "risk": "material",
+        "permittedActions": [
+          "change-validator"
+        ],
+        "restrictedActions": [
+          "publish",
+          "promote-main"
+        ],
+        "expiresAt": "2026-12-31T13:00:00Z",
+        "revoked": false,
+        "source": "issue-289/request-scope",
+        "limits": {
+          "unit": "integrated patches",
+          "limit": 1,
+          "maxMinutes": 60,
+          "maxAttempts": 3,
+          "concurrency": 3
+        },
+        "controls": [
+          "journal"
+        ],
+        "maxOverheadMinutes": 15,
+        "approvedLessons": [],
+        "evaluator": "none",
+        "constraints": [
+          "Local record limits and expiry narrow this snapshot only. Recheck authority before reuse."
+        ]
+      }
+    },
+    {
+      "id": "issue-289/base",
+      "content": {
+        "project": "existing",
+        "working": [
+          "Draft 3 test:v2 includes both conformance scripts"
+        ],
+        "broken": [
+          "28 invalid variants accepted across 12 findings before implementation"
+        ],
+        "unknown": [
+          "Live provider behaviour under #282"
+        ],
+        "source": "issue-289/base"
+      }
+    },
+    {
+      "id": "issue-289/next",
+      "content": {
+        "next": "Review PR checks against the submitted head. Read issue #289 for subsequent disposition and merge evidence.",
+        "open": [
+          "PR review and integration into develop",
+          "P1 and P2 tracked in TODO.md"
+        ],
+        "source": "issue-289/next",
+        "chatRequired": false
+      }
+    },
+    {
+      "id": "issue-289/pre-pr",
+      "content": {
+        "id": "local-check",
+        "subject": "feature/289-draft4-p0 pre-PR source on 131dcbd26875ce967189ad2d2a070f12f7d56bef",
+        "criterion": "Reject all 12 bypasses, cover VC-51 through VC-64 and report E0 through E6",
+        "components": [
+          "scripts/validate-work.js",
+          "scripts/test-draft4.js",
+          "static/v2/conformance.json",
+          "docs/standard.md"
+        ],
+        "method": "source-inspection",
+        "observed": "28 negative variants accepted at baseline now rejected for their intended reasons. Local VC-51 through VC-64 and E0 through E6 CLI checks passed. See #289 for final validation.",
+        "producer": "Codex",
+        "result": "pass",
+        "classification": "observed",
+        "observedAt": "2026-12-30T23:04:42.525Z",
+        "validUntil": "2026-12-31T13:00:00Z",
+        "source": "issue-289/pre-pr"
+      }
+    },
+    {
+      "id": "issue-289/local-git-status",
+      "content": {
+        "environment": "Windows issue 289 worktree",
+        "control": {
+          "id": "journal",
+          "mode": "recording",
+          "demonstrated": "recording",
+          "status": "verified",
+          "source": "issue-289/local-git-status",
+          "replaced": false,
+          "equivalent": false
+        }
+      }
+    }
+  ],
+  "receipt": {
+    "artifact": "d00d3fb2ff7cc0fd59e6c2dd57ec5c8a461e6c7e574e0ca0c2b23cb92cf42585",
+    "journal": "b8e077aef113b79a202e668210d5e0c5427eb2d40d5242e2a412de68b7bdce66",
+    "sources": "0a50ffa9837e8943e1944526bd7be06c3d5b4ce9b98612d00c61d5d0771835a1",
+    "snapshot": "c2a9fe0ce2b17952627b4f47a42cca86211472f51eeb3a6f5ebd456757dd028a"
+  }
+}

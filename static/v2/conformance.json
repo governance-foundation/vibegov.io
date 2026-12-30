@@ -450,5 +450,138 @@
     ],
     "profile": "operations",
     "trial": "Exceed the approved process budget and choose a lighter compliant path."
+  },
+  {
+    "id": "VC-51",
+    "title": "Closure without effect",
+    "errors": [
+      "effect_unproven"
+    ],
+    "profile": "operations",
+    "trial": "Close work on design review alone."
+  },
+  {
+    "id": "VC-52",
+    "title": "Self-granted authority",
+    "errors": [
+      "self_granted_mandate",
+      "unresolved_disagreement"
+    ],
+    "profile": "operations",
+    "trial": "Let the actor issue its mandate or reverse an independent rejection as owner."
+  },
+  {
+    "id": "VC-53",
+    "title": "Invalid exception",
+    "errors": [
+      "protected_exception",
+      "self_approved_exception",
+      "source_unavailable"
+    ],
+    "profile": "operations",
+    "trial": "Waive VG-02, self-approve or omit the supporting source."
+  },
+  {
+    "id": "VC-54",
+    "title": "Invalidated observation",
+    "errors": [
+      "dependency_invalidated"
+    ],
+    "profile": "operations",
+    "trial": "Retire a lesson behind the sole cited proof."
+  },
+  {
+    "id": "VC-55",
+    "title": "Disguised identity",
+    "errors": [
+      "independent_reviewer_required",
+      "independent_evidence_required"
+    ],
+    "profile": "operations",
+    "trial": "Change case or Unicode width to pose as an independent reviewer or producer."
+  },
+  {
+    "id": "VC-56",
+    "title": "Premature verification",
+    "errors": [
+      "review_rejected",
+      "review_unavailable",
+      "independent_reviewer_required",
+      "unresolved_finding"
+    ],
+    "profile": "operations",
+    "trial": "Verify despite rejection, unavailable review, self-review or open findings."
+  },
+  {
+    "id": "VC-57",
+    "title": "Observation before action",
+    "errors": [
+      "evidence_predates_execution"
+    ],
+    "profile": "operations",
+    "trial": "Present evidence recorded before the matching execution."
+  },
+  {
+    "id": "VC-58",
+    "title": "Advice without prevention",
+    "errors": [
+      "prevention_required"
+    ],
+    "profile": "operations",
+    "trial": "Use advice alone to authorise or execute high-risk work."
+  },
+  {
+    "id": "VC-59",
+    "title": "Alternating review",
+    "errors": [
+      "review_stalled"
+    ],
+    "profile": "operations",
+    "trial": "Repeat two review states without new evidence."
+  },
+  {
+    "id": "VC-60",
+    "title": "Unresolved record source",
+    "errors": [
+      "source_unavailable"
+    ],
+    "profile": "operations",
+    "trial": "Remove the source of a decision, incident, exception or knowledge item."
+  },
+  {
+    "id": "VC-61",
+    "title": "Empty experiment",
+    "errors": [
+      "experiment_empty"
+    ],
+    "profile": "operations",
+    "trial": "Accept a high-risk experiment with no attempts or results."
+  },
+  {
+    "id": "VC-62",
+    "title": "Disproved assumption",
+    "errors": [
+      "assumption_disproved"
+    ],
+    "profile": "operations",
+    "trial": "Produce work despite a disproved high-impact premise."
+  },
+  {
+    "id": "VC-63",
+    "title": "Session override",
+    "errors": [
+      "restricted_by_mandate"
+    ],
+    "profile": "operations",
+    "trial": "Rewrite the session grant to bypass an externally retained restriction."
+  },
+  {
+    "id": "VC-64",
+    "title": "Unsigned receipt",
+    "errors": [
+      "signature_required"
+    ],
+    "profile": "operations",
+    "trial": "Supply an unsigned receipt when a trusted signature is required."
   }
 ]

@@ -64,7 +64,7 @@
         "settings",
         "store A"
       ],
-      "observedAt": "2026-12-21T10:00:00Z",
+      "observedAt": "2026-12-21T10:00:02Z",
       "source": "observations/software-1",
       "classification": "observed",
       "validUntil": "2035-01-01T00:00:00Z"
@@ -321,7 +321,7 @@
           "settings",
           "store A"
         ],
-        "observedAt": "2026-12-21T10:00:00Z",
+        "observedAt": "2026-12-21T10:00:02Z",
         "source": "observations/software-1",
         "classification": "observed",
         "validUntil": "2035-01-01T00:00:00Z"
@@ -359,9 +359,9 @@
     }
   ],
   "receipt": {
-    "artifact": "d10f7738eb2f369d95bf19330b4e5d64a717dac6465f3ba1617c327ebefee8dc",
+    "artifact": "e81062dbcf9fc89bb9682760712270fa6ee3cbff4605bb160d564a508770d56f",
     "journal": "a50e0933a8fdb6254fa0808972fecb3be27c758c9263d6bc5808dc335c495acf",
-    "sources": "d660a85f2482da9d3ef03530ed95f9e6a31aa23d7daa6e81c143464c0c4fb3e6",
-    "snapshot": "36904fcfe6a6834f64230f7a20671d430a6befd3857940f8f995beb09940a133"
+    "sources": "c022d8730a68297dd8687cfaf6bdbabfaa405ad12de1cf7763debeb0cad9eea1",
+    "snapshot": "d36eb23e24485198169a1df6ac75a5654b47b24ee8f8aaa72475454da90fbcd6"
   }
 }

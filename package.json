@@ -5,7 +5,7 @@
   "scripts": {
     "test:v2": "node scripts/test-v2.js && npm run test:conformance",
     "score:pilot": "node scripts/score-pilot.js",
-    "test:conformance": "node scripts/test-conformance.js && node scripts/test-draft3.js",
+    "test:conformance": "node scripts/test-conformance.js && node scripts/test-draft3.js && node scripts/test-draft4.js",
     "assess": "node scripts/validate-work.js",
     "docusaurus": "docusaurus",
     "start": "docusaurus start --host localhost",

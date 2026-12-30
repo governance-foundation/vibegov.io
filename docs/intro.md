@@ -9,7 +9,7 @@ image: /img/heroes/docs/intro-hero.jpg
 
 VibeGov V1.1 is a repo-local governance framework for AI-assisted software delivery. Start with the [engineering bootstrap](/docs/bootstrap).
 
-To try the same principles across software, operations or research, read the [V2 Draft 3 standard](/docs/standard) and give your assistant the [adoption instructions](/v2/adopt.txt). V2 is opt-in. Its software profile keeps the engineering controls. Draft 4 is in planning.
+To try the same principles across software, operations or research, read the [V2 Draft 3 standard](/docs/standard) and give your assistant the [adoption instructions](/v2/adopt.txt). V2 is opt-in. Its software profile keeps the engineering controls. The validator now applies Draft 4 P0 checks to Draft 3 records.
 
 VibeGov helps teams ship fast **without losing control** of intent, quality, evidence, and traceability.
 

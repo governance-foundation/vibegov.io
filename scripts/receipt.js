@@ -43,6 +43,9 @@ function checkSources(work, checkpoint) {
   for (const item of [...work.lessons,...work.relationships]) {
     if (!sources.has(item.source)) errors.add('knowledge_source_missing');
   }
+  for (const key of ['decisions','incidents','exceptions','knowledge']) {
+    for (const item of work[key] || []) resolve(item.source,item,'source_unavailable');
+  }
   const expected = receiptFor(work);
   for (const key of Object.keys(expected)) {
     if (expected[key] !== work.receipt[key]) errors.add(key + '_mismatch');
@@ -50,7 +53,7 @@ function checkSources(work, checkpoint) {
   if (checkpoint !== undefined && !isDeepStrictEqual(checkpoint,expected)) errors.add('checkpoint_mismatch');
   return [...errors];
 }
-module.exports = {receiptFor, checkSources};
+module.exports = {receiptFor, checkSources, canonical};
 
 if (require.main === module) {
   const input = JSON.parse(require('node:fs').readFileSync(process.argv[2],'utf8'));

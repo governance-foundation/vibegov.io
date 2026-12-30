@@ -4,6 +4,8 @@ This file records guidance updates and intent shifts over time.
 
 ## Unreleased
 
+- Draft 4 P0 (#289) hardens validation of Draft 3 records, adds VC-51 to VC-64 and reports E0–E6 in JSON and HTML. Corrected synthetic observation times and refreshed example receipts.
+
 - Draft 4 planning (#287) records audit findings, proposed GA criteria and standards comparisons. Updated adoption guidance, added a V2 work record and gated release packaging on V2 tests. Validator behaviour is unchanged.
 
 ## 2026-12-30 · Draft 3 on develop
