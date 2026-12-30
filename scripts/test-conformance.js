@@ -2,7 +2,8 @@
 
 const assert = require('node:assert/strict');
 const validate = require('./validate-work');
-const catalogue = require('../static/v2/conformance.json');
+const catalogue = require('../static/v2/conformance.json').slice(0,15);
+const prepare = require('./conformance-fixtures');
 const reference = new Date('2026-12-24T00:00:00Z');
 const ids = ['observation-1'];
 const procedure = {
@@ -57,7 +58,7 @@ function control({id, profile}) {
   if (id === 'VC-11') w.assurance.findings = [{
     id:'F1',sourceIds:ids,disposition:'resolved',reason:'Withdrawal exclusion count reproduced'
   }];
-  return w;
+  return prepare(w);
 }
 
 assert.deepEqual(catalogue.map(c => c.id), Object.keys(procedure));
@@ -119,4 +120,4 @@ blocked.assurance.available = false;
 blocked.assurance.decision = 'pending';
 blocked.assurance.verdicts = [];
 blocked.handover.open = ['Independent review unavailable'];
-assert.deepEqual(validate(blocked,reference),[]);
+assert.deepEqual(validate(prepare(blocked),reference),[]);

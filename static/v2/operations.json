@@ -1,5 +1,5 @@
 {
-  "version": "2.0-draft.2",
+  "version": "2.0-draft.3",
   "id": "operations-1",
   "profile": "operations",
   "actor": "operator",
@@ -32,7 +32,24 @@
       "Both locations agree on 15 units"
     ],
     "risk": "high",
-    "source": "approvals/operations-1"
+    "source": "approvals/operations-1",
+    "project": "example-operations",
+    "profile": "operations",
+    "limits": {
+      "unit": "credits",
+      "limit": 100,
+      "maxMinutes": 180,
+      "maxAttempts": 25,
+      "concurrency": 3
+    },
+    "controls": [
+      "approval",
+      "journal"
+    ],
+    "maxOverheadMinutes": 10,
+    "approvedLessons": [],
+    "evaluator": "none",
+    "constraints": []
   },
   "evidence": [
     {
@@ -48,7 +65,9 @@
         "destination"
       ],
       "observedAt": "2026-12-21T10:00:00Z",
-      "source": "observations/operations-1"
+      "source": "observations/operations-1",
+      "classification": "observed",
+      "validUntil": "2035-01-01T00:00:00Z"
     }
   ],
   "assurance": {
@@ -113,5 +132,236 @@
     "unknown": [],
     "source": "baseline/operations-1"
   },
-  "assumptions": []
+  "assumptions": [],
+  "context": {
+    "project": "example-operations",
+    "selected": [
+      "operations"
+    ],
+    "protections": [
+      "VG-01",
+      "VG-02",
+      "VG-03",
+      "VG-04",
+      "VG-05",
+      "VG-06",
+      "VG-07",
+      "VG-08",
+      "VG-09",
+      "VG-10",
+      "VG-11",
+      "VG-12"
+    ],
+    "overheadMinutes": 3
+  },
+  "runtime": {
+    "environment": "fixture-1",
+    "verifiedEnvironment": "fixture-1",
+    "required": [
+      "approval",
+      "journal"
+    ],
+    "isolationClaimed": false,
+    "containmentVerified": false,
+    "captureRequired": true,
+    "controls": [
+      {
+        "id": "approval",
+        "mode": "preventative",
+        "demonstrated": "preventative",
+        "status": "verified",
+        "source": "checks/preventative",
+        "replaced": false,
+        "equivalent": false
+      },
+      {
+        "id": "journal",
+        "mode": "recording",
+        "demonstrated": "recording",
+        "status": "verified",
+        "source": "checks/recording",
+        "replaced": false,
+        "equivalent": false
+      }
+    ],
+    "events": [
+      {
+        "id": "event-0",
+        "phase": "authorise",
+        "operation": "operations-1",
+        "outcome": "pass",
+        "control": "approval",
+        "at": "2026-12-21T10:00:00Z"
+      },
+      {
+        "id": "event-1",
+        "phase": "execute",
+        "operation": "operations-1",
+        "outcome": "pass",
+        "control": "approval",
+        "at": "2026-12-21T10:00:01Z"
+      },
+      {
+        "id": "event-2",
+        "phase": "observe",
+        "operation": "operations-1",
+        "outcome": "pass",
+        "control": "journal",
+        "at": "2026-12-21T10:00:02Z"
+      },
+      {
+        "id": "event-3",
+        "phase": "reconcile",
+        "operation": "operations-1",
+        "outcome": "pass",
+        "control": "journal",
+        "at": "2026-12-21T10:00:03Z"
+      }
+    ]
+  },
+  "resources": {
+    "unit": "credits",
+    "limit": 100,
+    "maxMinutes": 180,
+    "maxAttempts": 25,
+    "concurrency": 3,
+    "spent": 20,
+    "pending": 5,
+    "elapsedMinutes": 30,
+    "workers": []
+  },
+  "lessons": [],
+  "relationships": [
+    {
+      "from": "observation-1",
+      "to": "operations-1",
+      "basis": "observed",
+      "source": "observations/operations-1",
+      "reliedOn": true
+    }
+  ],
+  "sources": [
+    {
+      "id": "approvals/operations-1",
+      "content": {
+        "principal": "lead",
+        "scope": "Reconcile a transfer",
+        "expiresAt": "2035-01-01T00:00:00Z",
+        "revoked": false,
+        "actor": "operator",
+        "subject": "movement 132 / ledger 9",
+        "permittedActions": [
+          "reconcile"
+        ],
+        "restrictedActions": [
+          "publish"
+        ],
+        "criterion": "Both locations agree on 15 units",
+        "kind": "reconciliation",
+        "components": [
+          "origin",
+          "destination"
+        ],
+        "requirements": [
+          "Both locations agree on 15 units"
+        ],
+        "risk": "high",
+        "source": "approvals/operations-1",
+        "project": "example-operations",
+        "profile": "operations",
+        "limits": {
+          "unit": "credits",
+          "limit": 100,
+          "maxMinutes": 180,
+          "maxAttempts": 25,
+          "concurrency": 3
+        },
+        "controls": [
+          "approval",
+          "journal"
+        ],
+        "maxOverheadMinutes": 10,
+        "approvedLessons": [],
+        "evaluator": "none",
+        "constraints": []
+      }
+    },
+    {
+      "id": "records/operations-1",
+      "content": {
+        "next": "Recheck authority and subject before reuse",
+        "open": [],
+        "source": "records/operations-1",
+        "chatRequired": false
+      }
+    },
+    {
+      "id": "baseline/operations-1",
+      "content": {
+        "project": "existing",
+        "working": [
+          "Both location ledgers are available"
+        ],
+        "broken": [],
+        "unknown": [],
+        "source": "baseline/operations-1"
+      }
+    },
+    {
+      "id": "observations/operations-1",
+      "content": {
+        "id": "observation-1",
+        "subject": "movement 132 / ledger 9",
+        "criterion": "Both locations agree on 15 units",
+        "method": "ledger-reconciliation",
+        "observed": "Origin down 15 and destination up 15",
+        "producer": "observer",
+        "result": "pass",
+        "components": [
+          "origin",
+          "destination"
+        ],
+        "observedAt": "2026-12-21T10:00:00Z",
+        "source": "observations/operations-1",
+        "classification": "observed",
+        "validUntil": "2035-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "checks/preventative",
+      "content": {
+        "environment": "fixture-1",
+        "control": {
+          "id": "approval",
+          "mode": "preventative",
+          "demonstrated": "preventative",
+          "status": "verified",
+          "source": "checks/preventative",
+          "replaced": false,
+          "equivalent": false
+        }
+      }
+    },
+    {
+      "id": "checks/recording",
+      "content": {
+        "environment": "fixture-1",
+        "control": {
+          "id": "journal",
+          "mode": "recording",
+          "demonstrated": "recording",
+          "status": "verified",
+          "source": "checks/recording",
+          "replaced": false,
+          "equivalent": false
+        }
+      }
+    }
+  ],
+  "receipt": {
+    "artifact": "8a68ba416a5045ffd16a99046e60c788a51dcf05e67c36d2f0952a88d97fced3",
+    "journal": "c97ae1bb2fc0b039c239ac096881806afca01def3301fdba71e8e816889b7f30",
+    "sources": "4f155a3636fd1f750b4e6803d3ca9e07f7ce88ad8637b14e6429a06d3390d50a",
+    "snapshot": "6dcb5f227d7ce51d1bf08f69c18f4087d9931cc2dd7538ea24a0e677d81862ee"
+  }
 }

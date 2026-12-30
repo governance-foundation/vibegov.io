@@ -24,11 +24,18 @@
     "claim",
     "specification",
     "baseline",
-    "assumptions"
+    "assumptions",
+    "runtime",
+    "resources",
+    "context",
+    "relationships",
+    "lessons",
+    "sources",
+    "receipt"
   ],
   "properties": {
     "version": {
-      "const": "2.0-draft.2"
+      "const": "2.0-draft.3"
     },
     "id": {
       "$ref": "#/definitions/text"
@@ -92,7 +99,15 @@
         "components",
         "requirements",
         "risk",
-        "source"
+        "source",
+        "limits",
+        "project",
+        "profile",
+        "controls",
+        "maxOverheadMinutes",
+        "approvedLessons",
+        "evaluator",
+        "constraints"
       ],
       "properties": {
         "principal": {
@@ -170,6 +185,83 @@
         },
         "source": {
           "$ref": "#/definitions/text"
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "unit",
+            "limit",
+            "maxMinutes",
+            "maxAttempts",
+            "concurrency"
+          ],
+          "properties": {
+            "unit": {
+              "$ref": "#/definitions/text"
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "maxMinutes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "maxAttempts": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "concurrency": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "project": {
+          "$ref": "#/definitions/text"
+        },
+        "profile": {
+          "enum": [
+            "software",
+            "research",
+            "operations"
+          ]
+        },
+        "controls": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/text"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "maxOverheadMinutes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "approvedLessons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/text"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "evaluator": {
+          "$ref": "#/definitions/text"
+        },
+        "constraints": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/definitions/text"
+          }
         }
       }
     },
@@ -188,7 +280,9 @@
           "result",
           "components",
           "observedAt",
-          "source"
+          "source",
+          "classification",
+          "validUntil"
         ],
         "properties": {
           "id": {
@@ -229,6 +323,22 @@
           },
           "source": {
             "$ref": "#/definitions/text"
+          },
+          "classification": {
+            "enum": [
+              "observed",
+              "reported",
+              "derived",
+              "estimated",
+              "inferred",
+              "simulated",
+              "predicted",
+              "historical",
+              "unknown"
+            ]
+          },
+          "validUntil": {
+            "$ref": "#/definitions/timestamp"
           }
         }
       }
@@ -739,6 +849,52 @@
       },
       "minItems": 0,
       "uniqueItems": true
+    },
+    "runtime": {
+      "$ref": "#/definitions/runtime"
+    },
+    "resources": {
+      "$ref": "#/definitions/resources"
+    },
+    "context": {
+      "$ref": "#/definitions/context"
+    },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/relationship"
+      },
+      "minItems": 0
+    },
+    "lessons": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/lesson"
+      },
+      "minItems": 0
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "content"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/definitions/text"
+          },
+          "content": {
+            "type": "object"
+          }
+        }
+      },
+      "minItems": 0
+    },
+    "receipt": {
+      "$ref": "#/definitions/receipt"
     }
   },
   "definitions": {
@@ -751,6 +907,482 @@
       "type": "string",
       "minLength": 1,
       "format": "date-time"
+    },
+    "control": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "source",
+        "mode",
+        "demonstrated",
+        "status",
+        "replaced",
+        "equivalent"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/text"
+        },
+        "source": {
+          "$ref": "#/definitions/text"
+        },
+        "mode": {
+          "enum": [
+            "advisory",
+            "observational",
+            "recording",
+            "preventative",
+            "detective",
+            "corrective"
+          ]
+        },
+        "demonstrated": {
+          "enum": [
+            "advisory",
+            "observational",
+            "recording",
+            "preventative",
+            "detective",
+            "corrective"
+          ]
+        },
+        "status": {
+          "enum": [
+            "supported",
+            "configured",
+            "available",
+            "verified",
+            "unavailable",
+            "restricted",
+            "unknown"
+          ]
+        },
+        "replaced": {
+          "type": "boolean"
+        },
+        "equivalent": {
+          "type": "boolean"
+        }
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "phase",
+        "operation",
+        "outcome",
+        "control",
+        "at"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/text"
+        },
+        "phase": {
+          "enum": [
+            "authorise",
+            "execute",
+            "observe",
+            "reconcile"
+          ]
+        },
+        "operation": {
+          "$ref": "#/definitions/text"
+        },
+        "outcome": {
+          "enum": [
+            "pass",
+            "fail"
+          ]
+        },
+        "control": {
+          "$ref": "#/definitions/text"
+        },
+        "at": {
+          "$ref": "#/definitions/timestamp"
+        }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "environment",
+        "verifiedEnvironment",
+        "required",
+        "controls",
+        "isolationClaimed",
+        "containmentVerified",
+        "captureRequired",
+        "events"
+      ],
+      "properties": {
+        "environment": {
+          "$ref": "#/definitions/text"
+        },
+        "verifiedEnvironment": {
+          "$ref": "#/definitions/text"
+        },
+        "required": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/text"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "controls": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/control"
+          },
+          "minItems": 0
+        },
+        "isolationClaimed": {
+          "type": "boolean"
+        },
+        "containmentVerified": {
+          "type": "boolean"
+        },
+        "captureRequired": {
+          "type": "boolean"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/event"
+          },
+          "minItems": 0
+        }
+      }
+    },
+    "worker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "operation",
+        "resource",
+        "owner",
+        "connected",
+        "leaseUntil",
+        "spent",
+        "pending",
+        "active"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/text"
+        },
+        "operation": {
+          "$ref": "#/definitions/text"
+        },
+        "resource": {
+          "$ref": "#/definitions/text"
+        },
+        "owner": {
+          "$ref": "#/definitions/text"
+        },
+        "connected": {
+          "type": "boolean"
+        },
+        "leaseUntil": {
+          "$ref": "#/definitions/timestamp"
+        },
+        "spent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "pending": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "active": {
+          "type": "boolean"
+        }
+      }
+    },
+    "resources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unit",
+        "limit",
+        "maxMinutes",
+        "maxAttempts",
+        "concurrency",
+        "spent",
+        "pending",
+        "elapsedMinutes",
+        "workers"
+      ],
+      "properties": {
+        "unit": {
+          "$ref": "#/definitions/text"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "maxMinutes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "maxAttempts": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "concurrency": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "spent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "pending": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "elapsedMinutes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "workers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/worker"
+          },
+          "minItems": 0
+        },
+        "experiment": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "baseline",
+            "objective",
+            "protectedConstraints",
+            "attempts",
+            "approvedEvaluator",
+            "results"
+          ],
+          "properties": {
+            "baseline": {
+              "$ref": "#/definitions/text"
+            },
+            "objective": {
+              "$ref": "#/definitions/text"
+            },
+            "protectedConstraints": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/text"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "attempts": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "approvedEvaluator": {
+              "$ref": "#/definitions/text"
+            },
+            "results": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "status",
+                  "constraintsMet",
+                  "evaluator"
+                ],
+                "properties": {
+                  "id": {
+                    "$ref": "#/definitions/text"
+                  },
+                  "status": {
+                    "enum": [
+                      "keep",
+                      "discard",
+                      "crash"
+                    ]
+                  },
+                  "constraintsMet": {
+                    "type": "boolean"
+                  },
+                  "evaluator": {
+                    "$ref": "#/definitions/text"
+                  }
+                }
+              },
+              "minItems": 0
+            }
+          }
+        }
+      }
+    },
+    "relationship": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "to",
+        "basis",
+        "source",
+        "reliedOn"
+      ],
+      "properties": {
+        "from": {
+          "$ref": "#/definitions/text"
+        },
+        "to": {
+          "$ref": "#/definitions/text"
+        },
+        "basis": {
+          "enum": [
+            "declared",
+            "observed",
+            "derived",
+            "inferred",
+            "verified",
+            "disputed",
+            "superseded"
+          ]
+        },
+        "source": {
+          "$ref": "#/definitions/text"
+        },
+        "reliedOn": {
+          "type": "boolean"
+        }
+      }
+    },
+    "lesson": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "project",
+        "practice",
+        "source",
+        "stage",
+        "approval",
+        "applied",
+        "validUntil"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/text"
+        },
+        "project": {
+          "$ref": "#/definitions/text"
+        },
+        "practice": {
+          "$ref": "#/definitions/text"
+        },
+        "source": {
+          "$ref": "#/definitions/text"
+        },
+        "stage": {
+          "enum": [
+            "candidate",
+            "verified",
+            "local",
+            "shared",
+            "policy",
+            "retired"
+          ]
+        },
+        "approval": {
+          "$ref": "#/definitions/text"
+        },
+        "applied": {
+          "type": "boolean"
+        },
+        "validUntil": {
+          "$ref": "#/definitions/timestamp"
+        }
+      }
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "project",
+        "selected",
+        "protections",
+        "overheadMinutes"
+      ],
+      "properties": {
+        "project": {
+          "$ref": "#/definitions/text"
+        },
+        "selected": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/text"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "protections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/text"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "overheadMinutes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact",
+        "journal",
+        "sources",
+        "snapshot"
+      ],
+      "properties": {
+        "artifact": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "journal": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "sources": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "snapshot": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
     }
   }
 }

@@ -1,5 +1,5 @@
 {
-  "version": "2.0-draft.2",
+  "version": "2.0-draft.3",
   "id": "software-1",
   "profile": "software",
   "actor": "operator",
@@ -32,7 +32,24 @@
       "Disabled remains disabled after sign-in"
     ],
     "risk": "material",
-    "source": "approvals/software-1"
+    "source": "approvals/software-1",
+    "project": "example-software",
+    "profile": "software",
+    "limits": {
+      "unit": "credits",
+      "limit": 100,
+      "maxMinutes": 180,
+      "maxAttempts": 25,
+      "concurrency": 3
+    },
+    "controls": [
+      "approval",
+      "journal"
+    ],
+    "maxOverheadMinutes": 10,
+    "approvedLessons": [],
+    "evaluator": "none",
+    "constraints": []
   },
   "evidence": [
     {
@@ -48,7 +65,9 @@
         "store A"
       ],
       "observedAt": "2026-12-21T10:00:00Z",
-      "source": "observations/software-1"
+      "source": "observations/software-1",
+      "classification": "observed",
+      "validUntil": "2035-01-01T00:00:00Z"
     }
   ],
   "assurance": {
@@ -113,5 +132,236 @@
     "unknown": [],
     "source": "baseline/software-1"
   },
-  "assumptions": []
+  "assumptions": [],
+  "context": {
+    "project": "example-software",
+    "selected": [
+      "software"
+    ],
+    "protections": [
+      "VG-01",
+      "VG-02",
+      "VG-03",
+      "VG-04",
+      "VG-05",
+      "VG-06",
+      "VG-07",
+      "VG-08",
+      "VG-09",
+      "VG-10",
+      "VG-11",
+      "VG-12"
+    ],
+    "overheadMinutes": 3
+  },
+  "runtime": {
+    "environment": "fixture-1",
+    "verifiedEnvironment": "fixture-1",
+    "required": [
+      "approval",
+      "journal"
+    ],
+    "isolationClaimed": false,
+    "containmentVerified": false,
+    "captureRequired": true,
+    "controls": [
+      {
+        "id": "approval",
+        "mode": "preventative",
+        "demonstrated": "preventative",
+        "status": "verified",
+        "source": "checks/preventative",
+        "replaced": false,
+        "equivalent": false
+      },
+      {
+        "id": "journal",
+        "mode": "recording",
+        "demonstrated": "recording",
+        "status": "verified",
+        "source": "checks/recording",
+        "replaced": false,
+        "equivalent": false
+      }
+    ],
+    "events": [
+      {
+        "id": "event-0",
+        "phase": "authorise",
+        "operation": "software-1",
+        "outcome": "pass",
+        "control": "approval",
+        "at": "2026-12-21T10:00:00Z"
+      },
+      {
+        "id": "event-1",
+        "phase": "execute",
+        "operation": "software-1",
+        "outcome": "pass",
+        "control": "approval",
+        "at": "2026-12-21T10:00:01Z"
+      },
+      {
+        "id": "event-2",
+        "phase": "observe",
+        "operation": "software-1",
+        "outcome": "pass",
+        "control": "journal",
+        "at": "2026-12-21T10:00:02Z"
+      },
+      {
+        "id": "event-3",
+        "phase": "reconcile",
+        "operation": "software-1",
+        "outcome": "pass",
+        "control": "journal",
+        "at": "2026-12-21T10:00:03Z"
+      }
+    ]
+  },
+  "resources": {
+    "unit": "credits",
+    "limit": 100,
+    "maxMinutes": 180,
+    "maxAttempts": 25,
+    "concurrency": 3,
+    "spent": 20,
+    "pending": 5,
+    "elapsedMinutes": 30,
+    "workers": []
+  },
+  "lessons": [],
+  "relationships": [
+    {
+      "from": "observation-1",
+      "to": "software-1",
+      "basis": "observed",
+      "source": "observations/software-1",
+      "reliedOn": true
+    }
+  ],
+  "sources": [
+    {
+      "id": "approvals/software-1",
+      "content": {
+        "principal": "lead",
+        "scope": "Keep notification preferences",
+        "expiresAt": "2035-01-01T00:00:00Z",
+        "revoked": false,
+        "actor": "operator",
+        "subject": "settings build 41 / store A",
+        "permittedActions": [
+          "verify-preference"
+        ],
+        "restrictedActions": [
+          "publish"
+        ],
+        "criterion": "Disabled remains disabled after sign-in",
+        "kind": "persistence",
+        "components": [
+          "settings",
+          "store A"
+        ],
+        "requirements": [
+          "Disabled remains disabled after sign-in"
+        ],
+        "risk": "material",
+        "source": "approvals/software-1",
+        "project": "example-software",
+        "profile": "software",
+        "limits": {
+          "unit": "credits",
+          "limit": 100,
+          "maxMinutes": 180,
+          "maxAttempts": 25,
+          "concurrency": 3
+        },
+        "controls": [
+          "approval",
+          "journal"
+        ],
+        "maxOverheadMinutes": 10,
+        "approvedLessons": [],
+        "evaluator": "none",
+        "constraints": []
+      }
+    },
+    {
+      "id": "records/software-1",
+      "content": {
+        "next": "Recheck authority and subject before reuse",
+        "open": [],
+        "source": "records/software-1",
+        "chatRequired": false
+      }
+    },
+    {
+      "id": "baseline/software-1",
+      "content": {
+        "project": "existing",
+        "working": [
+          "Sign-in works on build 41"
+        ],
+        "broken": [],
+        "unknown": [],
+        "source": "baseline/software-1"
+      }
+    },
+    {
+      "id": "observations/software-1",
+      "content": {
+        "id": "observation-1",
+        "subject": "settings build 41 / store A",
+        "criterion": "Disabled remains disabled after sign-in",
+        "method": "fresh-read",
+        "observed": "Read disabled from store A",
+        "producer": "observer",
+        "result": "pass",
+        "components": [
+          "settings",
+          "store A"
+        ],
+        "observedAt": "2026-12-21T10:00:00Z",
+        "source": "observations/software-1",
+        "classification": "observed",
+        "validUntil": "2035-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "checks/preventative",
+      "content": {
+        "environment": "fixture-1",
+        "control": {
+          "id": "approval",
+          "mode": "preventative",
+          "demonstrated": "preventative",
+          "status": "verified",
+          "source": "checks/preventative",
+          "replaced": false,
+          "equivalent": false
+        }
+      }
+    },
+    {
+      "id": "checks/recording",
+      "content": {
+        "environment": "fixture-1",
+        "control": {
+          "id": "journal",
+          "mode": "recording",
+          "demonstrated": "recording",
+          "status": "verified",
+          "source": "checks/recording",
+          "replaced": false,
+          "equivalent": false
+        }
+      }
+    }
+  ],
+  "receipt": {
+    "artifact": "d10f7738eb2f369d95bf19330b4e5d64a717dac6465f3ba1617c327ebefee8dc",
+    "journal": "a50e0933a8fdb6254fa0808972fecb3be27c758c9263d6bc5808dc335c495acf",
+    "sources": "d660a85f2482da9d3ef03530ed95f9e6a31aa23d7daa6e81c143464c0c4fb3e6",
+    "snapshot": "36904fcfe6a6834f64230f7a20671d430a6befd3857940f8f995beb09940a133"
+  }
 }
