@@ -9,7 +9,15 @@ image: /img/heroes/docs/contribute-hero.jpg
 
 Feedback is managed in GitHub Issues so decisions stay public, reviewable, and traceable. Code and content changes should move through the strict branch and pull-request workflow.
 
+## Propose a change to the standard
+
+Would this change whether the same work passes? Open a standards issue first. Name the draft, profile, affected VG and VC identifiers and the current and proposed outcomes. Include a passing example, a counterexample, the evidence each needs and the impact on existing records. Flag any change to authority or trust for design review.
+
+Link the issue and spec in a pull request to develop. Include the wording, migration path and paired tests together. Run `npm run test:v2` and explain any changed verdicts. Maintainers record the compatibility assessment, decision and version before publication. The [standard](/docs/standard#changing-the-standard) describes the current process while the formal charter is being planned.
+
 ## Suggest an improvement
+
+For site copy, blog posts or examples that leave requirements and verdicts unchanged, use the editorial process below.
 
 1. Open an issue: [New issue](https://github.com/governance-foundation/vibegov.io/issues/new/choose)
 2. Use a clear title with the affected rule, doc page, blog post, or workflow concept.

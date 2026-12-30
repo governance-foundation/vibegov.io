@@ -1,5 +1,13 @@
 # VibeGov Agent Bootstrap
 
+## Choosing a governance path
+
+Keep the V1.1 engineering workflow active. For opt-in V2 Draft 3 adoption, follow [adopt.txt](static/v2/adopt.txt) with the [core](static/v2/core.json) and [standard](docs/standard.md) from the same revision. Inspect authority and reconcile existing project decisions before writing. Read back changes and report unknown or blocked checks.
+
+For V2 work here, link the issue and spec, record the mandate, evidence and next action in .governance/records/ and run `node scripts/validate-work.js <record>` with the saved JSON path. Keep independent acceptance and release evidence separate from local record checks. [Draft 4](.governance/specs/v2-draft-4.md) is planning only.
+
+## Engineering guidance
+
 Use this file when your coding agent reads `AGENTS.md` as the top-level instruction source.
 
 ## Active Rule Sources
