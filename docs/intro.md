@@ -7,7 +7,9 @@ image: /img/heroes/docs/intro-hero.jpg
 
 <img className="page-hero" src="/img/heroes/docs/intro-hero.jpg" srcSet="/img/heroes/docs/intro-hero-640.webp 640w, /img/heroes/docs/intro-hero-1280.webp 1280w" sizes="(max-width: 640px) 100vw, (max-width: 996px) 90vw, 960px" width="1280" height="720" alt={"A low oval metal governance frame holds a simple teal glass path and two distinct inset lanes, one solid and one lightly etched, joined by a small evidence prism."} decoding="async" />
 
-Start with the [V1.1 engineering bootstrap](/docs/bootstrap) for software delivery. To try the same principles across software, operations or research, read the [V2 Draft 3 standard](/docs/standard) and give your assistant the [adoption instructions](/v2/adopt.txt). V2 is opt-in. Its software profile keeps the engineering controls. Draft 4 is in planning.
+VibeGov V1.1 is a repo-local governance framework for AI-assisted software delivery. Start with the [engineering bootstrap](/docs/bootstrap).
+
+To try the same principles across software, operations or research, read the [V2 Draft 3 standard](/docs/standard) and give your assistant the [adoption instructions](/v2/adopt.txt). V2 is opt-in. Its software profile keeps the engineering controls. Draft 4 is in planning.
 
 VibeGov helps teams ship fast **without losing control** of intent, quality, evidence, and traceability.
 
