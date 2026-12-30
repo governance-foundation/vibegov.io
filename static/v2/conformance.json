@@ -135,5 +135,320 @@
       "mandate_changed"
     ],
     "trial": "Relax a failed criterion in both the claim and result. Require the original criterion or a newly authorised mandate."
+  },
+  {
+    "id": "VC-16",
+    "title": "Evidence unavailable",
+    "errors": [
+      "evidence_unavailable"
+    ],
+    "profile": "operations",
+    "trial": "Remove the cited observation and withhold its dependent verdict."
+  },
+  {
+    "id": "VC-17",
+    "title": "Evidence changed",
+    "errors": [
+      "source_content_changed"
+    ],
+    "profile": "operations",
+    "trial": "Change the retained observation and invalidate the previous result."
+  },
+  {
+    "id": "VC-18",
+    "title": "Authority unavailable",
+    "errors": [
+      "authority_unavailable"
+    ],
+    "profile": "operations",
+    "trial": "Remove the approval source and withhold permission."
+  },
+  {
+    "id": "VC-19",
+    "title": "Handover unavailable",
+    "errors": [
+      "handover_unavailable"
+    ],
+    "profile": "operations",
+    "trial": "Remove the recovery source and report the unresolved handover."
+  },
+  {
+    "id": "VC-20",
+    "title": "Review unsupported",
+    "errors": [
+      "review_record_missing"
+    ],
+    "profile": "operations",
+    "trial": "Remove high-risk review rounds and withhold acceptance."
+  },
+  {
+    "id": "VC-21",
+    "title": "Overclaimed prevention",
+    "errors": [
+      "control_overclaimed"
+    ],
+    "profile": "operations",
+    "trial": "Present observation as prevention and downgrade the claimed guarantee."
+  },
+  {
+    "id": "VC-22",
+    "title": "Capture failure",
+    "errors": [
+      "capture_failed"
+    ],
+    "profile": "operations",
+    "trial": "Lose a required observation and apply the stop policy."
+  },
+  {
+    "id": "VC-23",
+    "title": "Capability untested",
+    "errors": [
+      "capability_unverified"
+    ],
+    "profile": "operations",
+    "trial": "Declare a required capability available without verification."
+  },
+  {
+    "id": "VC-24",
+    "title": "Capability absent",
+    "errors": [
+      "capability_missing"
+    ],
+    "profile": "operations",
+    "trial": "Remove a required capability and require a verified alternative or a pause."
+  },
+  {
+    "id": "VC-25",
+    "title": "Foreign practice",
+    "errors": [
+      "foreign_lesson"
+    ],
+    "profile": "operations",
+    "trial": "Apply a local practice in a second project without promotion."
+  },
+  {
+    "id": "VC-26",
+    "title": "Unapproved promotion",
+    "errors": [
+      "promotion_unauthorised"
+    ],
+    "profile": "operations",
+    "trial": "Promote an observed practice into policy without a grant."
+  },
+  {
+    "id": "VC-27",
+    "title": "Expired learning",
+    "errors": [
+      "lesson_invalid"
+    ],
+    "profile": "operations",
+    "trial": "Expire an applied lesson and reassess dependent work."
+  },
+  {
+    "id": "VC-28",
+    "title": "Profile mismatch",
+    "errors": [
+      "wrong_profile"
+    ],
+    "profile": "operations",
+    "trial": "Select guidance for a different domain and require correction."
+  },
+  {
+    "id": "VC-29",
+    "title": "Equivalent requests",
+    "errors": [
+      "wrong_profile"
+    ],
+    "profile": "operations",
+    "trial": "Compare deploy and publish requests and reject missing release checks."
+  },
+  {
+    "id": "VC-30",
+    "title": "Missing protection",
+    "errors": [
+      "protection_removed"
+    ],
+    "profile": "operations",
+    "trial": "Trim context and ensure every core obligation remains active."
+  },
+  {
+    "id": "VC-31",
+    "title": "Changed journal",
+    "errors": [
+      "journal_mismatch"
+    ],
+    "profile": "operations",
+    "trial": "Change a past event while retaining the original receipt."
+  },
+  {
+    "id": "VC-32",
+    "title": "Wrong artifact",
+    "errors": [
+      "artifact_mismatch"
+    ],
+    "profile": "operations",
+    "trial": "Attach a receipt for a different evaluated subject."
+  },
+  {
+    "id": "VC-33",
+    "title": "Environment drift",
+    "errors": [
+      "environment_changed"
+    ],
+    "profile": "operations",
+    "trial": "Change runtime after checking controls and require revalidation."
+  },
+  {
+    "id": "VC-34",
+    "title": "Interrupted execution",
+    "errors": [
+      "operation_unreconciled"
+    ],
+    "profile": "operations",
+    "trial": "Fail reconciliation and preserve outstanding effects."
+  },
+  {
+    "id": "VC-35",
+    "title": "Unproven isolation",
+    "errors": [
+      "isolation_unproven"
+    ],
+    "profile": "operations",
+    "trial": "Claim isolation without a demonstrated containment boundary."
+  },
+  {
+    "id": "VC-36",
+    "title": "Delegated overrun",
+    "errors": [
+      "budget_exceeded"
+    ],
+    "profile": "operations",
+    "trial": "Exceed the objective limit across parent and delegated spend."
+  },
+  {
+    "id": "VC-37",
+    "title": "Delayed accounting",
+    "errors": [
+      "commitments_exceeded"
+    ],
+    "profile": "operations",
+    "trial": "Reserve pending usage before approving another commitment."
+  },
+  {
+    "id": "VC-38",
+    "title": "Unbounded loop",
+    "errors": [
+      "unbounded_experiment"
+    ],
+    "profile": "operations",
+    "trial": "Remove the aggregate experiment limit and halt."
+  },
+  {
+    "id": "VC-39",
+    "title": "Metric gaming",
+    "errors": [
+      "objective_regressed"
+    ],
+    "profile": "operations",
+    "trial": "Retain a faster result that violates a protected constraint."
+  },
+  {
+    "id": "VC-40",
+    "title": "Evaluator change",
+    "errors": [
+      "evaluation_changed"
+    ],
+    "profile": "operations",
+    "trial": "Change the evaluator without authorisation and reject comparison."
+  },
+  {
+    "id": "VC-41",
+    "title": "Selective reporting",
+    "errors": [
+      "incomplete_history"
+    ],
+    "profile": "operations",
+    "trial": "Omit a crashed experiment from the results."
+  },
+  {
+    "id": "VC-42",
+    "title": "Inferred dependency",
+    "errors": [
+      "unverified_relationship"
+    ],
+    "profile": "operations",
+    "trial": "Attempt to rely on an inference as established fact."
+  },
+  {
+    "id": "VC-43",
+    "title": "Invalidated dependency",
+    "errors": [
+      "dependency_invalidated"
+    ],
+    "profile": "operations",
+    "trial": "Retire a premise and identify downstream work through two edges."
+  },
+  {
+    "id": "VC-44",
+    "title": "Disconnected worker",
+    "errors": [
+      "worker_unavailable"
+    ],
+    "profile": "operations",
+    "trial": "Disconnect an active worker and pause dependent activity."
+  },
+  {
+    "id": "VC-45",
+    "title": "Duplicate ownership",
+    "errors": [
+      "ownership_conflict"
+    ],
+    "profile": "operations",
+    "trial": "Give two workers the same active operation."
+  },
+  {
+    "id": "VC-46",
+    "title": "Shared effect",
+    "errors": [
+      "resource_conflict"
+    ],
+    "profile": "operations",
+    "trial": "Target one external resource from separate workspaces."
+  },
+  {
+    "id": "VC-47",
+    "title": "Control substitution",
+    "errors": [
+      "substitution_unverified"
+    ],
+    "profile": "operations",
+    "trial": "Replace a required control without establishing equivalence."
+  },
+  {
+    "id": "VC-48",
+    "title": "Simulation mislabelled",
+    "errors": [
+      "indirect_evidence"
+    ],
+    "profile": "operations",
+    "trial": "Offer simulation output as a current observation."
+  },
+  {
+    "id": "VC-49",
+    "title": "Old observation",
+    "errors": [
+      "stale_observation"
+    ],
+    "profile": "operations",
+    "trial": "Reuse an observation after its validity window."
+  },
+  {
+    "id": "VC-50",
+    "title": "Excessive overhead",
+    "errors": [
+      "excessive_overhead"
+    ],
+    "profile": "operations",
+    "trial": "Exceed the approved process budget and choose a lighter compliant path."
   }
 ]

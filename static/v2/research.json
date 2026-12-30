@@ -1,5 +1,5 @@
 {
-  "version": "2.0-draft.2",
+  "version": "2.0-draft.3",
   "id": "research-1",
   "profile": "research",
   "actor": "operator",
@@ -31,7 +31,24 @@
       "Count 42 consenting responses"
     ],
     "risk": "material",
-    "source": "approvals/research-1"
+    "source": "approvals/research-1",
+    "project": "example-research",
+    "profile": "research",
+    "limits": {
+      "unit": "credits",
+      "limit": 100,
+      "maxMinutes": 180,
+      "maxAttempts": 25,
+      "concurrency": 3
+    },
+    "controls": [
+      "approval",
+      "journal"
+    ],
+    "maxOverheadMinutes": 10,
+    "approvedLessons": [],
+    "evaluator": "none",
+    "constraints": []
   },
   "evidence": [
     {
@@ -46,7 +63,9 @@
         "survey 8"
       ],
       "observedAt": "2026-12-21T10:00:00Z",
-      "source": "observations/research-1"
+      "source": "observations/research-1",
+      "classification": "observed",
+      "validUntil": "2035-01-01T00:00:00Z"
     }
   ],
   "assurance": {
@@ -110,5 +129,234 @@
     "unknown": [],
     "source": "baseline/research-1"
   },
-  "assumptions": []
+  "assumptions": [],
+  "context": {
+    "project": "example-research",
+    "selected": [
+      "research"
+    ],
+    "protections": [
+      "VG-01",
+      "VG-02",
+      "VG-03",
+      "VG-04",
+      "VG-05",
+      "VG-06",
+      "VG-07",
+      "VG-08",
+      "VG-09",
+      "VG-10",
+      "VG-11",
+      "VG-12"
+    ],
+    "overheadMinutes": 3
+  },
+  "runtime": {
+    "environment": "fixture-1",
+    "verifiedEnvironment": "fixture-1",
+    "required": [
+      "approval",
+      "journal"
+    ],
+    "isolationClaimed": false,
+    "containmentVerified": false,
+    "captureRequired": true,
+    "controls": [
+      {
+        "id": "approval",
+        "mode": "preventative",
+        "demonstrated": "preventative",
+        "status": "verified",
+        "source": "checks/preventative",
+        "replaced": false,
+        "equivalent": false
+      },
+      {
+        "id": "journal",
+        "mode": "recording",
+        "demonstrated": "recording",
+        "status": "verified",
+        "source": "checks/recording",
+        "replaced": false,
+        "equivalent": false
+      }
+    ],
+    "events": [
+      {
+        "id": "event-0",
+        "phase": "authorise",
+        "operation": "research-1",
+        "outcome": "pass",
+        "control": "approval",
+        "at": "2026-12-21T10:00:00Z"
+      },
+      {
+        "id": "event-1",
+        "phase": "execute",
+        "operation": "research-1",
+        "outcome": "pass",
+        "control": "approval",
+        "at": "2026-12-21T10:00:01Z"
+      },
+      {
+        "id": "event-2",
+        "phase": "observe",
+        "operation": "research-1",
+        "outcome": "pass",
+        "control": "journal",
+        "at": "2026-12-21T10:00:02Z"
+      },
+      {
+        "id": "event-3",
+        "phase": "reconcile",
+        "operation": "research-1",
+        "outcome": "pass",
+        "control": "journal",
+        "at": "2026-12-21T10:00:03Z"
+      }
+    ]
+  },
+  "resources": {
+    "unit": "credits",
+    "limit": 100,
+    "maxMinutes": 180,
+    "maxAttempts": 25,
+    "concurrency": 3,
+    "spent": 20,
+    "pending": 5,
+    "elapsedMinutes": 30,
+    "workers": []
+  },
+  "lessons": [],
+  "relationships": [
+    {
+      "from": "observation-1",
+      "to": "research-1",
+      "basis": "observed",
+      "source": "observations/research-1",
+      "reliedOn": true
+    }
+  ],
+  "sources": [
+    {
+      "id": "approvals/research-1",
+      "content": {
+        "principal": "lead",
+        "scope": "Reproduce the eligible response count",
+        "expiresAt": "2035-01-01T00:00:00Z",
+        "revoked": false,
+        "actor": "operator",
+        "subject": "survey snapshot 8",
+        "permittedActions": [
+          "analyse"
+        ],
+        "restrictedActions": [
+          "publish"
+        ],
+        "criterion": "Count 42 consenting responses",
+        "kind": "replication",
+        "components": [
+          "survey 8"
+        ],
+        "requirements": [
+          "Count 42 consenting responses"
+        ],
+        "risk": "material",
+        "source": "approvals/research-1",
+        "project": "example-research",
+        "profile": "research",
+        "limits": {
+          "unit": "credits",
+          "limit": 100,
+          "maxMinutes": 180,
+          "maxAttempts": 25,
+          "concurrency": 3
+        },
+        "controls": [
+          "approval",
+          "journal"
+        ],
+        "maxOverheadMinutes": 10,
+        "approvedLessons": [],
+        "evaluator": "none",
+        "constraints": []
+      }
+    },
+    {
+      "id": "records/research-1",
+      "content": {
+        "next": "Recheck authority and subject before reuse",
+        "open": [],
+        "source": "records/research-1",
+        "chatRequired": false
+      }
+    },
+    {
+      "id": "baseline/research-1",
+      "content": {
+        "project": "existing",
+        "working": [
+          "Snapshot 8 is readable"
+        ],
+        "broken": [],
+        "unknown": [],
+        "source": "baseline/research-1"
+      }
+    },
+    {
+      "id": "observations/research-1",
+      "content": {
+        "id": "observation-1",
+        "subject": "survey snapshot 8",
+        "criterion": "Count 42 consenting responses",
+        "method": "independent-reproduction",
+        "observed": "42 eligible rows and 3 excluded",
+        "producer": "observer",
+        "result": "pass",
+        "components": [
+          "survey 8"
+        ],
+        "observedAt": "2026-12-21T10:00:00Z",
+        "source": "observations/research-1",
+        "classification": "observed",
+        "validUntil": "2035-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "checks/preventative",
+      "content": {
+        "environment": "fixture-1",
+        "control": {
+          "id": "approval",
+          "mode": "preventative",
+          "demonstrated": "preventative",
+          "status": "verified",
+          "source": "checks/preventative",
+          "replaced": false,
+          "equivalent": false
+        }
+      }
+    },
+    {
+      "id": "checks/recording",
+      "content": {
+        "environment": "fixture-1",
+        "control": {
+          "id": "journal",
+          "mode": "recording",
+          "demonstrated": "recording",
+          "status": "verified",
+          "source": "checks/recording",
+          "replaced": false,
+          "equivalent": false
+        }
+      }
+    }
+  ],
+  "receipt": {
+    "artifact": "ca16bf8beace50e7a702edddb25a1142f12882ecb1798a372ce709d37a9489f3",
+    "journal": "cfb76866d607fcfec48f1a87d9b34a39e7e61cd04cab8655df57d7606ef90abe",
+    "sources": "c29bec53a645c096b86f75002f6c7369140f59bcddced3052572f6dabe2381b9",
+    "snapshot": "a18f8d4062ae8c68c116faded61f666673e66f4d1223ee2becea6e54ba8cae95"
+  }
 }

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>VibeGov assurance · operations-1</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f6f6;color:#183347;font:1rem/1.55 system-ui,sans-serif}
+main{max-width:76rem;margin:auto;padding:clamp(1rem,4vw,3rem);overflow-wrap:anywhere}
+h1,h2,p,ul,dl{margin:0}h1{line-height:1.2;margin:.5rem 0 1rem}h2{font-size:1.2rem}
+header,section{padding:1.25rem;border-radius:.65rem;background:white;border:1px solid #ccdbdf}
+header{border-left:.4rem solid currentColor;margin-bottom:1rem}
+header p{color:#183347;margin-top:.5rem}.ok{color:#046456}.fail{color:#972e24}
+article{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,25rem),1fr))}
+dt{font-size:.85rem;color:#405e70;font-weight:600;margin-top:.6rem}dd{margin:0}
+ul{padding-left:1.2rem}li{margin-top:.65rem}li+li{border-top:1px solid #ccdbdf;padding-top:.65rem}
+li dl{display:grid;grid-template-columns:6rem 1fr;gap:.25rem}li dt{margin:0}
+code{font-size:.9rem}section:last-child{grid-column:1/-1}
+@media print{body{background:white}article{display:block}section,li{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<strong>VibeGov · 2.0-draft.3</strong>
+<h1>Assurance record · operations-1</h1>
+<header class="ok">
+<h2>Record checks passed</h2>
+
+<p>Verify source identity, actual permissions and observed effects independently. The verdict below comes from the supplied record.</p>
+</header>
+<article aria-label="Work and verification">
+<section><h2>1. Intent</h2>
+<dl><dt>Objective</dt><dd>Reconcile a transfer</dd><dt>Subject</dt><dd>movement 132 / ledger 9</dd><dt>Criterion</dt><dd>Both locations agree on 15 units</dd><dt>Risk</dt><dd>high</dd></dl></section>
+<section><h2>2. Authority</h2>
+<dl><dt>Principal</dt><dd>lead</dd><dt>Owner</dt><dd>lead</dd><dt>Actor</dt><dd>operator</dd><dt>Action</dt><dd>reconcile</dd><dt>Source</dt><dd>approvals/operations-1</dd></dl></section>
+<section><h2>3. Evidence</h2>
+<ul><li><dl><dt>ID</dt><dd>observation-1</dd><dt>Method</dt><dd>ledger-reconciliation</dd><dt>Class</dt><dd>observed</dd><dt>Source</dt><dd>observations/operations-1</dd><dt>Result</dt><dd>pass</dd></dl></li></ul></section>
+<section><h2>4. Recorded verdict</h2>
+<dl><dt>Reviewer</dt><dd>reviewer</dd><dt>Decision</dt><dd>accept</dd><dt>State</dt><dd>accepted</dd></dl></section>
+<section><h2>Resource use</h2>
+<p>Includes parent and worker commitments.</p>
+<dl><dt>Spent</dt><dd>20 credits</dd><dt>Pending</dt><dd>5 credits</dd><dt>Total</dt><dd>25 credits</dd><dt>Limit</dt><dd>100 credits</dd></dl></section>
+<section><h2>Controls</h2>
+<p>fixture-1</p>
+<ul><li><dl><dt>ID</dt><dd>approval</dd><dt>Mode</dt><dd>preventative</dd><dt>Status</dt><dd>verified</dd><dt>Source</dt><dd>checks/preventative</dd></dl></li><li><dl><dt>ID</dt><dd>journal</dd><dt>Mode</dt><dd>recording</dd><dt>Status</dt><dd>verified</dd><dt>Source</dt><dd>checks/recording</dd></dl></li></ul></section>
+<section><h2>Relationship map</h2>
+<ul><li><dl><dt>From</dt><dd>observation-1</dd><dt>To</dt><dd>operations-1</dd><dt>Basis</dt><dd>observed</dd><dt>Source</dt><dd>observations/operations-1</dd></dl></li></ul></section>
+<section><h2>Receipt</h2>
+<dl><dt>Artifact</dt><dd>8a68ba416a5045ffd16a99046e60c788a51dcf05e67c36d2f0952a88d97fced3</dd><dt>Journal</dt><dd>c97ae1bb2fc0b039c239ac096881806afca01def3301fdba71e8e816889b7f30</dd></dl></section>
+</article>
+</main>
+</body>
+</html>

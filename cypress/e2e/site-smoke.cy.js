@@ -7,9 +7,10 @@ describe("VibeGov site smoke test", () => {
     cy.contains("h1", "VibeGov Core Standard").should("be.visible");
     cy.get("#one-prompt-adoption").should("exist");
     cy.request("/v2/core.json").its("body.requirements").should("have.length", 12);
-    cy.contains("2.0-draft.2").should("be.visible");
-    cy.request("/v2/conformance.json").its("body").should("have.length", 15);
-    cy.request("/v2/work.schema.json").its("body.properties.version.const").should("eq", "2.0-draft.2");
+    cy.contains("2.0-draft.3").should("be.visible");
+    cy.request("/v2/conformance.json").its("body").should("have.length", 50);
+    cy.request("/v2/work.schema.json").its("body.properties.version.const").should("eq", "2.0-draft.3");
+    cy.request("/v2/assurance.html").its("body").should("include", "Assurance record");
     cy.contains("a", "Year in review").click();
     cy.contains("h1", "The morning after the agent finished").should("be.visible");
     cy.contains("a", "VibeGov V2 working draft").click();

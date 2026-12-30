@@ -24,8 +24,8 @@ function assessMandate(work, needsProof) {
 
 // VG2-03. Evaluate a schema-validated snapshot at the caller's reference time.
 // An expired mandate prevents current reliance, without rewriting past decisions.
-function assess(work, now) {
-  if (work.version !== '2.0-draft.2') return ['migration_required'];
+function assess(work, now, checkpoint) {
+  if (work.version !== '2.0-draft.3') return ['migration_required'];
   const { state, mandate, assurance, risk, actor } = work;
   const errors = [];
   const active = !['proposed', 'blocked', 'withdrawn'].includes(state);
@@ -76,6 +76,7 @@ function assess(work, now) {
     errors.push('independent_reviewer_required');
   }
   if (state === 'closed' && work.handover.open.length) errors.push('open_obligations');
+  errors.push(...require('./operating-controls').operatingChecks(work, now, checkpoint));
   return [...new Set(errors)];
 }
 
