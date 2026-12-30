@@ -6,6 +6,8 @@ Issue #287 covers F-20 and EXT-01 documentation, a [pre-PR work record](../recor
 
 ## D4-P0 · Stop false passes
 
+Implementation #289 retains the Draft 3 schema. All twelve failures reproduced before correction in 28 isolated variants. Run `npm run test:v2` to exercise all 64 scenarios. VC-64 uses detached Ed25519 verification with an externally supplied key until P1 defines interoperable envelopes. The [implementation record](../records/289.json) covers this change. For rollback, restore the previous checker and its matching synthetic examples together through review. Keep affected claims pending independent review.
+
 Paths below are relative to scripts/ at the audited revision. For each new case retain a valid control, mutate one condition, refresh dependent snapshots with prepare() where appropriate and assert the specific failure and nonzero CLI status. Preserve the independent trust input. A stale checksum alone cannot prove a policy check.
 
 | Case | Audit | Failure to reproduce | Required outcome and target |

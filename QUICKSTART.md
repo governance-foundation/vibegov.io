@@ -1,6 +1,6 @@
 # QUICKSTART (10 Minutes)
 
-**V1.1** provides the engineering bootstrap and delivery rules. **V2 Draft 3** is an opt-in standard for accountable work by people and automated systems across software, research and operations. Its software profile retains V1.1 controls. [Draft 4](.governance/specs/v2-draft-4.md) is a plan.
+**V1.1** provides the engineering bootstrap and delivery rules. **V2 Draft 3** is an opt-in standard for accountable work by people and automated systems across software, research and operations. Its software profile retains V1.1 controls. [Draft 4](.governance/specs/v2-draft-4.md) P0 checks apply to Draft 3 records. Later phases remain planned.
 
 Read the [standard](docs/standard.md) and give your assistant the [V2 adoption instructions](static/v2/adopt.txt) with the matching [core](static/v2/core.json). Preserve existing decisions, verify saved changes and report any gaps. Use the pinned checkout if hosted files differ.
 

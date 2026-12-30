@@ -62,7 +62,7 @@
       "components": [
         "survey 8"
       ],
-      "observedAt": "2026-12-21T10:00:00Z",
+      "observedAt": "2026-12-21T10:00:02Z",
       "source": "observations/research-1",
       "classification": "observed",
       "validUntil": "2035-01-01T00:00:00Z"
@@ -316,7 +316,7 @@
         "components": [
           "survey 8"
         ],
-        "observedAt": "2026-12-21T10:00:00Z",
+        "observedAt": "2026-12-21T10:00:02Z",
         "source": "observations/research-1",
         "classification": "observed",
         "validUntil": "2035-01-01T00:00:00Z"
@@ -354,9 +354,9 @@
     }
   ],
   "receipt": {
-    "artifact": "ca16bf8beace50e7a702edddb25a1142f12882ecb1798a372ce709d37a9489f3",
+    "artifact": "0e55ffb004b55ec8b4b5aea7ba06cfabad30fc67dd7e0ee2ee9febd2da18626b",
     "journal": "cfb76866d607fcfec48f1a87d9b34a39e7e61cd04cab8655df57d7606ef90abe",
-    "sources": "c29bec53a645c096b86f75002f6c7369140f59bcddced3052572f6dabe2381b9",
-    "snapshot": "a18f8d4062ae8c68c116faded61f666673e66f4d1223ee2becea6e54ba8cae95"
+    "sources": "40cbd631e3906acc9fcae7e867a0e99c7f5d460f45ef3b145330825f14c353df",
+    "snapshot": "7823dc1ce5c854a5218d7c8e25533fe6af02d625c2edb52e8d71816f685e0a69"
   }
 }

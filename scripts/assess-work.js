@@ -1,11 +1,13 @@
 'use strict';
 
+const identity = require('./identity');
 const proofFit = require('./proof-fit');
 const reviewControls = require('./review-controls');
 
 function assessMandate(work, needsProof) {
   const errors = [];
   const { mandate, claim, specification, baseline, handover } = work;
+  if (identity(mandate.principal) === identity(work.actor)) errors.push('self_granted_mandate');
   if (mandate.scope !== work.intent || mandate.actor !== work.actor || mandate.subject !== work.subject ||
       !mandate.permittedActions.includes(work.action) || mandate.restrictedActions.includes(work.action)) {
     errors.push('action_out_of_scope');
@@ -24,9 +26,9 @@ function assessMandate(work, needsProof) {
 
 // VG2-03. Evaluate a schema-validated snapshot at the caller's reference time.
 // An expired mandate prevents current reliance, without rewriting past decisions.
-function assess(work, now, checkpoint) {
+function assessPolicy(work, now) {
   if (work.version !== '2.0-draft.3') return ['migration_required'];
-  const { state, mandate, assurance, risk, actor } = work;
+  const { state, mandate, assurance } = work;
   const errors = [];
   const active = !['proposed', 'blocked', 'withdrawn'].includes(state);
   const accepted = ['accepted', 'effective', 'closed'].includes(state);
@@ -60,7 +62,7 @@ function assess(work, now, checkpoint) {
       errors.push('conflicting_failure');
     }
     errors.push(...proofFit(work, passing, now));
-    if (accepting) errors.push(...reviewControls(work, passing));
+    errors.push(...reviewControls(work, passing));
     for (const assumption of work.assumptions) {
       if (assumption.status === 'disproved') errors.push('assumption_disproved');
       if (assumption.impact !== 'limited' && (assumption.status !== 'verified' ||
@@ -72,12 +74,17 @@ function assess(work, now, checkpoint) {
 
   if (accepted && !accepting) errors.push('acceptance_required');
   if (accepting && !accepted) errors.push('premature_acceptance');
-  if (accepting && risk !== 'limited' && assurance.reviewer.trim() === actor.trim()) {
-    errors.push('independent_reviewer_required');
+  if (active && !needsProof && work.assumptions.some(a => a.impact !== 'limited' && a.status === 'disproved')) {
+    errors.push('assumption_disproved');
   }
   if (state === 'closed' && work.handover.open.length) errors.push('open_obligations');
-  errors.push(...require('./operating-controls').operatingChecks(work, now, checkpoint));
+  errors.push(...require('./operating-controls').operatingPolicy(work, now));
   return [...new Set(errors)];
 }
 
-module.exports = assess;
+module.exports = function assess(work, now, checkpoint) {
+  const errors = assessPolicy(work, now);
+  if (errors.includes('migration_required')) return errors;
+  return [...new Set([...errors, ...require('./receipt').checkSources(work,checkpoint)])];
+};
+module.exports.assessPolicy = assessPolicy;

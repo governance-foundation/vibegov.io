@@ -8,9 +8,15 @@ describe("VibeGov site smoke test", () => {
     cy.get("#one-prompt-adoption").should("exist");
     cy.request("/v2/core.json").its("body.requirements").should("have.length", 12);
     cy.contains("2.0-draft.3").should("be.visible");
-    cy.request("/v2/conformance.json").its("body").should("have.length", 50);
+    cy.request("/v2/conformance.json").its("body").should((cases) => {
+      const ids = Array.from({length: 64}, (_, i) => "VC-" + String(i + 1).padStart(2, "0"));
+      expect(cases.map(item => item.id)).to.deep.equal(ids);
+    });
     cy.request("/v2/work.schema.json").its("body.properties.version.const").should("eq", "2.0-draft.3");
-    cy.request("/v2/assurance.html").its("body").should("include", "Assurance record");
+    cy.request("/v2/assurance.html").its("body").should((html) => {
+      expect(html).to.include("Assurance record");
+      for (let i = 0; i <= 6; i++) expect(html).to.include("<dt>E" + i + "</dt>");
+    });
     cy.contains("a", "Year in review").click();
     cy.contains("h1", "The morning after the agent finished").should("be.visible");
     cy.contains("a", "VibeGov V2 working draft").click();

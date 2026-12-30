@@ -9,7 +9,7 @@ const list = (items, renderItem) => items.length
   : '<p>None recorded</p>';
 
 // D3-05. The caller supplies a schema-validated snapshot and its assessment.
-module.exports = function render(work, errors) {
+module.exports = function render(work, errors, milestones) {
   const { resources, runtime, mandate, assurance, receipt } = work;
   const total = key => resources.workers.reduce((sum, worker) => sum + worker[key], resources[key]);
   const spent = total('spent');
@@ -47,6 +47,9 @@ code{font-size:.9rem}section:last-child{grid-column:1/-1}
 ${errors.length ? list(errors, error => `<code>${escape(error)}</code>`) : ''}
 <p>Verify source identity, actual permissions and observed effects independently. The verdict below comes from the supplied record.</p>
 </header>
+${milestones ? '<section><h2>Assurance milestones</h2>' + fields(Object.fromEntries(
+  Object.entries(milestones).map(([key,value]) => [key,value.status+' · '+value.basis])
+)) + '</section>' : ''}
 <article aria-label="Work and verification">
 <section><h2>1. Intent</h2>
 ${fields({Objective:work.intent, Subject:work.subject, Criterion:work.criterion, Risk:work.risk})}</section>

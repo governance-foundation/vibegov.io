@@ -75,7 +75,7 @@ const mutations = {
   49:w=>w.evidence[0].validUntil=reference.toISOString(),
   50:w=>w.context.overheadMinutes=11
 };
-assert.equal(catalogue.length,50);
+assert.equal(catalogue.length,64);
 for (const [key, mutate] of Object.entries(mutations)) {
   const n = Number(key);
   const item = catalogue[n-1];
@@ -112,7 +112,7 @@ const example = require('../static/v2/operations.json');
 const pin = require('../static/v2/example-receipt.json');
 assert.deepEqual(validate(example,reference,undefined,pin),[]);
 assert.equal(require('node:fs').readFileSync('static/v2/assurance.html','utf8').replace(/\r/g,''),
-  require('./assurance-view')(example,[]));
+  require('./assurance-view')(example,[],validate.inspect(example,reference).assurance));
 
 const ready = structuredClone(example);
 ready.state = 'authorised';
